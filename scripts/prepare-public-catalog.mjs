@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyOwnerCatalogSales } from './catalog-owner-sales.mjs';
 import { applyOwnerCatalogProducts } from './catalog-owner-products.mjs';
@@ -23,6 +24,29 @@ const ownerProducts = applyOwnerCatalogProducts(catalogDir);
 const supplierProducts = applySupplierCatalogProducts(catalogDir);
 const categoryCorrections = applyCatalogCategoryCorrections(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, correctEngineTaxonomy);
+
+// Owner decision: quote only for the OMS 315 public card. Apply after all
+// catalogue overlays and before category indexes are generated from the index.
+const quoteOnly = {
+  id: '8852473184418',
+  handle: 'hydraulic-motor-oms315-151f0506-oms315151f0506-for-danfoss',
+  sku: 'CME-HP01501',
+};
+const quoteOnlyFiles = fs.readdirSync(catalogDir)
+  .filter(file => /^(products-\d+|search-index(?:-\d+)?)\.json$/.test(file));
+for (const file of quoteOnlyFiles) {
+  const filePath = path.join(catalogDir, file);
+  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const product = rows.find(row => String(row.id) === quoteOnly.id || row.handle === quoteOnly.handle);
+  if (!product) continue;
+  assert.equal(String(product.id), quoteOnly.id, 'Quote-only OMS 315 must keep its product ID');
+  assert.equal(product.handle, quoteOnly.handle, 'Quote-only OMS 315 must keep its handle');
+  assert.equal(product.sku, quoteOnly.sku, 'Quote-only OMS 315 must keep its SKU');
+  product.minPriceKzt = null;
+  product.maxPriceKzt = null;
+  for (const variant of product.variants ?? []) variant.priceKzt = null;
+  fs.writeFileSync(filePath, JSON.stringify(rows));
+}
 const catalogImages = reconcileCatalogImageManifest(catalogDir);
 const preparedManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const categoryIndexes = createCategorySearchIndexes({
@@ -43,9 +67,11 @@ for (const fileName of privateFiles) {
   if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 }
 
+const cacheSuffix = '-oms315-quote-only';
+const dataVersion = preparedManifest.dataVersion || preparedManifest.importedAt;
 const publicManifest = {
   importedAt: preparedManifest.importedAt,
-  dataVersion: preparedManifest.dataVersion || preparedManifest.importedAt,
+  dataVersion: dataVersion.endsWith(cacheSuffix) ? dataVersion : `${dataVersion}${cacheSuffix}`,
   productCount: preparedManifest.productCount,
   pageSize: preparedManifest.pageSize,
   chunkCount: preparedManifest.chunkCount,
