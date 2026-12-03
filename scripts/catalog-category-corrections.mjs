@@ -56,3 +56,41 @@ export function applyCatalogCategoryCorrections(catalogDir, correctProduct = cor
   }
   return { changed: changedIds.length, ids: changedIds };
 }
+
+const unresolvedTurbo = {
+  id: '7101316694178',
+  handle: 'cat-c13-turbo-turbocharger-247-2963',
+  sku: 'TB-321020-01',
+};
+
+export function neutralizeUnverifiedTurbo(product) {
+  if (String(product.id) !== unresolvedTurbo.id || product.handle !== unresolvedTurbo.handle || product.sku !== unresolvedTurbo.sku) {
+    return product;
+  }
+  const neutral = {
+    ...product,
+    title: `Турбокомпрессор по шильдику · ${unresolvedTurbo.sku}`,
+    fitment: null,
+    tags: ['Turbocharger'],
+    minPriceKzt: null,
+    maxPriceKzt: null,
+    available: false,
+    imageUrl: null,
+    catalogPriceNote: 'Номер детали, производителя и возможность поставки уточним по фото шильдика.',
+    catalogQualityNote: 'Для подбора пришлите фото шильдика турбокомпрессора и серийный номер двигателя.',
+    catalogModifiedOn: '2026-12-03',
+    ...(product.gallery ? { gallery: [] } : {}),
+    ...(product.variants ? { variants: product.variants.map(variant => ({
+      id: variant.id,
+      sku: unresolvedTurbo.sku,
+      title: '',
+      options: [],
+      available: false,
+      priceKzt: null,
+    })) } : {}),
+  };
+  for (const key of ['brand', 'mpn', 'catalogTitle', 'catalogDescription', 'catalogImageCaption',
+    'catalogSupplement', 'catalogVideos', 'ownerEvidence', 'ownerSale', 'ownerProduct',
+    'ownerCase', 'ownerInventory', 'approvedSale']) delete neutral[key];
+  return neutral;
+}
