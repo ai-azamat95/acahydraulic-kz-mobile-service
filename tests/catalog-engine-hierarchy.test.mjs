@@ -11,13 +11,20 @@ const withoutTaxonomy = ({category, categories, ...rest}) => rest;
 test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
  const products = fs.readdirSync('client/public/catalog-data').filter(f => /^products-\d+\.json$/.test(f)).flatMap(f => read(`client/public/catalog-data/${f}`));
  const ids = new Set(products.map(p => p.id));
+ const prepared = read('client/public/catalog-data/manifest.json').dataVersion?.endsWith('-oms315-quote-only');
  assert.equal(ids.size, 12296 + additionalEngineOwners.length); // Three owner-photo CAT valves outside engine taxonomy.
  assert.equal(mapping.length, 4010);
  assert.equal(new Set(mapping.map(r => r.id)).size, mapping.length);
  const assigned = {};
  for (const row of mapping) {
   const p = products.find(p => p.id === row.id); assert(p, row.id);
-  assert.equal(p.handle, row.handle); assert.equal(p.title, row.title);
+  assert.equal(p.handle, row.handle);
+  // The taxonomy itself never renames products. One separate owner-approved
+  // publication correction replaces the unverified raw turbo title.
+  const expectedTitle = prepared && row.id === '7101316694178'
+    ? 'Турбокомпрессор по шильдику · TB-321020-01'
+    : row.title;
+  assert.equal(p.title, expectedTitle);
   const result = correctEngineTaxonomy(p);
   assert.deepEqual(withoutTaxonomy(result), withoutTaxonomy(p));
   assert.equal(correctEngineTaxonomy(result), result);
