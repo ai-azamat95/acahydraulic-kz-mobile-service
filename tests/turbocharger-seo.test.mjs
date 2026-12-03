@@ -59,3 +59,19 @@ test('TB-321020-01 is quote-only without unsupported identity, compatibility or 
   assert(html.includes('Фото шильдика') || html.includes('фото шильдика'));
   assert.doesNotMatch(html.replaceAll(handle, ''), /247-?296[35]|972H|980C|980F|579(?:\s|&nbsp;)?150|7101316694178\/0[1-4]-|"offers"\s*:|"price"\s*:/i);
 });
+
+test('the same build invalidates old indexes, keeps OMS quote-only, and preserves other offers', () => {
+  const manifest = JSON.parse(fs.readFileSync('dist/public/catalog-data/manifest.json', 'utf8'));
+  assert.match(manifest.dataVersion, /^catalog-[0-9a-f]{16}-oms315-quote-only$/);
+  const index = JSON.parse(fs.readFileSync('dist/public/catalog-data/search-index.json', 'utf8'));
+  const oms = index.find(row => row.sku === 'CME-HP01501');
+  assert.equal(oms?.minPriceKzt, null);
+  const omsHtml = fs.readFileSync(`dist/public/catalog/${oms.handle}/index.html`, 'utf8');
+  assert.match(omsHtml, /Цена по запросу/);
+  assert.doesNotMatch(omsHtml, /269(?:\s|&nbsp;)?100|"offers"\s*:/);
+  const priced = index.find(row => row.handle === 'k3v112dt-hydraulic-pump-for-volvo-excavator-ec210b');
+  assert.equal(priced?.minPriceKzt, 1600000);
+  const pricedHtml = fs.readFileSync(`dist/public/catalog/${priced.handle}/index.html`, 'utf8');
+  assert.match(pricedHtml, /"@type":"Offer"/);
+  assert.match(pricedHtml, /"price":1600000/);
+});
