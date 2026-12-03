@@ -30,6 +30,8 @@ on:
       - "shared/catalog-landings.json"
       - "shared/catalog-directory.*"
       - "tests/catalog-directory.test.mjs"
+      - "tests/turbocharger-import.test.mjs"
+      - "tests/turbocharger-seo.test.mjs"
       - "shared/catalog-product-*"
       - "shared/catalog-owner-products.json"
       - "shared/catalog-supplier-products.json"
@@ -112,3 +114,4 @@ jobs:
           pnpm catalog:verify-landings
           node --test tests/catalog-first-party-images.test.mjs
           node --test tests/catalog-directory.test.mjs
+          node --test tests/turbocharger-import.test.mjs tests/turbocharger-seo.test.mjs

@@ -8,7 +8,7 @@ import { reconcileCatalogImageManifest } from './lib/catalog-image-manifest.mjs'
 import path from 'node:path';
 import { applyApprovedCatalogPrices } from './catalog-approved-prices.mjs';
 import { correctEngineTaxonomy } from '../shared/catalog-engine-taxonomy.mjs';
-import { applyCatalogCategoryCorrections } from './catalog-category-corrections.mjs';
+import { applyCatalogCategoryCorrections, neutralizeUnverifiedTurbo } from './catalog-category-corrections.mjs';
 
 const catalogDir = path.resolve(process.env.CATALOG_DIR || 'client/public/catalog-data');
 const manifestPath = path.join(catalogDir, 'manifest.json');
@@ -22,6 +22,8 @@ const approvedPrices = applyApprovedCatalogPrices(catalogDir);
 applyOwnerCatalogSales(catalogDir);
 const ownerProducts = applyOwnerCatalogProducts(catalogDir);
 const supplierProducts = applySupplierCatalogProducts(catalogDir);
+// Correct this price and identity before regenerating category and image indexes.
+applyCatalogCategoryCorrections(catalogDir, neutralizeUnverifiedTurbo);
 const categoryCorrections = applyCatalogCategoryCorrections(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, correctEngineTaxonomy);
 
