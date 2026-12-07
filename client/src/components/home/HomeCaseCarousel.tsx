@@ -13,6 +13,7 @@ const clips = [
 
 const dismissedKey = 'aca.home.case-carousel.dismissed';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+const portraitQuery = '(max-width: 767px)';
 
 function wasDismissed() {
   try {
@@ -41,15 +42,22 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
   const [blocked, setBlocked] = useState(false);
   const [pageVisible, setPageVisible] = useState(() => typeof document !== 'undefined' && !document.hidden);
   const [reduceMotion, setReduceMotion] = useState(() => typeof window !== 'undefined' && window.matchMedia(reducedMotionQuery).matches);
+  const [portrait, setPortrait] = useState(() => typeof window !== 'undefined' && window.matchMedia(portraitQuery).matches);
   const [initialBanner, setInitialBanner] = useState(() => !getStoredCookieConsent());
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const clip = clips[index];
+  const mediaPath = `media/home-case-carousel/${portrait ? 'mobile/' : ''}${clip.id}`;
   const wantsPlayback = !blocked && (intent === 'play' || (intent === 'auto' && !reduceMotion));
   const canPlay = pageVisible && (!dialogOpen || initialBanner);
 
   useEffect(() => {
     const preference = window.matchMedia(reducedMotionQuery);
+    const portraitLayout = window.matchMedia(portraitQuery);
+    const onPortraitChange = (event: MediaQueryListEvent) => {
+      setPortrait(event.matches);
+      setBlocked(false);
+    };
     const onMotionChange = (event: MediaQueryListEvent) => {
       setReduceMotion(event.matches);
       if (event.matches) setIntent('auto');
@@ -59,9 +67,11 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
       setPageVisible(!document.hidden);
     };
     preference.addEventListener('change', onMotionChange);
+    portraitLayout.addEventListener('change', onPortraitChange);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       preference.removeEventListener('change', onMotionChange);
+      portraitLayout.removeEventListener('change', onPortraitChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
@@ -101,7 +111,7 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
       if (active && !document.hidden) setBlocked(true);
     });
     return () => { active = false; };
-  }, [index, initialBanner, canPlay, wantsPlayback]);
+  }, [mediaPath, initialBanner, canPlay, wantsPlayback]);
 
   const pause = () => {
     videoRef.current?.pause();
@@ -128,14 +138,24 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
   return (
     <aside className="home-case-carousel" aria-label="Наши работы">
       <div className="home-case-carousel-media">
-        <button className="home-case-carousel-close" type="button" aria-label="Закрыть" onClick={onDismiss}>
-          <X aria-hidden="true" />
-        </button>
+        <div className="home-case-carousel-controls">
+          <button className="home-case-carousel-close" type="button" aria-label="Закрыть" onClick={onDismiss}>
+            <X aria-hidden="true" />
+          </button>
+          <button
+            className="home-case-carousel-playback"
+            type="button"
+            aria-label={wantsPlayback ? 'Пауза' : 'Воспроизвести'}
+            onClick={togglePlayback}
+          >
+            {wantsPlayback ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          </button>
+        </div>
         <video
-          key={clip.id}
+          key={mediaPath}
           ref={videoRef}
-          src={publicAsset(`media/home-case-carousel/${clip.id}.mp4`)}
-          poster={publicAsset(`media/home-case-carousel/${clip.id}.webp`)}
+          src={publicAsset(`${mediaPath}.mp4`)}
+          poster={publicAsset(`${mediaPath}.webp`)}
           preload="none"
           muted
           playsInline
@@ -146,19 +166,13 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
             if (!initialBanner) setIndex(current => (current + 1) % clips.length);
           }}
         />
-        <button
-          className="home-case-carousel-playback"
-          type="button"
-          aria-label={wantsPlayback ? 'Пауза' : 'Воспроизвести'}
-          onClick={togglePlayback}
-        >
-          {wantsPlayback ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-        </button>
       </div>
       <div className="home-case-carousel-caption">
         <p><strong>{clip.title}</strong><span>{clip.detail}</span></p>
-        <Link href={clip.href} onFocus={pause} onPointerEnter={pause}>
-          Смотреть кейс <ArrowUpRight aria-hidden="true" />
+        <Link href={clip.href} aria-label="Смотреть кейс" onFocus={pause} onPointerEnter={pause}>
+          <span className="home-case-carousel-link-full">Смотреть кейс</span>
+          <span className="home-case-carousel-link-short" aria-hidden="true">Кейс</span>
+          <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>
     </aside>
