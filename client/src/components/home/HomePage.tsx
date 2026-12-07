@@ -14,6 +14,7 @@ import LocalRepairInfo from '@/components/LocalRepairInfo';
 import { PumpBrandNavigation } from '@/components/catalog/PumpBrandNavigation';
 import { ServiceMap, SupplyGlobe } from './Geography';
 import HomeFooter from './HomeFooter';
+import HomeCaseCarousel from './HomeCaseCarousel';
 import { popularCatalogCategories } from './categories';
 
 const phone = 'tel:+77714177925';
@@ -37,6 +38,7 @@ export default function Home() {
         <picture className="home-hero-image"><source media="(max-width: 767px)" srcSet="/images/hero-bg-v4-mobile.webp"/><img src="/images/hero-bg-v4.webp" width="1536" height="2752" alt="Экскаватор на объекте — ремонт спецтехники ACA Hydraulic" fetchPriority="high" decoding="async"/></picture>
         <div className="home-screen-inner">
           <div className="home-copy"><h1 id="home-title">ACA HYDRAULIC</h1><p className="home-lead">Полный комплекс услуг<br/>по ремонту вашей спецтехники</p><p className="home-subtitle">Аварийный, плановый<br/>и капитальный ремонт</p></div>
+          <div className="home-case-carousel-slot"><HomeCaseCarousel /></div>
           <dl className="home-stats">{stats.map(([value,label,Icon])=><div key={value}><dt><Icon aria-hidden="true"/><strong>{value}</strong></dt><dd>{label}</dd></div>)}</dl>
           <div className="home-hero-actions"><p>Выезд на объект заказчика по Казахстану</p><a className="home-button" href={phone}>Вызвать специалиста <Arrow/></a><button ref={formTriggerRef} className="home-text-action" onClick={()=>setIsFormDialogOpen(true)}>Описать поломку <Arrow/></button><p className="home-note">Работаем по договору. Стоимость согласуем заранее. Диагностика платная.</p><p className="home-note">Диагностика и ремонт гидравлики спецтехники. Астана, Казахстан.</p></div>
         </div>

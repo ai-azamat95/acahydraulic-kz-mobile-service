@@ -1,0 +1,121 @@
+.home-case-carousel {
+  position: fixed;
+  z-index: 35;
+  right: 18px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  width: min(240px, calc(100vw - 24px));
+  border-radius: 10px;
+  background: #1d2228;
+  color: #f3f4f6;
+  box-shadow: 0 4px 16px #0006;
+}
+
+body:has([role="dialog"], [role="alertdialog"]) .home-case-carousel {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-case-carousel button {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.home-case-carousel button svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: #171a20ed;
+}
+
+.home-case-carousel button:hover svg { background: #343a43; }
+.home-v2 .home-case-carousel button:focus-visible { outline: 2px solid #f3f4f6; outline-offset: -4px; }
+.home-case-carousel-close { top: 0; right: 0; }
+.home-case-carousel-playback { bottom: 0; left: 0; }
+.home-case-carousel-media { position: relative; }
+
+.home-case-carousel video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px 10px 0 0;
+  background: #121519;
+  object-fit: cover;
+}
+
+.home-case-carousel-caption { min-width: 0; padding: 9px 12px 0; }
+.home-case-carousel-caption p { display: grid; gap: 2px; margin: 0; line-height: 1.2; }
+.home-case-carousel-caption strong { font-size: 14px; font-weight: 700; }
+.home-case-carousel-caption span {
+  color: #c1c7d0;
+  font-size: 11px;
+}
+
+.home-case-carousel-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.home-case-carousel-caption a:hover { text-decoration: underline; }
+.home-case-carousel-caption a svg { width: 13px; height: 13px; }
+
+.home-case-carousel-slot { display: contents; }
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .home-case-carousel {
+    top: 124px;
+    bottom: auto;
+    width: 190px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Use the gap above the KPIs without shifting the existing hero content. */
+  .home-case-carousel-slot {
+    position: relative;
+    display: block;
+    height: 0;
+  }
+
+  .home-case-carousel {
+    position: absolute;
+    top: 8px;
+    right: 40px;
+    bottom: auto;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    width: min(266px, calc(100% - 40px));
+  }
+
+  .home-case-carousel video {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .home-case-carousel-caption { padding: 10px 8px 0 10px; }
+  .home-case-carousel-caption strong { font-size: 13px; }
+  .home-case-carousel .home-case-carousel-close svg {
+    align-self: start;
+    justify-self: end;
+    width: 24px;
+    height: 24px;
+    margin: 4px 4px 0 0;
+    padding: 4px;
+  }
+
+  .home-case-carousel-playback svg { margin: 0 0 -6px -6px; }
+}
