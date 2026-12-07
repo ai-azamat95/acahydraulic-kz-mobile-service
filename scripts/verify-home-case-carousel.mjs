@@ -44,6 +44,7 @@ async function checkGeometry(page, card) {
       scroll: scrollY,
       documentWidth: document.documentElement.scrollWidth,
       text: rectangles('.home-hero .home-copy p, .home-hero h1, .home-hero .home-stats dd, .home-hero .home-stats strong, .home-hero-actions > p, .home-hero-actions > a, .home-hero-actions > button'),
+      metrics: [...document.querySelectorAll('.home-hero .home-stats > div')].map(element => element.getBoundingClientRect().toJSON()),
     };
   });
   const box = await card.boundingBox();
@@ -51,14 +52,60 @@ async function checkGeometry(page, card) {
     box.y + box.height <= layout.viewport.height, JSON.stringify({ view: layout.viewport, box }));
   assert.equal(layout.scroll, 0);
   assert.equal(layout.documentWidth, layout.viewport.width);
-  assert.deepEqual(layout.withCarousel, layout.withoutCarousel, 'Carousel shifted existing hero, CTA or KPIs');
-  for (const rect of layout.text) assert(!within(box, rect), 'Carousel covers text or an action');
-  for (const selector of ['.sticky-home', '[aria-label="Открыть настройки cookie"]']) {
-    assert(!within(box, await page.locator(selector).boundingBox()), `Carousel covers ${selector}`);
+  if (layout.viewport.width >= 768) {
+    assert.deepEqual(layout.withCarousel, layout.withoutCarousel, 'Desktop carousel shifted existing hero, CTA or KPIs');
+    assert.match(await card.locator('video').getAttribute('src'), /\/home-case-carousel\/cat\.mp4$/);
+  } else {
+    assert.equal(layout.metrics.length, 4);
+    assert(layout.metrics.every(stat => stat.right <= box.x && stat.y >= 0 && stat.bottom <= layout.viewport.height));
+    assert.equal(await card.locator('.home-case-carousel-caption p').isVisible(), false);
+    assert.equal(await card.evaluate(el => getComputedStyle(el).borderWidth), '0px');
+    await checkFullFrame(card);
   }
+  const targets = [];
   for (const control of await card.locator('button, a').all()) {
     const size = await control.boundingBox();
     assert(size.width >= 44 && size.height >= 44);
+    assert(targets.every(target => !within(size, target)), 'Carousel touch targets overlap');
+    targets.push(size);
+  }
+  const visibleParts = layout.viewport.width >= 768 ? [box] : [
+    await card.locator('video').boundingBox(),
+    ...targets,
+  ];
+  for (const rect of layout.text) {
+    assert(visibleParts.every(part => !within(part, rect)), 'Carousel covers text or an action');
+  }
+  for (const selector of ['.sticky-home', '[aria-label="Открыть настройки cookie"]']) {
+    const protectedBox = await page.locator(selector).boundingBox();
+    assert(visibleParts.every(part => !within(part, protectedBox)), `Carousel covers ${selector}`);
+  }
+}
+
+async function checkFullFrame(card) {
+  const video = card.locator('video');
+  assert.match(await video.getAttribute('src'), /\/home-case-carousel\/mobile\/(cat|sany|xcmg)\.mp4$/);
+  assert.match(await video.getAttribute('poster'), /\/home-case-carousel\/mobile\/(cat|sany|xcmg)\.webp$/);
+  const frame = await video.boundingBox();
+  const rendering = await video.evaluate(async media => {
+    const style = getComputedStyle(media);
+    const poster = new Image();
+    poster.src = media.poster;
+    await poster.decode();
+    return {
+      videoRatio: media.videoWidth / media.videoHeight,
+      posterRatio: poster.naturalWidth / poster.naturalHeight,
+      fit: style.objectFit,
+      background: style.backgroundColor,
+    };
+  });
+  assert.equal(rendering.videoRatio, 9 / 16);
+  assert.equal(rendering.posterRatio, rendering.videoRatio);
+  assert(Math.abs(frame.width / frame.height - rendering.videoRatio) < .002, 'Video container differs from source aspect');
+  assert.equal(rendering.fit, 'contain');
+  assert.equal(rendering.background, 'rgba(0, 0, 0, 0)');
+  for (const control of await card.locator('button, a').all()) {
+    assert(!within(frame, await control.boundingBox()), 'A carousel control covers the frame');
   }
 }
 
@@ -78,9 +125,6 @@ try {
     await page.getByRole('button', { name: 'Только обязательные', exact: true }).click();
     await playing(page, 'cat');
     assert.equal(await page.evaluate(() => scrollY), 0);
-    for (const selector of ['.home-hero-actions', '.sticky-home', '.home-stats', '.home-hero .home-copy', '[aria-label="Открыть настройки cookie"]']) {
-      assert.equal(within(await card.boundingBox(), await page.locator(selector).boundingBox()), false, selector);
-    }
     await checkGeometry(page, card);
     assert.equal(await page.locator('.home-hero-actions a[href^="tel:"]').getAttribute('href'), 'tel:+77714177925');
     assert.match(await page.locator('.sticky-home a[href^="https://wa.me/"]').getAttribute('href'), /^https:\/\/wa\.me\/77714177925/);
@@ -88,8 +132,10 @@ try {
     assert.deepEqual(data, { paused: false, preload: 'none', sources: 1 });
     assert.match(await card.getByRole('link', { name: 'Смотреть кейс' }).getAttribute('href'), /cat-325c-glokhnet/);
     await playing(page, 'sany');
+    await checkFullFrame(card);
     assert.match(await card.getByRole('link', { name: 'Смотреть кейс' }).getAttribute('href'), /sany-sy365h-zamena/);
     await playing(page, 'xcmg');
+    await checkFullFrame(card);
     assert.match(await card.getByRole('link', { name: 'Смотреть кейс' }).getAttribute('href'), /xcmg-xz320e/);
     await playing(page, 'cat');
     assert.deepEqual([...new Set(clips)], ['cat.mp4', 'sany.mp4', 'xcmg.mp4']);
@@ -173,7 +219,7 @@ try {
     report.push('blocked autoplay: CAT poster and play button, manual start');
     await context.close();
   }
-  for (const [width, height] of [[320, 568], [360, 640], [430, 932], [768, 660], [1024, 768], [1440, 900]]) {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 664], [430, 932], [768, 660], [1024, 768], [1440, 900]]) {
     const { page, context, card, errors } = await createPage(width, height);
     await context.addInitScript(() => {
       localStorage.setItem('aca_cookie_consent_v1', JSON.stringify({
