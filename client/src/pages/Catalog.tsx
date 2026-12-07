@@ -46,6 +46,7 @@ import { ProductResults } from "@/components/catalog/ProductResults";
 import { catalogCopy, partCategories, supportedBrands, type CatalogLanguage } from "@/content/partsCatalog";
 import { useCatalogIndex } from "@/hooks/useCatalogProducts";
 import { catalogAnalyticsItem, catalogSearchAnalyticsParams, trackCatalogEvent } from "@/lib/catalogAnalytics";
+import { pumpCategoryEntryCopy, pumpCategoryWhatsAppHref } from "@/lib/catalogPumpEntry";
 import {
   catalogBrandLandings,
   catalogCategoryLandings,
@@ -268,9 +269,11 @@ export default function Catalog() {
     }
   };
   const resultsRef = useRef<HTMLDivElement>(null);
+  const partQueryRef = useRef<HTMLInputElement>(null);
   const trackedLandingRef = useRef("");
   const copy = catalogCopy[language];
   const ui = enhancementCopy[language];
+  const pumpEntry = pumpCategoryEntryCopy[language];
   const { products, productCount, categorySummary, loading, error, complete, loadComplete } = useCatalogIndex(routeCategory || undefined);
   const deferredQuery = useDeferredValue(`${searchMode === "vin" ? "" : partQuery} ${machineModel}`.trim().toLowerCase());
   const activeSearchMode = ui.searchModes.find((item) => item.id === searchMode) || ui.searchModes[0];
@@ -460,6 +463,15 @@ export default function Catalog() {
     });
   };
 
+  const focusPumpPartSearch = () => {
+    setSearchMode("part");
+    setFormError("");
+    window.requestAnimationFrame(() => {
+      partQueryRef.current?.focus({ preventScroll: true });
+      partQueryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
   const openWhatsApp = (event?: FormEvent) => {
     event?.preventDefault();
     if (!partQuery.trim() && !machineModel.trim() && !brand && !category) {
@@ -617,6 +629,38 @@ export default function Catalog() {
                   <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
                 </div>
 
+                {categoryLanding?.id === "hydraulic-pumps" && (
+                  <div className="aca-pump-entry-actions" data-pump-entry="hydraulic-pumps">
+                    <button
+                      type="button"
+                      className="aca-pump-entry-action aca-pump-entry-action-search"
+                      data-pump-entry-action="part-search"
+                      aria-controls="catalog-part-query"
+                      onClick={focusPumpPartSearch}
+                    >
+                      <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span>{pumpEntry.partAction}</span>
+                    </button>
+                    <a
+                      className="aca-pump-entry-action aca-pump-entry-action-whatsapp"
+                      data-pump-entry-action="nameplate-whatsapp"
+                      data-aca-contact-managed="react"
+                      href={pumpCategoryWhatsAppHref(language)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackCatalogEvent("catalog_whatsapp_click", {
+                        catalog_source: "hydraulic_pumps_mobile_entry",
+                        landing_id: "/catalog/category/hydraulic-pumps",
+                        category_id: "hydraulic-pumps",
+                        request_type: "nameplate_photo",
+                      })}
+                    >
+                      <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span>{pumpEntry.whatsAppAction}</span>
+                    </a>
+                  </div>
+                )}
+
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
 
                 <div className="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
@@ -647,6 +691,8 @@ export default function Catalog() {
                     <span className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#FFC000]" aria-hidden="true" />
                       <input
+                        id="catalog-part-query"
+                        ref={partQueryRef}
                         value={partQuery}
                         onChange={(event) => { setPartQuery(event.target.value); resetPage(); }}
                         placeholder={activeSearchMode.placeholder}

@@ -47,6 +47,10 @@ body:has(section[aria-labelledby="categories-title"]) main>section:last-of-type{
 .aca-category-count{display:block;min-width:0;color:#52616b;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .aca-category-arrow{position:absolute;top:50%;right:9px;width:16px;height:16px;color:#b97800;transform:translateY(-50%)}
 .aca-mobile-promos,.aca-mobile-nav,.aca-desktop-nav{display:none}
+.aca-pump-entry-actions{display:none}
+.aca-pump-entry-action{min-width:0;min-height:64px;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:8px;text-align:center;font-size:12px;font-weight:800;line-height:1.25}
+.aca-pump-entry-action-search{border:1px solid #c9d0d8;background:#fff;color:#111827}
+.aca-pump-entry-action-whatsapp{border:1px solid #ffc000;background:#ffc000;color:#111827}
 [data-catalog-landing="true"] .aca-mobile-promos,[data-catalog-landing="true"] .aca-desktop-promo,[data-catalog-landing="true"] .aca-supply-panel{display:none!important}
 [data-catalog-landing="true"] #catalog-results{margin-top:24px}
 .aca-desktop-promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
@@ -113,6 +117,9 @@ body:has(section[aria-labelledby="categories-title"]) main>section:last-of-type{
 }
 
 @media(max-width:767px){
+  .aca-pump-entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .aca-pump-entry-action{display:flex}
+  .aca-pump-entry-action:focus-visible{outline:3px solid #b97800;outline-offset:2px}
   body:has(section[aria-labelledby="categories-title"])>#root>div{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
   body:has(section[aria-labelledby="categories-title"]) header>div{min-height:68px;gap:8px;padding:10px 14px}
   body:has(section[aria-labelledby="categories-title"]) header div[aria-label="Language"]{gap:2px}
