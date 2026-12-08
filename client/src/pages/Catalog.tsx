@@ -5,6 +5,7 @@ import catalogHomeSeo from "@shared/catalog-home-seo.json";
 import { catalogProductName } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import CatalogDirectory from "@/components/catalog/CatalogDirectory";
+import CatalogFeaturedVideo from "@/components/catalog/CatalogFeaturedVideo";
 import { BrandPumpShowcase } from "@/components/catalog/BrandPumpShowcase";
 import { PumpBrandNavigation } from "@/components/catalog/PumpBrandNavigation";
 import PumpSupplyOffers, { supplyPumpOffers, pumpSupplyLabels } from "@/components/catalog/PumpSupplyOffers";
@@ -434,6 +435,7 @@ export default function Catalog() {
     || catalogHomeSeo.description;
   const isLandingPage = Boolean(categoryLanding || routeBrand || routeModel);
   const showResults = isLandingPage || Boolean(urlQuery);
+  const showFeaturedVideo = /^\/catalog\/?$/.test(location) && !urlQuery && !searchCategory && requestedPage === 1;
   const hasActiveProductFilters = Boolean(deferredQuery || brand || routeBrand || routeModel);
   const expectedResultCount = !complete && category && !hasActiveProductFilters
     ? Math.max(filteredProducts.length, categoryStats[category]?.count || 0)
@@ -610,11 +612,14 @@ export default function Catalog() {
 
             <div className="aca-catalog-lead grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
               <div className="aca-catalog-search-column">
-                <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}`}>
-                  <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
-                    {isLandingPage ? landingTitle : copy.pageTitle}
-                  </h1>
-                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
+                <div className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}>
+                  <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
+                    <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
+                      {isLandingPage ? landingTitle : copy.pageTitle}
+                    </h1>
+                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
+                  </div>
+                  {showFeaturedVideo && <CatalogFeaturedVideo language={language} />}
                 </div>
 
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
