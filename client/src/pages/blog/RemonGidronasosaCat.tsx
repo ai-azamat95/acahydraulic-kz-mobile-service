@@ -1,33 +1,41 @@
 import React from "react";
 import { SEO } from "@/components/SEO";
-import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Calendar, Clock, ArrowLeft, Phone, MessageCircle, CheckCircle } from "lucide-react";
 
-declare global {
-  interface Window {
-    gtag_whatsapp_conversion?: () => void;
-  }
-}
+import catPumpArticle from "@shared/cat-pump-repair-article.json";
+
+const articlePath = `/blog/${catPumpArticle.slug}/`;
+const articleUrl = `https://acahydraulic.kz${articlePath}`;
+const formatDate = (date: string) => date.split("-").reverse().join(".");
+const faq = [
+  {
+    question: "Сколько стоит ремонт гидронасоса CAT?",
+    answer: "Диагностика платная, стоимость согласуем до выезда. После дефектовки отдельно рассчитываем работы и запчасти. Стендовые испытания включаем в смету только при необходимости и по согласованию.",
+  },
+  {
+    question: "От чего зависит срок ремонта?",
+    answer: "Срок зависит от исполнения насоса, объёма работ и поставки запчастей. Согласуем его после диагностики и дефектовки.",
+  },
+];
+const whatsAppHref = `https://wa.me/77714177925?text=${encodeURIComponent(
+  `Здравствуйте! Нужна консультация по гидронасосу CAT. Модель техники: __. Город: __. Симптомы или артикул: __. Могу приложить фото шильдика.\n${articleUrl}`,
+)}`;
 
 export default function RemonGidronasosaCat() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: "Ремонт гидронасоса CAT: пошаговое руководство и стоимость",
-    description:
-      "Разбираем ремонт гидронасоса экскаватора Caterpillar (CAT 320, 330, 336). Признаки неисправности, диагностика, стоимость ремонта в Казахстане.",
-    datePublished: "2026-02-10",
-    dateModified: "2026-09-22",
-    author: { "@type": "Organization", name: "ACA Hydraulic" },
-    publisher: {
-      "@id": "https://acahydraulic.kz/#business",
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": "https://acahydraulic.kz/blog/remont-gidronasosa-cat/",
-    },
-    image: "https://acahydraulic.kz/images/hydraulic-repair-cinematic.webp",
+    "@id": `${articleUrl}#article`,
+    headline: catPumpArticle.title,
+    description: catPumpArticle.description,
+    datePublished: catPumpArticle.publishedDate,
+    dateModified: catPumpArticle.modifiedDate,
+    author: { "@id": "https://acahydraulic.kz/#business" },
+    publisher: { "@id": "https://acahydraulic.kz/#business" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+    image: `https://acahydraulic.kz${catPumpArticle.image}`,
+    inLanguage: "ru-KZ",
     articleSection: "Ремонт CAT",
     keywords:
       "ремонт гидронасоса CAT, ремонт гидронасоса Caterpillar, CAT 320 гидронасос, ремонт гидравлики CAT Астана",
@@ -36,27 +44,18 @@ export default function RemonGidronasosaCat() {
   return (
     <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
       <SEO
-        title="Ремонт гидронасоса CAT: пошаговое руководство и стоимость | ACA Hydraulic"
-        description="Ремонт гидронасоса экскаватора Caterpillar CAT 320, 330, 336 в Астане. Признаки неисправности, диагностика, стоимость от 80 000 тг. Условия работ согласуем после диагностики."
-        keywords="ремонт гидронасоса CAT, ремонт гидронасоса Caterpillar, CAT 320 гидронасос ремонт, ремонт гидравлики CAT Астана, стоимость ремонта гидронасоса CAT"
-        canonical="/blog/remont-gidronasosa-cat"
+        title={catPumpArticle.title}
+        description={catPumpArticle.description}
+        canonical={articlePath}
+        ogImage={catPumpArticle.image}
+        ogImageWidth={null}
+        ogImageHeight={null}
         breadcrumbs={[
-          { name: "Блог", url: "/blog" },
-          { name: "Ремонт гидронасоса CAT", url: "/blog/remont-gidronasosa-cat" },
+          { name: "Блог", url: "/blog/" },
+          { name: "Ремонт гидронасоса CAT", url: articlePath },
         ]}
         schema={articleSchema}
-        faq={[
-          {
-            question: "Сколько стоит ремонт гидронасоса CAT 320?",
-            answer:
-              "Ремонт гидронасоса CAT 320 в Астане стоит от 80 000 тг. Точная стоимость зависит от степени износа и необходимых запчастей. Диагностика спецтехники платная, стоимость согласуем до выезда. Ремонт, запчасти и расходы на выезд — отдельно.",
-          },
-          {
-            question: "Сколько времени занимает ремонт гидронасоса CAT?",
-            answer:
-              "Ремонт гидронасоса CAT занимает 3-7 рабочих дней. При наличии запчастей на складе срок сокращается до 3-5 дней.",
-          },
-        ]}
+        faq={faq}
       />
 
       {/* Header */}
@@ -104,39 +103,49 @@ export default function RemonGidronasosaCat() {
           </span>
           <span className="flex items-center gap-1">
             <Calendar size={12} />
-            10.02.2026
+            <time dateTime={catPumpArticle.publishedDate}>{formatDate(catPumpArticle.publishedDate)}</time>
           </span>
           <span className="flex items-center gap-1">
             <Clock size={12} />
-            8 мин чтения
+            {catPumpArticle.readTime} чтения
           </span>
+          <span>Обновлено <time dateTime={catPumpArticle.modifiedDate}>{formatDate(catPumpArticle.modifiedDate)}</time></span>
         </div>
 
         <h1 className="font-bebas text-4xl md:text-5xl mb-6 leading-tight">
-          Ремонт гидронасоса CAT: пошаговое руководство и стоимость
+          {catPumpArticle.title}
         </h1>
 
         <p className="text-gray-300 text-lg mb-8 leading-relaxed">
-          Гидронасос — сердце гидравлической системы экскаватора Caterpillar. Когда он выходит из строя, машина встаёт. В этой статье разбираем признаки неисправности, процесс диагностики и реальную стоимость ремонта гидронасоса CAT в Казахстане.
+          Если экскаватор CAT теряет скорость после прогрева или не тянет под нагрузкой, не спешите менять насос. Причина может быть в управлении или другом узле гидросистемы. Ниже разберём, с чего начать диагностику, как рассчитывают ремонт и что проверить перед покупкой замены.
         </p>
 
+        <nav aria-label="Ремонт или подбор насоса" className="mb-8 flex flex-wrap gap-3">
+          <Link href="/services/hydraulic-pumps/" className="inline-flex min-h-11 items-center rounded border border-[#FFC000]/40 px-4 text-[#FFC000] underline underline-offset-4">
+            Диагностика и ремонт насоса
+          </Link>
+          <Link href="/catalog/category/hydraulic-pumps/" className="inline-flex min-h-11 items-center rounded border border-white/20 px-4 text-gray-200 underline underline-offset-4">
+            Подобрать насос на замену
+          </Link>
+        </nav>
+
         <img
-          src="/images/hydraulic-repair-cinematic.webp"
-          alt="Ремонт гидронасоса CAT в Астане"
+          src={catPumpArticle.image}
+          alt="Гидравлический узел спецтехники"
           className="w-full rounded-lg mb-10 object-cover h-64"
           loading="lazy"
         />
 
         <h2 className="font-bebas text-3xl text-[#FFC000] mb-4">Признаки неисправности гидронасоса CAT</h2>
         <p className="text-gray-300 mb-4 leading-relaxed">
-          Гидронасосы экскаваторов CAT (Caterpillar) работают в тяжёлых условиях: высокое давление до 350 бар, постоянные нагрузки, загрязнённая среда. Вот основные симптомы, что насос требует ремонта:
+          Эти симптомы помогают определить, с чего начать проверку. По одному признаку нельзя сказать, что неисправен сам насос:
         </p>
         <ul className="space-y-3 mb-8">
           {[
             "Медленная работа стрелы, рукояти или ковша — снизилась скорость операций",
             "Посторонний шум (вой, скрежет) при работе гидравлики",
-            "Перегрев гидравлического масла выше 80°C",
-            "Потеря давления — манометр показывает ниже нормы",
+            "Гидравлическое масло перегревается относительно нормы для этой машины",
+            "Давление ниже нормы в проверяемом режиме",
             "Утечка масла из корпуса насоса",
             "Вибрация при работе под нагрузкой",
           ].map((item, i) => (
@@ -147,9 +156,9 @@ export default function RemonGidronasosaCat() {
           ))}
         </ul>
 
-        <h2 className="font-bebas text-3xl text-[#FFC000] mb-4">Какие модели CAT мы ремонтируем</h2>
+        <h2 className="font-bebas text-3xl text-[#FFC000] mb-4">По каким моделям CAT можно обратиться</h2>
         <p className="text-gray-300 mb-4 leading-relaxed">
-          Мы специализируемся на ремонте гидронасосов для всей линейки экскаваторов Caterpillar:
+          Возможность ремонта или подбора замены уточняем по модели техники и шильдику насоса. Например, можно обратиться по следующим сериям:
         </p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
           {["CAT 320 / 320D / 320GC", "CAT 323 / 323D", "CAT 330 / 330D / 330GC", "CAT 336 / 336E", "CAT 349 / 349F", "CAT 390 / 395"].map((model) => (
@@ -165,22 +174,22 @@ export default function RemonGidronasosaCat() {
             {
               step: "01",
               title: "Диагностика",
-              desc: "Снимаем насос, проводим flow-test на стенде. Замеряем объёмный КПД, давление, расход. Определяем точную причину неисправности.",
+              desc: "Начинаем с проверки работы гидросистемы на машине. Если для определения причины нужен демонтаж насоса или испытание на стенде, отдельно согласуем объём проверки.",
             },
             {
               step: "02",
               title: "Дефектовка",
-              desc: "Разбираем насос, осматриваем все детали: блок цилиндров, поршни, распределительную шайбу, вал. Замеряем износ микрометром.",
+              desc: "Если нужна разборка, осматриваем рабочие поверхности и проверяем состояние деталей. По результатам составляем перечень работ и деталей.",
             },
             {
               step: "03",
               title: "Ремонт",
-              desc: "Заменяем изношенные детали: ремкомплект, качающий узел или отдельные компоненты. Используем оригинальные или качественные аналоги.",
+              desc: "Согласуем, какие детали менять, и сравниваем смету ремонта со стоимостью подходящей замены, если узел невыгодно восстанавливать.",
             },
             {
               step: "04",
-              title: "Обкатка и испытания",
-              desc: "После сборки обкатываем насос на стенде под нагрузкой. Проверяем давление, расход, температуру. Выдаём протокол испытаний.",
+              title: "Проверка после ремонта",
+              desc: "Способ проверки подбираем по модели и характеру ремонта. Если нужны стендовые испытания, заранее согласуем их параметры, стоимость и состав отчёта.",
             },
           ].map((item) => (
             <div key={item.step} className="flex gap-4 bg-[#1a1a1a] border border-white/10 rounded-lg p-5">
@@ -193,38 +202,30 @@ export default function RemonGidronasosaCat() {
           ))}
         </div>
 
-        <h2 className="font-bebas text-3xl text-[#FFC000] mb-4">Стоимость ремонта гидронасоса CAT в Астане</h2>
-        <div className="bg-[#1a1a1a] border border-white/10 rounded-lg overflow-hidden mb-8">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/10">
-                <th className="text-left p-4 text-gray-400 font-normal">Модель / Услуга</th>
-                <th className="text-right p-4 text-gray-400 font-normal">Стоимость</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Диагностика спецтехники", "Стоимость согласуем до выезда"],
-                ["Ремонт гидронасоса CAT 320", "от 80 000 тг"],
-                ["Ремонт гидронасоса CAT 330", "от 90 000 тг"],
-                ["Ремонт гидронасоса CAT 336", "от 100 000 тг"],
-                ["Замена ремкомплекта", "от 40 000 тг"],
-                ["Замена качающего узла", "от 120 000 тг"],
-              ].map(([service, price]) => (
-                <tr key={service} className="border-b border-white/5 hover:bg-white/5 transition-colors">
-                  <td className="p-4 text-gray-300">{service}</td>
-                  <td className="p-4 text-right text-[#FFC000] font-bold">{price}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <section className="mb-8" aria-labelledby="cat-pump-estimate">
+          <h2 id="cat-pump-estimate" className="font-bebas text-3xl text-[#FFC000] mb-4">Как рассчитывается стоимость ремонта</h2>
+          <ul className="list-disc space-y-2 pl-5 text-gray-300">
+            <li>Диагностика платная, стоимость согласуем до выезда.</li>
+            <li>После дефектовки отдельно рассчитываем ремонт и запчасти.</li>
+            <li>Выезд, демонтаж, монтаж и стендовые испытания включаем в смету по согласованному объёму.</li>
+          </ul>
+        </section>
 
-        <div className="bg-[#FFC000]/10 border border-[#FFC000]/20 rounded-lg p-6 mb-10">
-          <p className="text-gray-300 text-sm leading-relaxed">
-            <strong className="text-[#FFC000]">Важно:</strong> Стоимость ремонта гидронасоса CAT указана ориентировочно и зависит от степени износа, модели и необходимых запчастей. Стоимость диагностики спецтехники согласуем до выезда. Ремонт, запчасти и расходы на выезд рассчитываются отдельно. Условия гарантии согласуются по составу работ.
-          </p>
-        </div>
+        <section className="mb-8" aria-labelledby="cat-pump-case">
+          <h2 id="cat-pump-case" className="font-bebas text-3xl text-[#FFC000] mb-4">Пример: CAT 325C глох под нагрузкой</h2>
+          <p className="mb-3 text-gray-300">На CAT 325C проверили гидравлику и электропроводку. В кейсе показано, почему проверка всей системы важна до решения о замене насоса.</p>
+          <Link href="/cases/cat-325c-glokhnet-pod-nagruzkoy/" className="inline-flex min-h-11 items-center text-[#FFC000] underline underline-offset-4">Посмотреть диагностику и результат на видео</Link>
+        </section>
+
+        <section className="mb-10" aria-labelledby="cat-pump-faq">
+          <h2 id="cat-pump-faq" className="font-bebas text-3xl text-[#FFC000] mb-4">Частые вопросы</h2>
+          {faq.map(({ question, answer }) => (
+            <div key={question} className="mb-4">
+              <h3 className="mb-1 font-semibold">{question}</h3>
+              <p className="text-gray-300">{answer}</p>
+            </div>
+          ))}
+        </section>
 
         {/* Internal links */}
         <div className="border-t border-white/10 pt-8 mb-8">
@@ -268,13 +269,13 @@ export default function RemonGidronasosaCat() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="https://wa.me/77714177925?text=Здравствуйте!%20Нужен%20ремонт%20гидронасоса%20CAT"
+              href={whatsAppHref}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20BD5A] text-white font-bebas text-lg px-6 py-3 rounded transition-colors"
             >
               <MessageCircle className="w-5 h-5" />
-              WhatsApp
+              Отправить данные в WhatsApp
             </a>
             <a
               href="tel:+77714177925"

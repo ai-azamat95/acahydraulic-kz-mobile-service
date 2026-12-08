@@ -6,6 +6,7 @@ import { Link } from "wouter";
 
 import { publicAsset } from "@/lib/assets";
 import seoArticles from "../../../shared/seo-articles.json";
+import catPumpArticle from "@shared/cat-pump-repair-article.json";
 const articles = [
   ...seoArticles.map((article, index) => ({
     id: 100 + index,
@@ -22,16 +23,15 @@ const articles = [
   })),
   {
     id: 1,
-    title: "Ремонт гидронасоса CAT: пошаговое руководство и стоимость",
-    excerpt:
-      "Разбираем ремонт гидронасоса экскаватора Caterpillar (CAT 320, 330, 336). Признаки неисправности, диагностика, стоимость ремонта в Казахстане. Реальный кейс из нашей практики.",
-    date: "2026-02-10",
-    displayDate: "10.02.2026",
+    title: catPumpArticle.title,
+    excerpt: catPumpArticle.description,
+    date: catPumpArticle.publishedDate,
+    displayDate: catPumpArticle.publishedDate.split("-").reverse().join("."),
     author: "ACA Hydraulic",
     category: "Ремонт CAT",
-    image: "/images/hydraulic-repair-cinematic.webp",
-    slug: "remont-gidronasosa-cat",
-    readTime: "8 мин",
+    image: catPumpArticle.image,
+    slug: catPumpArticle.slug,
+    readTime: catPumpArticle.readTime,
   },
   {
     id: 2,
