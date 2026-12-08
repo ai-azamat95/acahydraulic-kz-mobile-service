@@ -166,6 +166,12 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
             if (!initialBanner) setIndex(current => (current + 1) % clips.length);
           }}
         />
+        <Link
+          className="home-case-carousel-video-link"
+          href={clip.href}
+          aria-label={`Смотреть кейс: ${clip.title}`}
+          onFocus={pause}
+        />
       </div>
       <div className="home-case-carousel-caption">
         <p><strong>{clip.title}</strong><span>{clip.detail}</span></p>
