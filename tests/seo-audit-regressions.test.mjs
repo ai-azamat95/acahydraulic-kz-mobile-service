@@ -199,3 +199,57 @@ test('highest-traffic hydraulic articles link readers to commercial catalog cate
     assert.match(html, /href="\/catalog\/category\/hydraulic-pumps\/"/);
   }
 });
+
+test('CAT pump repair article has aligned search metadata and fact-checked cost and timing', () => {
+  const page = JSON.parse(fs.readFileSync('shared/cat-pump-repair-article.json', 'utf8'));
+  const html = read(`blog/${page.slug}/`);
+  const url = `https://acahydraulic.kz/blog/${page.slug}/`;
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+  assert.ok(html.includes(`<title data-rh="true">${page.title} | ACA Hydraulic</title>`));
+  assert.ok(html.includes(`href="${url}"`));
+  assert.ok(html.includes(page.description));
+  const data = schemas(html);
+  assert.equal(data.filter(schema => schema['@type'] === 'BlogPosting').length, 1);
+  const article = data.find(schema => schema['@type'] === 'BlogPosting');
+  assert.equal(article.headline, page.title);
+  assert.equal(article.datePublished, page.publishedDate);
+  assert.equal(article.dateModified, page.modifiedDate);
+  for (const entity of data.find(schema => schema['@type'] === 'FAQPage').mainEntity) {
+    assert.ok(html.includes(`>${entity.name}</h3>`));
+    assert.ok(html.includes(`>${entity.acceptedAnswer.text}</p>`));
+  }
+  assert.doesNotMatch(html, /(?:40|80|90|100|120)[\s\u00a0]+000\s*(?:тг|₸)|3\s*[-–]\s*[57]\s*дн/iu);
+  assert.match(html, /если нужны стендовые испытания/iu);
+  assert.ok(read('blog/').includes(page.title), 'blog listing title remains synchronized');
+});
+
+test('CAT pump article directs a reader to real repair and selection routes', () => {
+  const html = read('blog/remont-gidronasosa-cat/');
+  const choices = html.match(/<nav[^>]*aria-label="Ремонт или подбор насоса"[^>]*>[\s\S]*?<\/nav>/u)?.[0] ?? '';
+  assert.match(choices, /href="\/services\/hydraulic-pumps\/"/u);
+  assert.match(choices, /href="\/catalog\/category\/hydraulic-pumps\/"/u);
+  assert.match(html, /href="\/cases\/cat-325c-glokhnet-pod-nagruzkoy\/"/u);
+  const match = html.match(/href="(https:\/\/wa\.me\/77714177925\?text=[^"]+)"/u);
+  assert.ok(match);
+  const draft = new URL(match[1]).searchParams.get('text');
+  assert.ok(draft.includes('Модель техники: __') && draft.includes('Симптомы или артикул: __'));
+  assert.ok(draft.endsWith('https://acahydraulic.kz/blog/remont-gidronasosa-cat/'));
+  assert.doesNotMatch(draft, /(?:utm_|gclid|ttclid|#)/u);
+});
+
+test('homepage and CAT pump article sitemap entries preserve their individual revisions', () => {
+  const page = JSON.parse(fs.readFileSync('shared/cat-pump-repair-article.json', 'utf8'));
+  const revisions = JSON.parse(fs.readFileSync('shared/catalog-content-revisions.json', 'utf8'));
+  const xml = fs.readFileSync('dist/public/sitemap.xml', 'utf8');
+  const entries = [...xml.matchAll(/<url>[\s\S]*?<\/url>/g)].map(match => match[0]);
+  for (const [url, date] of [
+    ['https://acahydraulic.kz/', revisions.homepageContent.modifiedDate],
+    [`https://acahydraulic.kz/blog/${page.slug}/`, page.modifiedDate],
+  ]) {
+    const matched = entries.filter(entry => entry.includes(`<loc>${url}</loc>`));
+    assert.equal(matched.length, 1, url);
+    assert.ok(matched[0].includes(`<lastmod>${date}</lastmod>`), url);
+  }
+  const other = entries.find(entry => entry.includes('<loc>https://acahydraulic.kz/services/</loc>'));
+  assert.ok(other.includes(`<lastmod>${revisions.sitewideSeo.modifiedDate}</lastmod>`));
+});

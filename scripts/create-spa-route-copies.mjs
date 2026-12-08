@@ -1,5 +1,6 @@
 import catalogSections from "../shared/catalog-sections.json" with { type: "json" };
 import catalogContentRevisions from "../shared/catalog-content-revisions.json" with { type: "json" };
+import catPumpArticle from "../shared/cat-pump-repair-article.json" with { type: "json" };
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -40,7 +41,21 @@ if (!fs.existsSync(indexPath)) {
 const indexHtml = fs.readFileSync(indexPath, 'utf8');
 let sitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
 if (sitemap) {
-  sitemap = sitemap.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${catalogContentRevisions.sitewideSeo.modifiedDate}</lastmod>`);
+  // Keep known content revisions for these entries, not the legacy common date.
+  // Other routes retain their existing dates until their revisions are verified.
+  const verifiedRouteDates = new Map([
+    [`${baseUrl}/`, catalogContentRevisions.homepageContent.modifiedDate],
+    [`${baseUrl}/blog/${catPumpArticle.slug}/`, catPumpArticle.modifiedDate],
+  ]);
+  sitemap = sitemap.replace(/<url>[\s\S]*?<\/url>/g, entry => {
+    const url = entry.match(/<loc>([^<]*)<\/loc>/)?.[1];
+    const verifiedDate = verifiedRouteDates.get(url);
+    const date = verifiedDate ?? catalogContentRevisions.sitewideSeo.modifiedDate;
+    if (/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/u.test(entry)) {
+      return entry.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/u, `<lastmod>${date}</lastmod>`);
+    }
+    return verifiedDate ? entry.replace('</loc>', `</loc><lastmod>${verifiedDate}</lastmod>`) : entry;
+  });
 }
 for (const route of ['payment', 'offer', 'sitemap']) {
   if (!sitemap.includes(`<loc>${baseUrl}/${route}/</loc>`)) sitemap = sitemap.replace('</urlset>', `<url><loc>${baseUrl}/${route}/</loc></url>\n</urlset>`);
@@ -189,7 +204,7 @@ const brandNames = {
 };
 
 const blogNames = {
-  'remont-gidronasosa-cat': 'Ремонт гидронасоса CAT: пошаговое руководство',
+  [catPumpArticle.slug]: catPumpArticle.title,
   'padaet-davlenie-gidravliki-ekskavatora': 'Падает давление гидравлики экскаватора',
   'stoimost-remonta-gidromotora-komatsu': 'Стоимость ремонта гидромотора Komatsu',
   'kak-opredelit-neispravnost-gidravliki': 'Как определить неисправность гидравлики',
