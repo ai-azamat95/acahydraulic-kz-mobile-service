@@ -21,6 +21,8 @@ import { useCart } from "@/contexts/CartContext";
 import { useCatalogProduct } from "@/hooks/useCatalogProducts";
 import { catalogAnalyticsItem, trackCatalogEvent } from "@/lib/catalogAnalytics";
 import { cartItemFromProduct, preferredCartItem } from "@/lib/cart";
+import "@/components/catalog/pump-catalog-simple.css";
+import { pumpCatalogPresentation } from "@/lib/pumpCatalogPresentation";
 
 import { catalogOfferHasConfirmedSupply, catalogProductBrandLanding, catalogProductSeo, catalogProductCategories, catalogProductHasReviewedCopy, catalogProductImageIsPlaceholder, catalogProductIsHydraulicPump, catalogProductSelection } from "@shared/catalog-product-seo.mjs";
 
@@ -47,6 +49,7 @@ export default function CatalogProduct() {
   const [selectedImage, setSelectedImage] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const trackedProductRef = useRef("");
+  const zoomRef = useRef<HTMLDialogElement>(null);
   const { product, loading, error, retry } = useCatalogProduct(handle);
   const { addItem } = useCart();
   const copy = catalogCopy[language];
@@ -79,10 +82,19 @@ export default function CatalogProduct() {
     source = "product_page",
   ) => {
     if (!product) return;
+    const pumpRequest = catalogProductIsHydraulicPump(product);
+    const exactSku = product.sku || product.variants.find(variant => variant.sku)?.sku;
+    const requestTitle = product.catalogTitle || product.title;
+    const requestLead = language === "ru"
+      ? (pumpRequest && purpose === "nameplate" ? `Здравствуйте. Помогите проверить по шильдику: ${requestTitle}.`
+        : pumpRequest && product.minPriceKzt !== null && purpose === "part" ? `Здравствуйте. Уточните наличие и срок поставки: ${requestTitle}.`
+        : `Здравствуйте. Нужна цена и срок на ${requestTitle}.`)
+      : `${copy.whatsappIntro}\n${copy.whatsappPart}: ${requestTitle}`;
     const message = [
-      language === "ru" ? `Здравствуйте. Нужна цена и срок на ${product.catalogTitle || product.title}.` : `${copy.whatsappIntro}\n${copy.whatsappPart}: ${product.catalogTitle || product.title}`,
+      requestLead,
+      pumpRequest && exactSku ? `${copy.sku}: ${exactSku}` : "",
       language === "ru" ? "Техника: ____" : language === "kz" ? "Техника: ____" : "Machine: ____",
-      `Ссылка: ${window.location.href}`,
+      pumpRequest ? `Ссылка: https://acahydraulic.kz/catalog/${product.handle}/` : `Ссылка: ${window.location.href}`,
       copy.whatsappPhoto,
       purpose === "invoice" ? (language === "ru" ? "Прошу подготовить счёт после согласования детали и поставки. Реквизиты приложу файлом в этом чате." : language === "kz" ? "Бөлшек пен жеткізу келісілгеннен кейін шот дайындауыңызды сұраймын. Деректемелер файлын осы чатқа тіркеймін." : "Please prepare an invoice after confirming the part and delivery. I will attach company details in this chat.") : "",
     ].filter(Boolean).join("\n");
@@ -221,8 +233,44 @@ export default function CatalogProduct() {
     toast.success(language === "ru" ? "Товар добавлен в корзину" : language === "kz" ? "Тауар себетке қосылды" : "Added to cart");
   };
 
+  const pumpDisplay = isHydraulicPump ? pumpCatalogPresentation(product, language) : null;
+  const imageAlt = product.ownerEvidence?.photoAlt || (imageIsCategoryPlaceholder ? `Иллюстрация категории ${categoryName}` : productSeo.name);
+  const photoLabel = product.ownerEvidence ? "Пример маркировки узла" : imageIsCategoryPlaceholder ? "Иллюстрация категории" : product.catalogImageLabel || "Фото из каталога";
+  const simpleAction = product.minPriceKzt === null
+    ? language === "ru" ? "Узнать цену" : language === "kz" ? "Бағасын білу" : "Get price"
+    : language === "ru" ? "Уточнить наличие" : language === "kz" ? "Бар-жоғын білу" : "Check availability";
+  const simpleAddLabel = language === "ru" ? "В список запроса" : language === "kz" ? "Сұрау тізіміне қосу" : "Add to request list";
+
+  const productVideos = Boolean(product.catalogVideos?.length) && (
+              <section className="mt-6 space-y-4" aria-label="Видео осмотра">
+                <h2 className="text-lg font-bold">{language === "ru" ? "Видео осмотра" : language === "kz" ? "Қарау бейнесі" : "Inspection video"}</h2>
+                {product.catalogVideos?.map(video => (
+                  <figure key={video.src}>
+                    <video
+                      controls
+                      playsInline
+                      preload="none"
+                      poster={video.poster}
+                      width={video.width}
+                      height={video.height}
+                      style={{
+                        aspectRatio: `${video.width} / ${video.height}`,
+                        maxWidth: `min(100%, ${(70 * video.width) / video.height}vh)`,
+                      }}
+                      aria-label={video.caption}
+                      className="mx-auto block max-h-[70vh] w-full rounded-lg bg-black object-contain"
+                    >
+                      <source src={video.src} type="video/mp4" />
+                      <a href={video.src}>Открыть видео</a>
+                    </video>
+                    <figcaption className="mt-2 text-sm leading-6 text-gray-400">{video.caption}</figcaption>
+                  </figure>
+                ))}
+              </section>
+            );
+
   return (
-    <div className="min-h-[100dvh] bg-[#101010] pb-20 text-white font-roboto lg:pb-0">
+    <div className={isHydraulicPump ? "aca-pump-page min-h-[100dvh] font-roboto" : "min-h-[100dvh] bg-[#101010] pb-20 text-white font-roboto lg:pb-0"}>
       <SEO
         title={productSeo.title}
         titleMaxLength={75}
@@ -262,31 +310,38 @@ export default function CatalogProduct() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 md:py-12">
-        <Link href="/catalog" className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-gray-300 hover:text-[#FFC000]">
+        <Link href={isHydraulicPump ? "/catalog/category/hydraulic-pumps/" : "/catalog"} className={isHydraulicPump ? "aca-pump-back" : "inline-flex min-h-10 items-center gap-2 text-sm font-bold text-gray-300 hover:text-[#FFC000]"}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {copy.backToCatalog}
+          {isHydraulicPump ? (language === "ru" ? "К гидронасосам" : language === "kz" ? "Гидросорғыларға" : "Back to pumps") : copy.backToCatalog}
         </Link>
 
-        <nav aria-label="Разделы каталога" className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        {!isHydraulicPump && <nav aria-label="Разделы каталога" className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
           {productCategories.map(category => (
             <Link key={category.id} href={`/catalog/category/${category.id}/`} className="inline-flex min-h-10 items-center text-sm text-[#FFC000] underline underline-offset-4">{category.title}</Link>
           ))}
-        </nav>
+        </nav>}
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1fr] xl:grid-cols-[1.08fr_0.92fr]">
-          <section aria-label="Product photos" className={commercialContactFirst ? "order-last min-w-0 lg:order-first" : "min-w-0"}>
-            <div className="relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.28)]">
-              {selectedImage && !imageFailed ? (
+        <div className={isHydraulicPump ? "aca-pump-product" : "mt-6 grid gap-8 lg:grid-cols-[1fr_1fr] xl:grid-cols-[1.08fr_0.92fr]"}>
+          {pumpDisplay && <div className="aca-pump-identity">
+            <h1>{pumpDisplay.title}</h1>
+            {pumpDisplay.machine && <p>{pumpDisplay.machine}</p>}
+            <p>{copy.sku}: <strong>{pumpDisplay.oem ? `${pumpDisplay.oem} · ${mainSku}` : mainSku}</strong></p>
+          </div>}
+          <section aria-label={language === "ru" ? "Фото товара" : "Product photos"} className={isHydraulicPump ? "aca-pump-gallery" : commercialContactFirst ? "order-last min-w-0 lg:order-first" : "min-w-0"}>
+            <div className={isHydraulicPump ? "aca-pump-photo" : "relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.28)]"}>
+              {selectedImage && !imageFailed && (!isHydraulicPump || !imageIsCategoryPlaceholder) ? (
                 <img
                   src={selectedImage}
-                  alt={product.ownerEvidence?.photoAlt || (imageIsCategoryPlaceholder ? `Иллюстрация категории ${categoryName}` : productSeo.name)}
-                  loading={commercialContactFirst ? "lazy" : "eager"}
-                  fetchPriority={commercialContactFirst ? undefined : "high"}
+                  alt={imageAlt}
+                  loading={!isHydraulicPump && commercialContactFirst ? "lazy" : "eager"}
+                  fetchPriority={!isHydraulicPump && commercialContactFirst ? undefined : "high"}
                   decoding="async"
                   referrerPolicy="no-referrer-when-downgrade"
                   onError={() => setImageFailed(true)}
-                  className="h-full w-full object-contain p-4 md:p-8"
+                  className={isHydraulicPump ? undefined : "h-full w-full object-contain p-4 md:p-8"}
                 />
+              ) : isHydraulicPump ? (
+                <p className="aca-pump-label">{language === "ru" ? "Фото по запросу" : language === "kz" ? "Фото сұрау бойынша" : "Photo on request"}</p>
               ) : (
                 <div className="grid h-full w-full place-items-center bg-[radial-gradient(circle_at_50%_42%,#fff,#f1f1f1)] text-gray-400">
                   <div className="text-center">
@@ -296,7 +351,12 @@ export default function CatalogProduct() {
                   </div>
                 </div>
               )}
-              {selectedImage && !imageFailed && (
+              {isHydraulicPump && selectedImage && !imageFailed && !imageIsCategoryPlaceholder && (
+                <button type="button" aria-label={language === "ru" ? "Увеличить фото" : "Enlarge photo"} onClick={() => zoomRef.current?.showModal()}>
+                  <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+              {!isHydraulicPump && selectedImage && !imageFailed && (
                 <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
                   <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
                   {product.ownerEvidence ? "Пример маркировки узла" : imageIsCategoryPlaceholder ? "Иллюстрация категории" : product.catalogImageLabel || (product.catalogSupplement ? "Фото из каталога" : "Фото товара")}
@@ -304,9 +364,10 @@ export default function CatalogProduct() {
               )}
             </div>
 
+            {isHydraulicPump && selectedImage && !imageFailed && !imageIsCategoryPlaceholder && <p className="aca-pump-label">{photoLabel}</p>}
             {(product.ownerEvidence || product.catalogImageCaption) && <p className="mt-3 text-sm leading-6 text-gray-400">{product.ownerEvidence?.photoCaption || product.catalogImageCaption}</p>}
 
-            {gallery.length > 1 && (
+            {gallery.length > 1 && (!isHydraulicPump || !imageIsCategoryPlaceholder) && (
               <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6 md:grid-cols-8">
                 {gallery.map((image, index) => (
                   <button
@@ -325,36 +386,39 @@ export default function CatalogProduct() {
                 ))}
               </div>
             )}
-            {Boolean(product.catalogVideos?.length) && (
-              <section className="mt-6 space-y-4" aria-label="Видео осмотра">
-                <h2 className="text-lg font-bold">{language === "ru" ? "Видео осмотра" : language === "kz" ? "Қарау бейнесі" : "Inspection video"}</h2>
-                {product.catalogVideos?.map(video => (
-                  <figure key={video.src}>
-                    <video
-                      controls
-                      playsInline
-                      preload="none"
-                      poster={video.poster}
-                      width={video.width}
-                      height={video.height}
-                      style={{
-                        aspectRatio: `${video.width} / ${video.height}`,
-                        maxWidth: `min(100%, ${(70 * video.width) / video.height}vh)`,
-                      }}
-                      aria-label={video.caption}
-                      className="mx-auto block max-h-[70vh] w-full rounded-lg bg-black object-contain"
-                    >
-                      <source src={video.src} type="video/mp4" />
-                      <a href={video.src}>Открыть видео</a>
-                    </video>
-                    <figcaption className="mt-2 text-sm leading-6 text-gray-400">{video.caption}</figcaption>
-                  </figure>
-                ))}
-              </section>
-            )}
+            {!isHydraulicPump && productVideos}
           </section>
 
-          <div className="min-w-0 lg:py-3">
+          {isHydraulicPump && <div className="aca-pump-offer">
+            <p className="aca-pump-price">{displayedPrice}</p>
+            {inStock && <p className="aca-pump-status">{copy.inStock}</p>}
+            <button type="button" onClick={() => requestProduct()} className="aca-pump-request">{simpleAction}</button>
+            <p className="aca-pump-nameplate"><button type="button" onClick={() => requestProduct("nameplate")} className="aca-pump-secondary">
+              {language === "ru" ? "Пришлите фото шильдика" : language === "kz" ? "Тақтайша фотосын жіберу" : "Send the nameplate photo"}
+            </button></p>
+          </div>}
+          <div className={isHydraulicPump ? "aca-pump-details" : "min-w-0 lg:py-3"}>
+            {isHydraulicPump ? <details className="aca-pump-disclosure">
+              <summary>{language === "ru" ? "Характеристики и поставка" : language === "kz" ? "Сипаттамалар мен жеткізу" : "Specifications and delivery"}</summary>
+              <div className="aca-pump-disclosure-body">
+                <p><strong>{fitmentLabel}:</strong> {fitmentText}</p>
+                <p>{seoDescription}</p>
+                <p>{catalogProductSelection(product)}</p>
+                {seriesNote && <p>{seriesNote}</p>}
+                {product.catalogPriceNote && <p data-catalog-price-note>{product.catalogPriceNote}</p>}
+                {product.ownerSale && <p>{ownerSaleTerms}</p>}
+                {merchantOffer && <p>{merchantTerms}</p>}
+                <nav aria-label={language === "ru" ? "Разделы каталога" : "Catalog sections"} className="flex flex-wrap gap-x-4">
+                  {productCategories.map(category => <Link key={category.id} href={`/catalog/category/${category.id}/`} className="aca-pump-secondary inline-flex items-center">{category.title}</Link>)}
+                </nav>
+                <div className="flex flex-wrap gap-x-4">
+                  <button type="button" onClick={() => requestProduct("invoice")} className="aca-pump-secondary">
+                    {language === "ru" ? "Запросить счёт" : language === "kz" ? "Шот сұрату" : "Request an invoice"}
+                  </button>
+                  <button type="button" onClick={addProductToCart} className="aca-pump-secondary">{simpleAddLabel}</button>
+                </div>
+              </div>
+            </details> : <>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-bold text-[#FFC000]">{categoryName}</p>
               <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-gray-400">
@@ -427,6 +491,8 @@ export default function CatalogProduct() {
               </div>
             </div>
 
+            </>}
+            {isHydraulicPump && productVideos}
             {product.ownerSale && (isXcmgOwnerSale ? (
               <section className="mt-8">
                 <h2 className="text-2xl font-bold">Этот насос поставили и установили через ACA Hydraulic</h2>
@@ -450,7 +516,7 @@ export default function CatalogProduct() {
           </div>
         </div>
 
-        {language === "ru" && <section className="mt-10 rounded-lg border border-white/10 bg-[#151515] p-5 md:p-7" aria-labelledby="selection-title">
+        {language === "ru" && !isHydraulicPump && <section className="mt-10 rounded-lg border border-white/10 bg-[#151515] p-5 md:p-7" aria-labelledby="selection-title">
           <h2 id="selection-title" className="text-xl font-bold">Что прислать для подбора этой запчасти</h2>
           <p className="mt-3 max-w-4xl leading-relaxed text-gray-300">{catalogProductSelection(product)}</p>
           <p className="mt-3 max-w-4xl text-sm leading-relaxed text-gray-400">Укажите количество, город и нужную дату. Совпадения только модели техники недостаточно: исполнение, комплектацию, цену и срок поставки подтверждаем до оплаты.</p>
@@ -486,10 +552,10 @@ export default function CatalogProduct() {
                     addItem(cartItemFromProduct(product, variant));
                     toast.success(language === "ru" ? "Исполнение добавлено в корзину" : language === "kz" ? "Нұсқа себетке қосылды" : "Variant added to cart");
                   }}
-                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-[#FFC000] px-4 font-extrabold text-black hover:bg-[#E6AC00]"
+                  className={isHydraulicPump ? "aca-pump-secondary mt-2" : "mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-[#FFC000] px-4 font-extrabold text-black hover:bg-[#E6AC00]"}
                 >
-                  <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                  {language === "ru" ? "Добавить это исполнение" : language === "kz" ? "Осы нұсқаны қосу" : "Add this variant"}
+                  {isHydraulicPump ? simpleAddLabel : <><ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                  {language === "ru" ? "Добавить это исполнение" : language === "kz" ? "Осы нұсқаны қосу" : "Add this variant"}</>}
                 </button>
               </article>
             ))}
@@ -525,7 +591,11 @@ export default function CatalogProduct() {
         </>}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#101010]/95 p-3 shadow-[0_-12px_30px_rgba(0,0,0,0.45)] backdrop-blur lg:hidden">
+      {isHydraulicPump && selectedImage && !imageFailed && !imageIsCategoryPlaceholder && <dialog ref={zoomRef} className="aca-pump-zoom" aria-label={imageAlt}>
+        <img src={selectedImage} alt={imageAlt} loading="lazy" decoding="async" />
+        <form method="dialog"><button className="aca-pump-secondary">{language === "ru" ? "Закрыть" : language === "kz" ? "Жабу" : "Close"}</button></form>
+      </dialog>}
+      {!isHydraulicPump && <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#101010]/95 p-3 shadow-[0_-12px_30px_rgba(0,0,0,0.45)] backdrop-blur lg:hidden">
         <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-2">
           <button type="button" onClick={addProductToCart} className="flex min-h-12 items-center justify-center gap-2 rounded bg-[#FFC000] px-3 py-3 text-sm font-extrabold text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
@@ -536,7 +606,7 @@ export default function CatalogProduct() {
             {language === "ru" ? "Проверить" : language === "kz" ? "Тексеру" : "Check fit"}
           </button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
