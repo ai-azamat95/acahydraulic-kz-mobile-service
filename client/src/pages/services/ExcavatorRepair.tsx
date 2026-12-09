@@ -14,7 +14,7 @@ export default function ExcavatorRepair() {
     <div className="min-h-screen bg-[#111111] text-white font-roboto">
       <SEO 
         title="Ремонт экскаваторов с выездом по Казахстану | ACA Hydraulic"
-        description="Ремонт экскаваторов с выездом по Казахстану по согласованию. База в Астане. Диагностика, согласование ремонта и проверка результата; кейсы CAT и SANY с видео."
+        description="Ремонт экскаваторов с выездом по Казахстану по согласованию. Дилерский центр и офис в Астане. Диагностика, смета и реальные кейсы CAT и SANY."
         keywords="ремонт гидравлики экскаватора, ремонт экскаватора Астана, ремонт CAT экскаватор, ремонт Komatsu PC, ремонт Hitachi ZX, ремонт гидронасоса экскаватора, выездной ремонт экскаватора"
         canonical="/services/excavator-repair"
         breadcrumbs={[
@@ -23,7 +23,7 @@ export default function ExcavatorRepair() {
         ]}
         serviceSchema={{
           serviceName: 'Ремонт гидравлики экскаваторов',
-          serviceDescription: 'Ремонт экскаваторов с выездом по Казахстану по согласованию. База в Астане. Диагностика, согласование ремонта и проверка результата; кейсы CAT и SANY с видео.',
+          serviceDescription: 'Ремонт экскаваторов с выездом по Казахстану по согласованию. Дилерский центр и офис в Астане. Диагностика, смета и реальные кейсы CAT и SANY.',
           serviceUrl: '/services/excavator-repair',
           areaServed: ['Астана', 'Казахстан'],
         }}
@@ -38,7 +38,7 @@ export default function ExcavatorRepair() {
           },
           {
             question: 'Выезжаете ли на ремонт экскаватора на объект?',
-            answer: 'Да, выезжаем на ремонт экскаватора прямо на строительный объект, карьер или производственную площадку. Оснащены мобильной мастерской с необходимым оборудованием. Работаем по всему Казахстану.'
+            answer: 'Да, выезжаем на строительные объекты, карьеры и производственные площадки по Казахстану. Время выезда и стоимость диагностики согласуем заранее.'
           }
         ]}
       />
@@ -132,10 +132,10 @@ export default function ExcavatorRepair() {
       <section className="py-20 bg-[#FFC000]">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-bebas text-4xl md:text-6xl text-black mb-6">
-            Срочный выезд в течение <span className="bg-black text-[#FFC000] px-3">2 часов</span>
+            Согласуйте выезд специалиста
           </h2>
           <p className="text-lg text-black mb-8 font-semibold">
-            Работаем по всему Казахстану. Собственный склад запчастей.
+            Выезжаем на объекты по Казахстану по согласованию. Укажите модель техники, симптомы и где находится объект. Время выезда и стоимость диагностики согласуем заранее.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <a href="tel:+77714177925" className="bg-black text-[#FFC000] px-10 py-5 rounded font-bebas text-2xl tracking-wide hover:bg-white hover:text-black transition-all duration-300 inline-flex items-center justify-center gap-3">
