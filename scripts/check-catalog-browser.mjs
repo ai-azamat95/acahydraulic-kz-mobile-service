@@ -3,9 +3,24 @@ import path from 'node:path';
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import { checkSiteNavigation } from './check-site-navigation.mjs';
-import { checkCatalogPagination } from './check-catalog-pagination-browser.mjs';
+import { checkCatalogPagination, checkPumpQuoteRows } from './check-catalog-pagination-browser.mjs';
 import { checkCatalogDirectory } from './check-catalog-directory-browser.mjs';
 import { checkCatalogMobileScroll } from './check-catalog-mobile-scroll-browser.mjs';
+
+async function checkProductFitment(page) {
+  const fitment = page.locator('.aca-product-fitment-detail, .aca-pump-disclosure');
+  await fitment.waitFor({ state: 'visible' });
+  const disclosure = page.locator('.aca-pump-disclosure');
+  if (await disclosure.count()) {
+    await disclosure.locator('summary').click();
+    const details = disclosure.locator('.aca-pump-disclosure-body');
+    assert(await details.isVisible(), 'pump technical details need to open');
+    assert((await details.textContent()).trim().length > 0, 'pump technical details must include fitment');
+  } else {
+    assert(await fitment.isVisible(), 'product page must show fitment details');
+  }
+}
+
 import catalogSections from '../shared/catalog-sections.json' with { type: 'json' };
 const { chromium, webkit } = await import(process.env.RUNNER_TEMP + '/aca-ui/node_modules/playwright/index.mjs');
 const root = path.resolve('dist/public');
@@ -63,6 +78,7 @@ try {
     const browser=await engine.launch();
     try{
     await checkCatalogMobileScroll(browser, origin, engineName);
+    await checkPumpQuoteRows(browser, origin, engineName);
       for(const width of [320,390,430,768,1024,1440,1920]){
         const page=await browser.newPage({viewport:{width,height:900},locale:'ru-RU'});
         const errors=[];
@@ -159,21 +175,21 @@ try {
           await page.waitForFunction((expected)=>document.querySelector('[data-result-count]')?.getAttribute('data-result-count')===String(expected),expectedHydraulicPumpCount);
           assert.equal(await page.locator('[data-result-count]').getAttribute('data-result-count'),String(expectedHydraulicPumpCount),'hydraulic pump category must contain the complete collection');
           assert.equal(await page.locator('[data-visible-count]').getAttribute('data-visible-count'),'10','hydraulic pump category must show 10 items per page');
-          assert.equal(await page.locator('.aca-product-card').count(),10,'hydraulic pump category must render 10 real product cards');
+          assert.equal(await page.locator('.aca-pump-row').count(),10,'hydraulic pump category must render 10 real one-tap rows');
           await page.goto(origin+'/catalog',{waitUntil:'networkidle'});
           if(expectedGearPumpCount>0){
             await page.goto(origin+'/catalog/category/gear-pumps',{waitUntil:'networkidle'});
             await page.waitForFunction((expected)=>document.querySelector('[data-result-count]')?.getAttribute('data-result-count')===String(expected),expectedGearPumpCount);
             assert.equal(await page.locator('[data-result-count]').getAttribute('data-result-count'),String(expectedGearPumpCount),'gear pump URL must contain the complete supplier collection');
             assert.equal(await page.locator('[data-visible-count]').getAttribute('data-visible-count'),String(Math.min(10, expectedGearPumpCount)),'gear pumps must show a 10-item page');
-            assert.equal(await page.locator('.aca-product-card').count(),Math.min(10, expectedGearPumpCount),'gear pumps must render the first page');
+            assert.equal(await page.locator('.aca-product-card, .aca-pump-row').count(),Math.min(10, expectedGearPumpCount),'gear pumps must render the first page');
           }
           if(expectedPistonPumpCount>0){
             await page.goto(origin+'/catalog/category/piston-pumps',{waitUntil:'networkidle'});
             await page.waitForFunction((expected)=>document.querySelector('[data-result-count]')?.getAttribute('data-result-count')===String(expected),expectedPistonPumpCount);
             assert.equal(await page.locator('[data-result-count]').getAttribute('data-result-count'),String(expectedPistonPumpCount),'piston pump URL must contain the complete supplier collection');
             assert.equal(await page.locator('[data-visible-count]').getAttribute('data-visible-count'),String(Math.min(10, expectedPistonPumpCount)),'piston pumps must show a 10-item page');
-            assert.equal(await page.locator('.aca-product-card').count(),Math.min(10, expectedPistonPumpCount),'piston pumps must render the first page');
+            assert.equal(await page.locator('.aca-product-card, .aca-pump-row').count(),Math.min(10, expectedPistonPumpCount),'piston pumps must render the first page');
           }
           await page.goto(origin+'/catalog/category/hydraulic-motors',{waitUntil:'networkidle'});
           await page.waitForFunction((expected)=>document.querySelector('[data-result-count]')?.getAttribute('data-result-count')===String(expected),expectedHydraulicMotorCount);
@@ -250,8 +266,7 @@ try {
           const detailProduct=catalogProducts.find(product=>Number.isFinite(product.minPriceKzt));
           assert(detailProduct,'catalog browser check needs one product with a confirmed price');
           await page.goto(origin+'/catalog/'+detailProduct.handle,{waitUntil:'networkidle'});
-          await page.locator('.aca-product-fitment-detail').waitFor();
-          assert(await page.locator('.aca-product-fitment-detail').isVisible(),'product page must show fitment details');
+          await checkProductFitment(page);
           const productSchema=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>{try{return JSON.parse(node.textContent||'{}')}catch{return null}}).find(value=>value?.['@type']==='Product'));
           assert(productSchema?.description,'product page schema must include a description');
         }
@@ -360,13 +375,13 @@ try {
       assert.equal(await journey.locator('#catalog-search input').first().inputValue(),'ZX160W');
       await journey.waitForFunction(() => Number(document.querySelector('[data-result-count]')?.getAttribute('data-result-count')) > 0);
       await journey.waitForLoadState('networkidle');
-      const journeyProductLink = journey.locator('.aca-product-card > a').first();
+      const journeyProductLink = journey.locator('.aca-product-card > a, a.aca-pump-row').first();
       const journeyProductPath = await journeyProductLink.getAttribute('href');
       assert(journeyProductPath?.startsWith('/catalog/'), 'search result must link to a catalog product');
       await journeyProductLink.scrollIntoViewIfNeeded();
       await journey.waitForTimeout(500);
     await journey.goto(new URL(journeyProductPath, origin).href, { waitUntil: 'networkidle' });
-      await journey.locator('.aca-product-fitment-detail').waitFor();
+      await checkProductFitment(journey);
       await journey.goBack({waitUntil:'networkidle'});
       assert.equal(await journey.locator('#catalog-search input').first().inputValue(),'ZX160W','return from product preserves model');
       for (const width of [320,768,1024,1440]) {

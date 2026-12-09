@@ -1,5 +1,5 @@
 import merchantPumps from "@shared/merchant-pumps.json";
-import { catalogOfferHasConfirmedSupply, catalogProductName } from "@shared/catalog-product-seo.mjs";
+import { catalogOfferHasConfirmedSupply, catalogProductImageIsPlaceholder, catalogProductIsHydraulicPump, catalogProductName } from "@shared/catalog-product-seo.mjs";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -10,6 +10,8 @@ import { partCategories } from "@/content/partsCatalog";
 import { useCart } from "@/contexts/CartContext";
 import { cartItemFromProduct } from "@/lib/cart";
 import type { CatalogIndexProduct } from "@/types/catalog";
+import "./pump-catalog-simple.css";
+import { pumpCatalogPresentation } from "@/lib/pumpCatalogPresentation";
 
 type ProductResultsProps = {
   copy: CatalogCopy;
@@ -77,6 +79,38 @@ function ProductImage({ product, name }: { product: CatalogIndexProduct; name: s
   );
 }
 
+function PumpThumb({ product, language }: { product: CatalogIndexProduct; language: CatalogLanguage }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="aca-pump-thumb">
+      {product.imageUrl && !failed && !catalogProductImageIsPlaceholder(product) ? (
+        <img src={product.imageUrl} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : (
+        <span>{language === "ru" ? "Фото по запросу" : language === "kz" ? "Фото сұрау бойынша" : "Photo on request"}</span>
+      )}
+    </div>
+  );
+}
+
+function PumpResults({ products, copy, language }: Pick<ProductResultsProps, "products" | "copy" | "language">) {
+  return <div className="aca-pump-rows">
+    {products.map(product => {
+      const info = pumpCatalogPresentation(product, language);
+      const ids = Array.from(new Set([info.oem, product.sku].filter(Boolean)));
+      return <Link href={`/catalog/${product.handle}/`} className="aca-pump-row" key={product.id} data-pump-result={product.id}>
+        <PumpThumb product={product} language={language} />
+        <div>
+          <h3>{info.title}</h3>
+          {info.machine && <p>{info.machine}</p>}
+          {ids.length > 0 && <p>{ids.join(" · ")}</p>}
+        </div>
+        <p className="aca-pump-row-price">{formatPrice(product, copy, language)}</p>
+        <ChevronRight className="aca-pump-row-chevron h-4 w-4" aria-hidden="true" />
+      </Link>;
+    })}
+  </div>;
+}
+
 export function ProductResults({ copy, language, products, activeCategory, total, loading, error }: ProductResultsProps) {
   const { addItem } = useCart();
   if (loading) {
@@ -92,6 +126,10 @@ export function ProductResults({ copy, language, products, activeCategory, total
         <p className="mt-4 max-w-xl text-gray-300">{copy.noResults}</p>
       </div>
     );
+  }
+
+  if (activeCategory === "hydraulic-pumps" || (products.length > 0 && products.every(catalogProductIsHydraulicPump))) {
+    return <PumpResults products={products} copy={copy} language={language} />;
   }
 
   return (
