@@ -94,7 +94,7 @@ export default function CatalogProduct() {
       requestLead,
       pumpRequest && exactSku ? `${copy.sku}: ${exactSku}` : "",
       language === "ru" ? "Техника: ____" : language === "kz" ? "Техника: ____" : "Machine: ____",
-      `Ссылка: ${pumpRequest ? `https://acahydraulic.kz/catalog/${product.handle}/` : window.location.href}`,
+      pumpRequest ? `Ссылка: https://acahydraulic.kz/catalog/${product.handle}/` : `Ссылка: ${window.location.href}`,
       copy.whatsappPhoto,
       purpose === "invoice" ? (language === "ru" ? "Прошу подготовить счёт после согласования детали и поставки. Реквизиты приложу файлом в этом чате." : language === "kz" ? "Бөлшек пен жеткізу келісілгеннен кейін шот дайындауыңызды сұраймын. Деректемелер файлын осы чатқа тіркеймін." : "Please prepare an invoice after confirming the part and delivery. I will attach company details in this chat.") : "",
     ].filter(Boolean).join("\n");
