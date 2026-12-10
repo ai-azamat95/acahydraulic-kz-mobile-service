@@ -113,6 +113,12 @@ try {
           assert.deepEqual(clipped,[],'clipped labels '+width+' '+lang);
           if(width<768){
             assert.equal(await page.locator('.aca-mobile-promos a:visible').count(),2);
+            // The approved mobile banners are deliberately lazy and below the
+            // directory. Visit them before judging load and intrinsic ratio.
+            for (const image of await page.locator('.aca-mobile-promos img').all()) {
+              await image.scrollIntoViewIfNeeded();
+              await page.waitForFunction(node => node.complete && node.naturalWidth > 0, await image.elementHandle());
+            }
             const imgs=await page.locator('.aca-mobile-promos img').evaluateAll(nodes=>nodes.map(n=>({loaded:n.complete&&n.naturalWidth>0,ratio:n.clientWidth/n.clientHeight,natural:n.naturalWidth/n.naturalHeight})));
             assert(imgs.every(i=>i.loaded&&Math.abs(i.ratio-i.natural)<.05),'banner load/aspect ratio');
             const promoPaths=await page.locator('.aca-mobile-promos img').evaluateAll(nodes=>nodes.map(n=>new URL(n.src).pathname));
@@ -135,9 +141,22 @@ try {
               assert.equal(await section.locator('.aca-category-card').count(), configured.categories.length + (id === 'engines' ? 1 : 0), 'each department must retain its configured categories');
             }
             assert.equal(await page.locator('.aca-product-card').count(),0,'catalog home must start with category choices instead of a mixed product list');
-            assert.equal(await page.locator('.aca-desktop-banner:visible').count(),2,'desktop must show both promotional banners');
-            const desktopBannerImages=await page.locator('.aca-desktop-banner img').evaluateAll(nodes=>nodes.map(node=>({loaded:node.complete&&node.naturalWidth>0,ratio:node.clientWidth/node.clientHeight,natural:node.naturalWidth/node.naturalHeight})));
-            assert(desktopBannerImages.every(image=>image.loaded&&Math.abs(image.ratio-image.natural)<.05),'desktop banners must load without distortion');
+            const entry = page.locator('.aca-catalog-hero[data-catalog-entry="true"]');
+            const desktopPromo = entry.locator('.aca-catalog-entry-links a');
+            assert.equal(await desktopPromo.count(),2,'the unfiltered catalog must retain both compact desktop actions');
+            assert.equal(await entry.locator('.aca-desktop-banner:visible').count(),0,'do not replace the compact actions with image banners');
+            const promoLink = new URL(await desktopPromo.first().getAttribute('href'));
+            assert.equal(promoLink.origin,'https://wa.me','first order offer must open WhatsApp');
+            assert.equal(promoLink.pathname,'/77714177925','first order offer must use the ACA account');
+            assert.match(promoLink.searchParams.get('text') || '',/\bACA5\b/,'do not change the approved first order promo code');
+            assert.equal(await desktopPromo.last().getAttribute('href'),'#catalog-delivery','delivery action must keep its original destination');
+            assert.equal(await page.locator('#catalog-delivery').count(),1,'delivery destination must be present');
+            for (const link of await desktopPromo.all()) {
+              assert(await link.isVisible(),'both desktop actions must be visible');
+              const box=await link.boundingBox();
+              assert(box && box.height>=44 && box.height<=84 && box.y>=0 && box.y+box.height<=900,'desktop actions need a compact, visible tap target');
+              assert((await link.textContent()).trim().length>0,'desktop actions need readable visible labels');
+            }
             const contentWidth=await page.locator('.aca-catalog-hero-inner').evaluate(node=>node.getBoundingClientRect().width);
             assert(contentWidth>=Math.min(width-32,1600)-1,'desktop catalogue should use the available wide-screen space');
             assert.equal(await page.locator('#catalog-search label').first().evaluate(node=>getComputedStyle(node).color),'rgb(55, 65, 81)','desktop form labels need readable contrast');
