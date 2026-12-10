@@ -6,6 +6,7 @@ import { catalogProductName } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import CatalogDirectory from "@/components/catalog/CatalogDirectory";
 import CatalogFeaturedVideo from "@/components/catalog/CatalogFeaturedVideo";
+import "@/components/catalog/catalog-entry-hierarchy.css";
 import { BrandPumpShowcase } from "@/components/catalog/BrandPumpShowcase";
 import { PumpBrandNavigation } from "@/components/catalog/PumpBrandNavigation";
 import PumpSupplyOffers, { supplyPumpOffers, pumpSupplyLabels } from "@/components/catalog/PumpSupplyOffers";
@@ -603,7 +604,7 @@ export default function Catalog() {
       </header>
 
       <main id="catalog-top">
-        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]">
+        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-catalog-entry={showFeaturedVideo ? "true" : undefined}>
           <div className="aca-catalog-hero-inner mx-auto max-w-[1600px] px-4 py-7 md:py-11">
             <SiteHomeLink className="mb-5 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFC000]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -612,7 +613,10 @@ export default function Catalog() {
 
             <div className="aca-catalog-lead grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
               <div className="aca-catalog-search-column">
-                <div className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}>
+                <div
+                  className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}
+                  lang={showFeaturedVideo ? (language === "kz" ? "kk" : language) : undefined}
+                >
                   <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
                       {isLandingPage ? landingTitle : copy.pageTitle}
@@ -624,7 +628,7 @@ export default function Catalog() {
 
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
 
-                <div className="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
+                <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
                   {ui.searchModes.map((item) => {
                     const active = searchMode === item.id;
                     return (
@@ -763,12 +767,29 @@ export default function Catalog() {
               </div>
 
               <aside className="aca-desktop-promo" aria-label={ui.promoTitle}>
-                <a className="aca-desktop-banner" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
-                  <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={ui.promos[0].text} fetchPriority="high" />
-                </a>
-                <a className="aca-desktop-banner" href="#catalog-delivery" aria-label={copy.deliveryTitle}>
-                  <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={copy.deliveryTitle} loading="eager" decoding="async" />
-                </a>
+                {showFeaturedVideo ? (
+                  <div className="aca-catalog-entry-links">
+                    <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
+                      <Boxes aria-hidden="true" />
+                      <span><strong>{ui.promos[0].title}</strong><small>{ui.promos[0].eyebrow} · {ui.promos[0].badge}</small></span>
+                      <ChevronRight aria-hidden="true" />
+                    </a>
+                    <a href="#catalog-delivery">
+                      <Truck aria-hidden="true" />
+                      <span><strong>{copy.deliveryTitle}</strong></span>
+                      <ChevronRight aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : (
+                  <>
+                    <a className="aca-desktop-banner" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
+                      <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={ui.promos[0].text} fetchPriority="high" />
+                    </a>
+                    <a className="aca-desktop-banner" href="#catalog-delivery" aria-label={copy.deliveryTitle}>
+                      <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={copy.deliveryTitle} loading="eager" decoding="async" />
+                    </a>
+                  </>
+                )}
                 <div className="aca-promo-proof" aria-label={language === "ru" ? "Преимущества каталога" : language === "kz" ? "Каталог артықшылықтары" : "Catalogue benefits"}>
                   <div>
                     <strong>{(productCount || products.length) > 0 ? (productCount || products.length).toLocaleString(language === "en" ? "en-US" : "ru-RU") : "10 000+"}</strong>
