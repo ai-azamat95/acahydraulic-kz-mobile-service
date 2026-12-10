@@ -54,7 +54,7 @@ test("home, pump category and existing brand pages link the selection resources 
 });
 
 test("prominent examples are existing pumps with exact identities, not hydraulic motors", () => {
-  assert.deepEqual(Object.keys(brandGuides).sort(), ["danfoss", "rexroth"]);
+  assert.ok(Object.keys(promotedPumps).every(slug => brandGuides[slug]));
   const pumpHtml = readPage("/catalog/category/hydraulic-pumps/");
   const pumpGuide = pumpHtml.match(
     /<section data-catalog-selection-guide>[\s\S]*?<\/section>/
@@ -88,15 +88,17 @@ test("prominent examples are existing pumps with exact identities, not hydraulic
 });
 
 test("brand context distinguishes the ACA process case and adds no commercial promises", () => {
-  for (const guide of Object.values(brandGuides)) {
-    assert.match(guide.text, /SANY SY365H.*ACA Hydraulic.*K5V160DT/);
-    assert.match(guide.text, /не подтверждает установку или совместимость/);
+  for (const [slug, guide] of Object.entries(brandGuides)) {
+    if (slug in promotedPumps) {
+      assert.match(guide.text, /SANY SY365H.*ACA Hydraulic.*K5V160DT/);
+      assert.match(guide.text, /не подтверждает установку или совместимость/);
+      for (const href of resources)
+        assert.ok(guide.links.some(link => link.href === href));
+    }
     assert.doesNotMatch(
       JSON.stringify(guide),
       /₸|priceKzt|в наличии|гарантия \d|доставка за \d/i
     );
-    for (const href of resources)
-      assert.ok(guide.links.some(link => link.href === href));
     assert.equal(
       new Set(guide.links.map(link => link.href)).size,
       guide.links.length

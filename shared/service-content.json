@@ -43,6 +43,18 @@
       }
     ],
     "related": [
+      {
+        "label": "Гидронасосы и запчасти Bosch Rexroth",
+        "href": "/catalog/brand/rexroth/"
+      },
+      {
+        "label": "Гидронасосы Danfoss и Sauer-Danfoss",
+        "href": "/catalog/brand/danfoss/"
+      },
+      {
+        "label": "Гидронасосы Kawasaki KPM",
+        "href": "/catalog/brand/kawasaki/"
+      },
       { "label": "SANY SY365H: поставка, замена насоса и запуск", "href": "/cases/postavka-zamena-gidronasosa/" },
       { "label": "Выездная диагностика и ремонт", "href": "/services/mobile-repair/" },
       { "label": "Ремонт гидрораспределителей", "href": "/services/hydraulic-valves/" },

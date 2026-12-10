@@ -204,8 +204,8 @@ test("changed pump landing pages publish their actual content revision date", ()
     ["/catalog/category/hydraulic-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/category/gear-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/category/piston-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
-    ["/catalog/brand/rexroth/", catalogContentRevisions.sitewideSeo.modifiedDate],
-    ["/catalog/brand/danfoss/", catalogContentRevisions.sitewideSeo.modifiedDate],
+    ["/catalog/brand/rexroth/", catalogContentRevisions.brandSearchSeo.modifiedDate],
+    ["/catalog/brand/danfoss/", catalogContentRevisions.brandSearchSeo.modifiedDate],
   ]) {
     assert.match(
       sitemap,
@@ -257,9 +257,11 @@ test("catalog publication revisions cover affected category and brand landings",
     );
   }
   for (const brand of hydrauvisionBrands) {
+    const modifiedDate = catalogContentRevisions.brandSearchSeo.brands.includes(brand)
+      ? catalogContentRevisions.brandSearchSeo.modifiedDate : catalogContentRevisions.sitewideSeo.modifiedDate;
     assert.match(
       sitemap,
-      new RegExp(`<loc>https://acahydraulic\\.kz/catalog/brand/${brand}/</loc><lastmod>${catalogContentRevisions.sitewideSeo.modifiedDate}</lastmod>`),
+      new RegExp(`<loc>https://acahydraulic\\.kz/catalog/brand/${brand}/</loc><lastmod>${modifiedDate}</lastmod>`),
       brand,
     );
   }
@@ -268,6 +270,7 @@ test("catalog publication revisions cover affected category and brand landings",
       catalogContentRevisions.sitewideSeo.modifiedDate,
       catalogContentRevisions.pumpCommercialSeo.categories.includes(category) ? catalogContentRevisions.pumpCommercialSeo.modifiedDate : undefined,
       category === 'engine-fuel' ? catalogContentRevisions.turbochargerSeo.modifiedDate : undefined,
+      catalogContentRevisions.brandSearchSeo.categories.includes(category) ? catalogContentRevisions.brandSearchSeo.modifiedDate : undefined,
       catalogContentRevisions.engineTaxonomy.categories.includes(category) ? catalogContentRevisions.engineTaxonomy.modifiedDate : undefined,
     ].filter(Boolean).sort().at(-1);
     assert.match(

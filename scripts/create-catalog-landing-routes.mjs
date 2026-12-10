@@ -72,6 +72,11 @@ function landingLastmod(page) {
   const commercialDate = page.type === 'category' && catalogContentRevisions.pumpCommercialSeo.categories.includes(page.slug)
     ? catalogContentRevisions.pumpCommercialSeo.modifiedDate
     : undefined;
+  const brandSearch = catalogContentRevisions.brandSearchSeo;
+  const brandSearchDate = (
+    (page.type === 'brand' && brandSearch.brands.includes(page.slug))
+    || (page.type === 'category' && brandSearch.categories.includes(page.slug))
+  ) ? brandSearch.modifiedDate : undefined;
   return [
     lastmod,
     catalogContentRevisions.sitewideSeo.modifiedDate,
@@ -80,6 +85,7 @@ function landingLastmod(page) {
     hydrauvisionDate,
     correctionDate,
     commercialDate,
+    brandSearchDate,
     page.type === 'category' && catalogContentRevisions.engineTaxonomy.categories.includes(page.slug) ? catalogContentRevisions.engineTaxonomy.modifiedDate : undefined,
     page.type === 'category' && page.slug === 'engine-fuel' ? catalogContentRevisions.turbochargerSeo.modifiedDate : undefined,
   ].filter(Boolean).sort().at(-1);
