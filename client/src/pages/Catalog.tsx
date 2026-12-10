@@ -613,7 +613,10 @@ export default function Catalog() {
 
             <div className="aca-catalog-lead grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
               <div className="aca-catalog-search-column">
-                <div className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}>
+                <div
+                  className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}
+                  lang={showFeaturedVideo ? (language === "kz" ? "kk" : language) : undefined}
+                >
                   <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
                       {isLandingPage ? landingTitle : copy.pageTitle}

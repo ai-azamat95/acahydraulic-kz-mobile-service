@@ -116,6 +116,11 @@
     align-items: center;
     max-width: 45rem;
   }
+
+  /* Keep the longer Kazakh heading from pushing the desktop search below the fold. */
+  #catalog-top [data-catalog-entry="true"] .aca-catalog-featured-heading:lang(kk) {
+    max-width: 52rem;
+  }
 }
 
 @media (max-width: 767px) {
