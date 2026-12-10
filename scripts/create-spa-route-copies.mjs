@@ -46,6 +46,8 @@ if (sitemap) {
   const verifiedRouteDates = new Map([
     [`${baseUrl}/`, catalogContentRevisions.homepageContent.modifiedDate],
     [`${baseUrl}/blog/${catPumpArticle.slug}/`, catPumpArticle.modifiedDate],
+    ...catalogContentRevisions.brandSearchSeo.siteRoutes.map(route =>
+      [`${baseUrl}/${route}/`, catalogContentRevisions.brandSearchSeo.modifiedDate]),
   ]);
   sitemap = sitemap.replace(/<url>[\s\S]*?<\/url>/g, entry => {
     const url = entry.match(/<loc>([^<]*)<\/loc>/)?.[1];

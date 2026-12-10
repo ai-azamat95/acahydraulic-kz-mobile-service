@@ -9,6 +9,12 @@
   "categoryCorrections": {
     "modifiedDate": "2026-10-19"
   },
+  "brandSearchSeo": {
+    "modifiedDate": "2026-12-10",
+    "brands": ["rexroth", "danfoss", "kawasaki", "perkins", "cummins"],
+    "categories": ["engine-fuel"],
+    "siteRoutes": ["services/hydraulic-pumps"]
+  },
   "homepageContent": { "modifiedDate": "2026-12-07" },
   "sitewideSeo": {
     "modifiedDate": "2026-10-31"

@@ -1032,7 +1032,7 @@ export default function Catalog() {
           {isLandingPage && (
             <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">
               <h2 className="text-xl font-bold text-white">{landingTitle}</h2>
-              <p className="mt-3 max-w-5xl leading-relaxed text-gray-300">{categoryLanding?.intro || landingDescription}</p>
+              <p className="mt-3 max-w-5xl leading-relaxed text-gray-300">{categoryLanding?.intro || routeBrand?.intro || landingDescription}</p>
               <p className="mt-3 max-w-5xl text-sm leading-relaxed text-gray-400">Цена, наличие и срок подтверждаются после проверки OEM-номера, модели, серийного номера и исполнения детали.</p>
               {categorySeo && (
                 <div className="mt-6 grid gap-5 border-t border-white/10 pt-5 lg:grid-cols-[1.1fr_0.9fr]">
