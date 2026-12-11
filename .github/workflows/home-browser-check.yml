@@ -95,11 +95,22 @@ jobs:
               await page.screenshot({ path: 'ui-check/form-' + width + '.png', animations: 'disabled' });
               await page.keyboard.press('Escape');
               await page.getByRole('dialog').waitFor({ state: 'hidden' });
-              if (width < 1280) {
-                await page.getByRole('button', { name: 'Открыть меню' }).click();
+              const mobileMenu = page.getByRole('button', { name: 'Открыть меню', exact: true });
+              const desktopNav = page.locator('.home-desktop-nav');
+              assert.equal(await mobileMenu.isVisible(), width < 768);
+              assert.equal(await desktopNav.isVisible(), width >= 768);
+              assert.equal(await page.locator('.site-quick-nav-home').isVisible(), width < 768);
+              if (width < 768) {
+                await mobileMenu.click();
                 await page.getByRole('dialog').waitFor();
                 await page.keyboard.press('Escape');
                 await page.getByRole('dialog').waitFor({ state: 'hidden' });
+              } else {
+                for (const [label, href] of [['Услуги', '/services/'], ['Каталог', '/catalog/'], ['Наши работы', '/cases/']]) {
+                  const link = desktopNav.getByRole('link', { name: label, exact: true });
+                  assert.equal(await link.isVisible(), true);
+                  assert.equal(await link.getAttribute('href'), href);
+                }
               }
               await page.evaluate(() => window.scrollTo(0, 0));
               await page.screenshot({ path: 'ui-check/home-' + width + '.png' });

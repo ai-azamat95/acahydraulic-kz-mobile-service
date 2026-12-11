@@ -25,13 +25,13 @@ const measure = () => {
     return { top:r.top, bottom:r.bottom, height:r.height, position:css.position, display:css.display };
   };
   return { scrollY, width:innerWidth, overflow:document.documentElement.scrollWidth > innerWidth,
-    header:box('.home-header'), quickNav:box('.site-quick-nav-home'), main:box('#home-main'), bar:box('.sticky-home'),
+    header:box('.home-header'), quickNav:box('.site-quick-nav-home'), desktopNav:box('.home-desktop-nav'), main:box('#home-main'), bar:box('.sticky-home'),
     headerCount:document.querySelectorAll('.home-header').length,
     navCount:document.querySelectorAll('nav[aria-label="Быстрые переходы"]').length,
     contacts:[...document.querySelectorAll('.sticky-home a')].map(a=>({href:a.getAttribute('href'),target:a.getAttribute('target'),rel:a.getAttribute('rel')})) };
 };
 try {
-  for (const width of [320, 360, 390, 768, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const page = await browser.newPage({viewport:{width,height:900},locale:'ru-RU',reducedMotion:'reduce'});
     const errors=[];
     page.on('pageerror', e=>errors.push(e.message));
@@ -44,7 +44,17 @@ try {
     const top=await page.evaluate(measure);
     assert.equal(top.headerCount,1);assert.equal(top.navCount,1);
     assert.equal(top.header.position,'relative');assert.equal(top.quickNav.position,'relative');
-    assert.equal(top.header.top,0);assert.equal(top.quickNav.top,top.header.bottom);assert.equal(top.main.top,top.quickNav.bottom);
+    assert.equal(top.header.top,0);
+    if(width<768){
+      assert.notEqual(top.quickNav.display,'none');
+      assert.equal(top.desktopNav.display,'none');
+      assert.equal(top.quickNav.top,top.header.bottom);
+      assert.equal(top.main.top,top.quickNav.bottom);
+    }else{
+      assert.equal(top.quickNav.display,'none');
+      assert.notEqual(top.desktopNav.display,'none');
+      assert.equal(top.main.top,top.header.bottom);
+    }
     assert.equal(top.overflow,false);
     assert.equal(top.bar.position,'fixed');
     assert.equal(top.bar.display,width<768?'flex':'none');
@@ -54,7 +64,7 @@ try {
     await page.evaluate(()=>window.scrollTo(0,1000));
     await page.waitForFunction(()=>scrollY>=1000);
     const scrolled=await page.evaluate(measure);
-    assert(scrolled.header.bottom<0);assert(scrolled.quickNav.bottom<0);assert.equal(scrolled.overflow,false);
+    assert(scrolled.header.bottom<0);if(width<768)assert(scrolled.quickNav.bottom<0);assert.equal(scrolled.overflow,false);
     assert.deepEqual(scrolled.contacts,top.contacts);
     if(width<768){assert.equal(scrolled.bar.bottom,900);assert.equal(scrolled.bar.top,top.bar.top);}
     await page.screenshot({path:`${output}/scrolled-${width}.png`});
@@ -65,7 +75,8 @@ try {
     await page.screenshot({path:`${output}/bottom-${width}.png`});
     assert.equal((await page.evaluate(measure)).overflow,false);
     await page.evaluate(()=>window.scrollTo(0,0));
-    if(width<1280){
+    assert.equal(await page.getByRole('button',{name:'Открыть меню',exact:true}).isVisible(),width<768);
+    if(width<768){
       await page.getByRole('button',{name:'Открыть меню',exact:true}).click();
       await page.locator('[data-site-menu]').waitFor();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -83,7 +94,10 @@ try {
     await page.locator('nav[aria-label="Быстрые переходы"] a[href="/"]').click();
     await page.locator('.home-header').waitFor();
     assert.equal(await page.locator('.site-quick-nav-home').count(),1);
-    await page.locator('.site-quick-nav-home a[href="/catalog"]').click();
+    const catalogLink=width<768
+      ? page.locator('.site-quick-nav-home a[href="/catalog"]')
+      : page.locator('.home-desktop-nav a[href="/catalog/"]');
+    await catalogLink.click();
     await page.waitForURL(/\/catalog\/?$/);
     await page.locator('.aca-catalog-header').waitFor();
     await page.locator('nav[aria-label="Быстрые переходы"] a[href="/"]').click();
@@ -96,5 +110,5 @@ try {
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({origin,results},null,2));
   await browser.close();server?.close();
 }
-assert.equal(results.length,5);
+assert.equal(results.length,6);
 console.log(JSON.stringify({origin,widths:results.map(r=>r.width),status:'pass',output},null,2));
