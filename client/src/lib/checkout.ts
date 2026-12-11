@@ -16,24 +16,6 @@ export type CheckoutCustomer = {
 
 export type CheckoutErrors = Partial<Record<keyof CheckoutCustomer | "cart", string>>;
 
-export const CHECKOUT_PAYMENT_PROVIDER = "kaspi-webpay" as const;
-
-export type CheckoutPaymentProvider = typeof CHECKOUT_PAYMENT_PROVIDER;
-
-export type PaymentRequest = {
-  provider: CheckoutPaymentProvider;
-  cartVersion: 1;
-  items: Array<Pick<CartItem, "productId" | "productHandle" | "variantId" | "quantity">>;
-  customer: Omit<CheckoutCustomer, "consent">;
-  returnUrl: string;
-};
-
-export type PaymentResponse = {
-  orderId: string;
-  paymentUrl: string;
-  expiresAt?: string;
-};
-
 const PHONE_DIGITS_MIN = 10;
 
 export function validateCheckout(customer: CheckoutCustomer, items: CartItem[]): CheckoutErrors {
@@ -77,23 +59,4 @@ export function checkoutWhatsappText(customer: CheckoutCustomer, items: CartItem
     "",
     "Прошу подтвердить совместимость, наличие, итоговую цену и срок до оплаты.",
   ].filter(Boolean).join("\n");
-}
-
-export function paymentApiUrl() {
-  return (import.meta.env.VITE_CHECKOUT_API_URL || "").trim();
-}
-
-export async function createPayment(request: PaymentRequest): Promise<PaymentResponse> {
-  const endpoint = paymentApiUrl();
-  if (!endpoint) throw new Error("PAYMENT_NOT_CONFIGURED");
-  const response = await fetch(`${endpoint.replace(/\/$/, "")}/payments`, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(request),
-  });
-  if (!response.ok) throw new Error("PAYMENT_CREATE_FAILED");
-  const payload = await response.json() as PaymentResponse;
-  const paymentUrl = new URL(payload.paymentUrl);
-  if (paymentUrl.protocol !== "https:") throw new Error("PAYMENT_URL_INVALID");
-  return payload;
 }

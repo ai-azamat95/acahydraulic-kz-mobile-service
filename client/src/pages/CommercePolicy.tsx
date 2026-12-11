@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { SEO } from "@/components/SEO";
 import { CommerceLinks, MerchantDetails } from "@/components/CommerceInfo";
+import { PaymentMethods } from "@/components/PaymentMethods";
 import policies from "../../../shared/commerce-policies.json";
 
 export default function CommercePolicy() {
@@ -13,6 +14,7 @@ export default function CommercePolicy() {
       <Link href="/" className="inline-flex min-h-11 items-center text-[#FFC000] underline">← На главную</Link>
       <h1 className="text-3xl font-bold text-white sm:text-4xl">{policy.title}</h1>
       <p>{policy.description}</p>
+      {slug === "payment" && <PaymentMethods id="payment-methods" />}
       {policy.sections.map(section => <section key={section.title}>
         <h2 className="mb-3 text-xl font-bold text-white">{section.title}</h2><p>{section.text}</p>
       </section>)}
