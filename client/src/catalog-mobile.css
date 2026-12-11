@@ -145,7 +145,7 @@ body:has(section[aria-labelledby="categories-title"]) main>section:first-of-type
   body:has(section[aria-labelledby="categories-title"]) main>section:first-of-type .mt-6.rounded-xl{display:none}
   section[aria-labelledby="categories-title"]{padding:20px 14px}
   section[aria-labelledby="categories-title"] h2{font-family:Inter,sans-serif;font-size:24px;line-height:1.2;text-transform:none;letter-spacing:-.025em}
-  section[aria-labelledby="categories-title"]>div:first-child p{display:none}
+  section[aria-labelledby="categories-title"] #categories-title+p{display:none}
   .aca-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
   .aca-category-card{grid-template-columns:48px minmax(0,1fr);gap:6px;min-height:126px;padding:8px 20px 8px 8px;border-radius:12px}
   .aca-category-media{height:88px}
