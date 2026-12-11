@@ -205,3 +205,105 @@
 #catalog-top [data-catalog-entry="true"] .aca-promo-proof strong { color: var(--aca-entry-ink); }
 #catalog-top [data-catalog-entry="true"] .aca-promo-proof span { color: #526174; }
 #catalog-top [data-catalog-entry="true"] .aca-promo-proof > div { border-color: var(--aca-entry-border); }
+
+.aca-catalog-desktop-menu { display: none; }
+
+@media (min-width: 1024px) {
+  #catalog-top .aca-catalog-hero[data-catalog-entry="true"] .aca-catalog-desktop-menu {
+    display: block;
+    margin-top: 22px;
+    color: var(--aca-entry-ink);
+  }
+
+  .aca-catalog-desktop-menu-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .aca-catalog-desktop-menu-groups,
+  .aca-catalog-desktop-menu-links:not([hidden]) {
+    display: grid;
+    gap: 8px;
+  }
+
+  .aca-catalog-desktop-menu-groups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .aca-catalog-desktop-menu-links:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aca-catalog-desktop-menu-links {
+    margin: 8px 0 0;
+    padding: 8px;
+    list-style: none;
+    border: 1px solid var(--aca-entry-border);
+    border-radius: 8px;
+    background: #f6f7f8;
+  }
+
+  .aca-catalog-desktop-menu-groups button,
+  .aca-catalog-desktop-menu-links a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 44px;
+    padding: 7px 9px;
+    border: 1px solid var(--aca-entry-border);
+    border-radius: 7px;
+    background: #fff;
+    text-align: start;
+    text-decoration: none;
+    color: var(--aca-entry-ink);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.22;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .aca-catalog-desktop-menu-groups button > span {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .aca-catalog-desktop-menu-groups button svg,
+  .aca-catalog-desktop-menu-links a svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: #526174;
+  }
+
+  .aca-catalog-desktop-menu-links a {justify-content: space-between;}
+  .aca-catalog-desktop-menu-groups button[aria-expanded="true"] {
+    background: #fff2cc;
+    border-color: #b77d00;
+  }
+  .aca-catalog-desktop-menu-groups button[aria-expanded="true"] .aca-menu-category-arrow { transform: rotate(180deg); }
+
+  .aca-catalog-desktop-menu :is(button, a):focus-visible,
+  #catalog-top [data-catalog-entry="true"] .aca-supply-panel button:focus-visible {
+    outline: 2px solid var(--aca-entry-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .aca-catalog-desktop-menu :is(button, a):hover,
+  #catalog-top [data-catalog-entry="true"] .aca-supply-panel button[aria-pressed="false"]:hover {
+    background: #fff3d4;
+    border-color: #b77d00;
+    color: #443009;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aca-catalog-desktop-menu :is(button, a) { transition: none; }
+}
+
+@media (min-width: 1024px) {
+  /* The fast menu already exposes all departments on desktop; keep the
+     original anchor navigation on phones, while preserving the category grid. */
+  #catalog-top:has(> [data-catalog-entry="true"]) > .aca-catalog-content > .aca-section-nav {
+    display: none;
+  }
+}

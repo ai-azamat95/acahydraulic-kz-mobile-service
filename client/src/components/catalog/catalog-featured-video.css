@@ -129,3 +129,34 @@
 
   .aca-catalog-featured-intro p { margin-top: 9px; font-size: 13px; line-height: 1.4; }
 }
+
+.aca-catalog-featured-controls .aca-catalog-featured-close { display: none; }
+
+@media (min-width: 1024px) {
+  /* Give the desktop clip the homepage's corner position and keep its footprint
+     out of the search, product cards and navigation of this catalogue entry. */
+  #catalog-top:has(> [data-catalog-entry="true"] .aca-catalog-featured-video:not([data-dock-dismissed="true"])) {
+    --aca-video-dock-width: clamp(140px, 10.5vw, 162px);
+    padding-inline-end: calc(var(--aca-video-dock-width) + 38px);
+    background: #fbfcfd;
+  }
+
+  .aca-catalog-featured-heading { grid-template-columns: minmax(0, 1fr); }
+
+  .aca-catalog-featured-video {
+    position: fixed;
+    z-index: 35;
+    inset: auto 18px 74px auto;
+    width: var(--aca-video-dock-width, 140px);
+    max-height: calc(100dvh - 122px);
+    box-shadow: 0 4px 16px #0006;
+  }
+
+  .aca-catalog-featured-video[data-dock-dismissed="true"] { display: none; }
+  .aca-catalog-featured-controls .aca-catalog-featured-close { display: grid; }
+
+  body:has([role="dialog"], [role="alertdialog"]) .aca-catalog-featured-video {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

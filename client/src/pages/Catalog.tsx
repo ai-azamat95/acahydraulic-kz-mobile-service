@@ -7,6 +7,7 @@ import { catalogProductName } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import CatalogDirectory from "@/components/catalog/CatalogDirectory";
 import CatalogFeaturedVideo from "@/components/catalog/CatalogFeaturedVideo";
+import DesktopCatalogMenu from "@/components/catalog/DesktopCatalogMenu";
 import "@/components/catalog/catalog-entry-hierarchy.css";
 import { BrandPumpShowcase } from "@/components/catalog/BrandPumpShowcase";
 import { PumpBrandNavigation } from "@/components/catalog/PumpBrandNavigation";
@@ -541,6 +542,50 @@ export default function Catalog() {
     window.setTimeout(scrollToResults, 0);
   };
 
+  const isPumpCategory = categoryLanding?.id === "hydraulic-pumps";
+  const catalogResults = showResults && (
+    <div
+      id="catalog-results"
+      ref={resultsRef}
+      className={isPumpCategory ? undefined : "mt-12 border-t border-white/10 pt-8"}
+      aria-live="polite"
+      data-result-count={filteredProducts.length}
+      data-expected-count={expectedResultCount}
+      data-index-complete={complete ? "true" : "false"}
+      data-visible-count={pageProducts.length}
+      data-page={page}
+    >
+      {!isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{!isPumpCategory && matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle}</h2>
+          {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{selectedCategory[language]}</p>}
+        </div>
+        {!loading && !error && (
+          <p className="aca-page-summary" role={isFullIndexLoading ? "status" : undefined}>
+            {isFullIndexLoading
+              ? expectedResultCount > filteredProducts.length
+                ? catalogProgressLabel(filteredProducts.length, expectedResultCount, language)
+                : copy.loadingProducts
+              : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language)}
+          </p>
+        )}
+      </div>
+      <ProductResults
+        copy={matchingSupplyOffers.length ? { ...copy, noResults: pumpSupplyLabels[language].empty } : copy}
+        language={language}
+        tilePumps={isPumpCategory}
+        products={pageProducts}
+        activeCategory={category || undefined}
+        total={complete ? filteredProducts.length : expectedResultCount}
+        loading={loading || (!complete && (requestedPage > 1 || filteredProducts.length === 0))}
+        error={error}
+      />
+      {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
+      {isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
+    </div>
+  );
+
   return (
     <div className="min-h-[100dvh] bg-[#101010] text-white font-roboto" data-catalog-landing={isLandingPage ? "true" : undefined}>
       <SEO
@@ -604,7 +649,7 @@ export default function Catalog() {
         </div>
       </header>
 
-      <main id="catalog-top">
+      <main id="catalog-top" data-pump-landing={isPumpCategory ? "true" : undefined}>
         <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-catalog-entry={showFeaturedVideo ? "true" : undefined}>
           <div className="aca-catalog-hero-inner mx-auto max-w-[1600px] px-4 py-7 md:py-11">
             <SiteHomeLink className="mb-5 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFC000]">
@@ -808,6 +853,8 @@ export default function Catalog() {
               </aside>
             </div>
 
+            {showFeaturedVideo && <DesktopCatalogMenu language={language} />}
+
             <div className="aca-supply-panel mt-6 rounded-xl border border-white/10 bg-[#0d0d0d] p-4 md:p-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
@@ -845,8 +892,9 @@ export default function Catalog() {
         </section>
 
         <section className="aca-catalog-content mx-auto max-w-[1600px] px-4 py-10 md:py-14" aria-labelledby="categories-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+          {isPumpCategory && catalogResults}
+          <div className={`flex flex-wrap items-end justify-between gap-3${isPumpCategory ? " mt-12" : ""}`}>
+            <div className={isPumpCategory ? "sr-only" : undefined}>
               <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
               <p className="mt-2 max-w-2xl leading-relaxed text-gray-400">
                 {isLandingPage
@@ -991,44 +1039,7 @@ export default function Catalog() {
               </details>
             </section>
           )}
-          {showResults && <div
-            id="catalog-results"
-            ref={resultsRef}
-            className="mt-12 border-t border-white/10 pt-8"
-            aria-live="polite"
-            data-result-count={filteredProducts.length}
-            data-expected-count={expectedResultCount}
-            data-index-complete={complete ? "true" : "false"}
-            data-visible-count={pageProducts.length}
-            data-page={page}
-          >
-            <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle}</h2>
-                {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{selectedCategory[language]}</p>}
-              </div>
-              {!loading && !error && (
-                <p className="aca-page-summary" role={isFullIndexLoading ? "status" : undefined}>
-                  {isFullIndexLoading
-                    ? expectedResultCount > filteredProducts.length
-                      ? catalogProgressLabel(filteredProducts.length, expectedResultCount, language)
-                      : copy.loadingProducts
-                    : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language)}
-                </p>
-              )}
-            </div>
-            <ProductResults
-              copy={matchingSupplyOffers.length ? { ...copy, noResults: pumpSupplyLabels[language].empty } : copy}
-              language={language}
-              products={pageProducts}
-              activeCategory={category || undefined}
-              total={complete ? filteredProducts.length : expectedResultCount}
-              loading={loading || (!complete && (requestedPage > 1 || filteredProducts.length === 0))}
-              error={error}
-            />
-            {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
-          </div>}
+          {!isPumpCategory && catalogResults}
 
           {isLandingPage && (
             <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">

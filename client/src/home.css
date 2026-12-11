@@ -232,3 +232,12 @@
  .home-v2 .home-hero::after{background:linear-gradient(0deg,#171a20 0%,#171a2070 35%,transparent 70%)}
 }
 
+
+/* Desktop home already has a full navigation. Keep the compact strip on phones,
+   and move its unique sitemap destination into the desktop footer. */
+.home-v2 .home-footer-site-map { display: none; }
+@media (min-width: 768px) {
+  .home-v2 .site-quick-nav-home,
+  .home-v2 .home-social > button { display: none; }
+  .home-v2 .home-footer-site-map { display: list-item; }
+}

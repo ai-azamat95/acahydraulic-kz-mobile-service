@@ -11,6 +11,27 @@ export function PumpBrandNavigation({
   source,
   className = "",
 }: PumpBrandNavigationProps) {
+  if (source === "hydraulic-pumps") {
+    const brands = Object.values(pumpBrandHighlights);
+    return (
+      <section className={`rounded-lg border border-gray-200 bg-white p-4 text-[#17242b] ${className}`} data-pump-brand-navigation={source}>
+        <h2 className="text-base font-bold">Насосы по брендам</h2>
+        <nav className="mt-2 flex flex-wrap gap-2" aria-label="Насосы по брендам">
+          {brands.map(brand => (
+            <Link key={brand.href} href={brand.pumpHref} className="inline-flex min-h-11 items-center gap-2 rounded border border-gray-300 px-3 text-sm font-semibold text-[#17242b] hover:border-[#b77d00] hover:bg-[#fff3d4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a6100]">
+              {brand.navigationTitle}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+          ))}
+        </nav>
+        <details className="mt-2 text-sm text-gray-700">
+          <summary className="min-h-11 cursor-pointer py-2">Как выбрать по номеру</summary>
+          <p className="mt-1">Выберите насос по точному номеру. Исполнение подтверждаем по шильдику до заказа.</p>
+          {brands.map(brand => <p className="mt-2" key={brand.href}>{brand.navigationText}</p>)}
+        </details>
+      </section>
+    );
+  }
+
   return (
     <section
       className={`rounded-xl border border-[#FFC000]/35 bg-[#17140b] p-5 md:p-7 ${className}`}

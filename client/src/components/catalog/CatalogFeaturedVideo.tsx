@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Pause, Play, SkipForward } from "lucide-react";
+import { ArrowUpRight, Pause, Play, SkipForward, X } from "lucide-react";
 import { Link } from "wouter";
 import type { CatalogLanguage } from "@/content/partsCatalog";
 import { publicAsset } from "@/lib/assets";
@@ -14,9 +14,9 @@ const videos = [
 ] as const;
 
 const copy = {
-  ru: { label: "Детали в кадре", open: "Открыть раздел", pause: "Приостановить видео", play: "Включить видео", next: "Следующий ролик", supplier: "Видео поставщика" },
-  kz: { label: "Бөлшектер бейнеде", open: "Бөлімді ашу", pause: "Бейнені тоқтату", play: "Бейнені қосу", next: "Келесі бейне", supplier: "Жеткізушінің бейнесі" },
-  en: { label: "Parts on video", open: "Open section", pause: "Pause video", play: "Play video", next: "Next clip", supplier: "Supplier footage" },
+  ru: { label: "Детали в кадре", open: "Открыть раздел", pause: "Приостановить видео", play: "Включить видео", next: "Следующий ролик", close: "Закрыть видео", supplier: "Видео поставщика" },
+  kz: { label: "Бөлшектер бейнеде", open: "Бөлімді ашу", pause: "Бейнені тоқтату", play: "Бейнені қосу", next: "Келесі бейне", close: "Бейнені жабу", supplier: "Жеткізушінің бейнесі" },
+  en: { label: "Parts on video", open: "Open section", pause: "Pause video", play: "Play video", next: "Next clip", close: "Close video", supplier: "Supplier footage" },
 } as const;
 
 export default function CatalogFeaturedVideo({ language }: { language: CatalogLanguage }) {
@@ -30,6 +30,7 @@ export default function CatalogFeaturedVideo({ language }: { language: CatalogLa
   const [reducedMotion, setReducedMotion] = useState(false);
   const [intent, setIntent] = useState<"auto" | "play" | "pause">("auto");
   const [blocked, setBlocked] = useState(false);
+  const [dockDismissed, setDockDismissed] = useState(false);
 
   const clip = videos[index];
   const labels = copy[language];
@@ -99,8 +100,14 @@ export default function CatalogFeaturedVideo({ language }: { language: CatalogLa
     }
   };
 
+  const closeDock = () => {
+    playerRef.current?.pause();
+    setDockDismissed(true);
+    document.querySelector<HTMLInputElement>("#catalog-search input")?.focus({ preventScroll: true });
+  };
+
   return (
-    <section ref={frameRef} className="aca-catalog-featured-video" aria-label={labels.label} data-clip={clip.id}>
+    <section ref={frameRef} className="aca-catalog-featured-video" aria-label={labels.label} data-clip={clip.id} data-dock-dismissed={dockDismissed}>
       <Link href={clip.href} className="aca-catalog-featured-link" aria-label={`${labels.open}: ${clip[language]} · ${subject}`} onFocus={() => setIntent("pause")}>
         {showVideo ? (
           <video
@@ -130,6 +137,9 @@ export default function CatalogFeaturedVideo({ language }: { language: CatalogLa
         </button>
         <button type="button" aria-label={labels.next} onClick={next}>
           <SkipForward aria-hidden="true" />
+        </button>
+        <button type="button" className="aca-catalog-featured-close" aria-label={labels.close} onClick={closeDock}>
+          <X aria-hidden="true" />
         </button>
       </div>
     </section>
