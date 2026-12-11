@@ -83,7 +83,13 @@ test('React uses the same selection data as the static catalogue pages', () => {
   for (const field of ['selectionGuide.heading', 'selectionGuide.text', 'selectionGuide.links.map']) {
     assert.ok(ui.includes(field), field);
   }
-  assert.ok(ui.indexOf('data-catalog-selection-guide') < ui.indexOf('id="catalog-results"'));
+  const guide = ui.indexOf('data-catalog-selection-guide');
+  const earlyPumpResults = ui.indexOf('{isPumpCategory && catalogResults}');
+  const regularResults = ui.indexOf('{!isPumpCategory && catalogResults}');
+  assert.ok(guide >= 0 && earlyPumpResults >= 0 && regularResults >= 0);
+  assert.ok(earlyPumpResults < guide, 'the hydraulic pump category shows its results before the guide');
+  assert.ok(guide < regularResults, 'other landings retain the guide before the results');
+  assert.match(ui, /const isPumpCategory = categoryLanding\?\.id === "hydraulic-pumps"/);
   assert.ok(ui.includes('isLandingPage && selectionGuide'));
 });
 
@@ -102,9 +108,8 @@ test('commercial pump and motor metadata is distinct and honest about ordering',
 
 test('selection guide uses dark text on a light surface independently of catalogue heading overrides', () => {
   const ui = fs.readFileSync('client/src/pages/Catalog.tsx', 'utf8');
-  const start = ui.indexOf('isLandingPage && selectionGuide');
-  const end = ui.indexOf('id="catalog-results"', start);
-  const guide = ui.slice(start, end);
+  const guide = ui.match(/<section[^>]*\bdata-catalog-selection-guide\b[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(guide, 'selection guide markup must still be rendered');
   assert.ok(guide.includes('bg-white'));
   assert.ok(guide.includes('text-[#17242b]'));
   assert.ok(guide.includes('text-gray-700'));

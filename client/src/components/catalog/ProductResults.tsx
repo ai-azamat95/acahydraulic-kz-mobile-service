@@ -18,6 +18,7 @@ type ProductResultsProps = {
   language: CatalogLanguage;
   products: CatalogIndexProduct[];
   activeCategory?: string;
+  tilePumps?: boolean;
   total: number;
   loading: boolean;
   error: boolean;
@@ -92,8 +93,8 @@ function PumpThumb({ product, language }: { product: CatalogIndexProduct; langua
   );
 }
 
-function PumpResults({ products, copy, language }: Pick<ProductResultsProps, "products" | "copy" | "language">) {
-  return <div className="aca-pump-rows">
+function PumpResults({ products, copy, language, tilePumps }: Pick<ProductResultsProps, "products" | "copy" | "language" | "tilePumps">) {
+  return <div className={tilePumps ? "aca-pump-rows aca-pump-tiles" : "aca-pump-rows"}>
     {products.map(product => {
       const info = pumpCatalogPresentation(product, language);
       const ids = Array.from(new Set([info.oem, product.sku].filter(Boolean)));
@@ -101,7 +102,7 @@ function PumpResults({ products, copy, language }: Pick<ProductResultsProps, "pr
         <PumpThumb product={product} language={language} />
         <div>
           <h3>{info.title}</h3>
-          {info.machine && <p>{info.machine}</p>}
+          {info.machine && <p className="aca-pump-fitment">{info.machine}</p>}
           {ids.length > 0 && <p>{ids.join(" · ")}</p>}
         </div>
         <p className="aca-pump-row-price">{formatPrice(product, copy, language)}</p>
@@ -111,7 +112,7 @@ function PumpResults({ products, copy, language }: Pick<ProductResultsProps, "pr
   </div>;
 }
 
-export function ProductResults({ copy, language, products, activeCategory, total, loading, error }: ProductResultsProps) {
+export function ProductResults({ copy, language, products, activeCategory, tilePumps, total, loading, error }: ProductResultsProps) {
   const { addItem } = useCart();
   if (loading) {
     return <div className="mt-8 min-h-40 border border-white/10 bg-[#151515] p-6 text-gray-300" role="status">{copy.loadingProducts}</div>;
@@ -129,7 +130,7 @@ export function ProductResults({ copy, language, products, activeCategory, total
   }
 
   if (activeCategory === "hydraulic-pumps" || (products.length > 0 && products.every(catalogProductIsHydraulicPump))) {
-    return <PumpResults products={products} copy={copy} language={language} />;
+    return <PumpResults products={products} copy={copy} language={language} tilePumps={tilePumps} />;
   }
 
   return (

@@ -24,13 +24,26 @@ export async function checkSiteNavigation(browser, origin, productHandle) {
       await page.setViewportSize({width,height:740});
       await page.goto(origin,{waitUntil:'networkidle'});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
-      if (width >= 1280) {
-        assert.equal(await page.getByRole('button',{name:'Открыть меню',exact:true}).isVisible(),true);
+      const trigger = page.getByRole('button',{name:'Открыть меню',exact:true});
+      const desktop = page.locator('.home-desktop-nav');
+      const quick = page.locator('.site-quick-nav-home');
+      assert.equal(await desktop.isVisible(),width>=768);
+      assert.equal(await quick.isVisible(),width<768);
+      assert.equal(await trigger.isVisible(),width<768);
+      if (width >= 768) {
+        const links = [['Услуги','/services/'],['Каталог','/catalog/'],['Наши работы','/cases/']];
+        for (const [label, href] of links) {
+          const link = desktop.getByRole('link',{name:label,exact:true});
+          assert.equal(await link.isVisible(),true);
+          assert.equal(await link.getAttribute('href'),href);
+        }
+        await desktop.getByRole('link',{name:'Каталог',exact:true}).click();
+        await page.waitForURL(/\/catalog\/?$/);
+        await page.locator('.aca-catalog-header').waitFor();
         continue;
       }
       let expectedLinks;
       for (const next of ['Услуги','Отзывы','Контакты','Главная']) {
-        const trigger = page.getByRole('button',{name:'Открыть меню',exact:true});
         await trigger.click();
         const menu = page.getByRole('dialog',{name:'Меню',exact:true});
         await menu.waitFor();
@@ -59,6 +72,7 @@ export async function checkSiteNavigation(browser, origin, productHandle) {
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),'Открыть меню');
     }
     await page.setViewportSize({width:390,height:480});
+    await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('button',{name:'Открыть меню',exact:true}).click();
     const menuLayout = await page.locator('[data-site-menu]').evaluate(menu => {
       const sections = [...menu.querySelectorAll(':scope > div, :scope > nav')].map(node => node.getBoundingClientRect());

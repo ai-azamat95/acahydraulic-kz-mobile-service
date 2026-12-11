@@ -58,3 +58,67 @@
   .aca-pump-gallery{margin-top:.65rem}.aca-pump-photo{height:clamp(166px,48vw,235px)}
   .aca-pump-offer{margin-top:.55rem;padding-top:.55rem}.aca-pump-price{font-size:1.38rem}
 }
+
+/* Dedicated pump category: compact tiles on desktop, existing rows on phones/tablets. */
+@media (min-width:1024px) {
+  .aca-pump-tiles {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));
+    gap:16px;
+  }
+  .aca-pump-tiles .aca-pump-row {
+    grid-template-columns:minmax(0,1fr) 1rem;
+    grid-template-rows:auto 1fr auto;
+    gap:10px 8px;
+    min-width:0;
+    align-items:start;
+    padding:12px;
+    border:1px solid var(--pump-line);
+    border-radius:8px;
+    background:#fff;
+  }
+  .aca-pump-tiles .aca-pump-row:hover,
+  .aca-pump-tiles .aca-pump-row:focus-visible {
+    border-color:#95631f;
+    background:var(--pump-muted-paper);
+  }
+  .aca-pump-tiles .aca-pump-thumb {
+    grid-column:1 / -1;
+    width:100%;
+    height:clamp(110px,11vw,155px);
+    min-width:0;
+  }
+  .aca-pump-tiles .aca-pump-row > div:not(.aca-pump-thumb) {
+    grid-column:1 / -1;
+    min-width:0;
+  }
+  .aca-pump-tiles .aca-pump-row-price {
+    min-width:0;
+    align-self:center;
+  }
+  .aca-pump-tiles .aca-pump-row-chevron { align-self:center; }
+  .aca-pump-tiles .aca-pump-fitment {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The exact indexed H1 and all search controls stay intact. Reduce their
+     vertical footprint so the first product row is already in the viewport. */
+  #catalog-top[data-pump-landing="true"] .aca-landing-heading { max-width: none; }
+  #catalog-top[data-pump-landing="true"] .aca-landing-heading h1 {
+    font-size: clamp(32px, 2.8vw, 44px);
+    line-height: 1.05;
+    letter-spacing: .012em;
+  }
+  #catalog-top[data-pump-landing="true"] .aca-landing-heading p {
+    max-width: 880px;
+    font-size: 15px;
+  }
+  #catalog-top[data-pump-landing="true"] .aca-catalog-content { padding-top: 20px !important; }
+  #catalog-top[data-pump-landing="true"] #catalog-results { margin-top: 10px; }
+  #catalog-top[data-pump-landing="true"] .aca-catalog-hero-inner > a { color: #526174; }
+}

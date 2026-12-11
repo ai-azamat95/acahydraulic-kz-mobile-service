@@ -35,6 +35,7 @@ export default function HomeFooter(){const {t}=useTranslation();return (<>      
                 <li><Link href="/cases" className="hover:text-[#FFC000] transition-colors">{t('footer.ourWork')}</Link></li>
                 <li><Link href="/reviews" className="hover:text-[#FFC000] transition-colors">{t('footer.clientReviews')}</Link></li>
                 <li><Link href="/contacts" className="hover:text-[#FFC000] transition-colors">{t('footer.contacts')}</Link></li>
+                <li className="home-footer-site-map"><Link href="/sitemap/" className="hover:text-[#FFC000] transition-colors">Разделы сайта</Link></li>
               </ul>
             </div>
 

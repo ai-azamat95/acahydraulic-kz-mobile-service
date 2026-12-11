@@ -132,8 +132,16 @@ try {
             assert(delivery.y>=0&&delivery.y<900,'delivery link must scroll to visible content');
           }
           if(width>=1440){
-            const hero=await page.locator('.aca-catalog-hero').boundingBox();
-            assert(hero.height<820,'desktop hero should reveal categories in the first viewport');
+            const quickMenu = page.locator('.aca-catalog-desktop-menu');
+            const box = await quickMenu.boundingBox();
+            assert(box && box.y >= 0 && box.y + box.height <= 900,'desktop quick category buttons must fit in the first viewport');
+            assert.equal(await quickMenu.getByRole('button').count(),catalogSections.length);
+            const hydraulic = quickMenu.locator('button[id$="-control-hydraulics"]');
+            assert.equal(await hydraulic.getAttribute('aria-expanded'),'false');
+            await hydraulic.click();
+            assert.equal(await hydraulic.getAttribute('aria-expanded'),'true');
+            assert.equal(await quickMenu.locator('a[href="/catalog/category/hydraulic-pumps"]').isVisible(),true,'hydraulic pumps must be reachable from the quick menu');
+            await hydraulic.click();
             assert.equal(await page.locator('.aca-desktop-nav:visible').count(),1,'desktop navigation must be visible');
             for (const section of await page.locator('[data-catalog-section]').all()) {
               const id = await section.getAttribute('data-catalog-section');
@@ -158,7 +166,15 @@ try {
               assert((await link.textContent()).trim().length>0,'desktop actions need readable visible labels');
             }
             const contentWidth=await page.locator('.aca-catalog-hero-inner').evaluate(node=>node.getBoundingClientRect().width);
-            assert(contentWidth>=Math.min(width-32,1600)-1,'desktop catalogue should use the available wide-screen space');
+            const dock = entry.locator('.aca-catalog-featured-video');
+            const dockBox = await dock.boundingBox();
+            assert(dockBox && dockBox.width >= 140 && dockBox.width <= 162);
+            assert.equal(await dock.evaluate(node=>getComputedStyle(node).position),'fixed');
+            const dockReserve = await page.locator('#catalog-top').evaluate(node=>parseFloat(getComputedStyle(node).paddingInlineEnd));
+            assert(dockReserve >= dockBox.width && dockReserve <= dockBox.width + 39);
+            assert(contentWidth>=Math.min(width-32-dockReserve,1600)-1,'desktop catalogue should use all wide-screen space outside the dock');
+            const searchBox = await page.locator('#catalog-search').boundingBox();
+            assert(searchBox && searchBox.x + searchBox.width < dockBox.x,'the corner video must not cover search');
             assert.equal(await page.locator('#catalog-search label').first().evaluate(node=>getComputedStyle(node).color),'rgb(55, 65, 81)','desktop form labels need readable contrast');
           }
         }
