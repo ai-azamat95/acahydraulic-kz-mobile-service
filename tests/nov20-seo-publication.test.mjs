@@ -5,7 +5,7 @@ const cases = [
  ['blog/remont-ili-zamena-gidronasosa/', 'Ремонт или замена гидронасоса экскаватора'],
  ['blog/padaet-davlenie-gidravliki-ekskavatora/', 'Падает давление гидравлики экскаватора: причины'],
  ['blog/kapitalnyy-remont-shantui-sd32/', 'Ремонт SHANTUI SD32: дефектовка и объём работ'],
- ['catalog/category/hydraulic-pumps/', 'Гидронасосы под заказ — Астана и Казахстан'],
+ ['catalog/category/hydraulic-pumps/', 'Гидронасосы для спецтехники под заказ в Казахстане'],
 ];
 for (const [route,title] of cases) test(`complete reviewed metadata: ${route}`,()=>{
  const html=fs.readFileSync(`dist/public/${route}index.html`,'utf8');

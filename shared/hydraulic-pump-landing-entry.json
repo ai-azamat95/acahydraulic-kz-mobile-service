@@ -1,0 +1,60 @@
+{
+  "brands": [
+    {
+      "href": "/catalog/brand/rexroth/",
+      "label": "Bosch Rexroth"
+    },
+    {
+      "href": "/catalog/brand/danfoss/",
+      "label": "Danfoss / Sauer-Danfoss"
+    },
+    {
+      "href": "/catalog/brand/kawasaki/",
+      "label": "Kawasaki KPM"
+    }
+  ],
+  "copy": {
+    "ru": {
+      "heading": "Гидронасосы для спецтехники",
+      "lead": "Под заказ по Казахстану. Ищите по артикулу или модели. Если номер не читается, пришлите фото шильдика.",
+      "query": "Артикул или модель техники",
+      "example": "Например, R901147104",
+      "search": "Найти насос",
+      "nameplate": "Подобрать по шильдику",
+      "brands": "Насосы по брендам",
+      "message": "Здравствуйте! Нужен подбор гидронасоса. Пришлю фото шильдика.",
+      "part": "Артикул или модель",
+      "city": "Город доставки",
+      "browse": "Открыть список насосов",
+      "catalog": "Каталог гидронасосов"
+    },
+    "kz": {
+      "heading": "Арнайы техникаға арналған гидросорғылар",
+      "lead": "Қазақстан бойынша тапсырыспен. Артикул не модель бойынша іздеңіз. Нөмір оқылмаса, шильдиктің фотосын жіберіңіз.",
+      "query": "Артикул немесе техника моделі",
+      "example": "Мысалы, R901147104",
+      "search": "Сорғыны табу",
+      "nameplate": "Шильдик бойынша іріктеу",
+      "brands": "Бренд бойынша сорғылар",
+      "message": "Сәлеметсіз бе! Гидросорғыны таңдауға көмектесіңіз. Шильдиктің фотосын жіберемін.",
+      "part": "Артикул немесе модель",
+      "city": "Жеткізу қаласы",
+      "browse": "Сорғылар тізімін ашу",
+      "catalog": "Гидросорғылар каталогы"
+    },
+    "en": {
+      "heading": "Hydraulic pumps for heavy equipment",
+      "lead": "Supplied to order across Kazakhstan. Search by part or machine model, or send a photo of the nameplate.",
+      "query": "Part number or machine model",
+      "example": "For example, R901147104",
+      "search": "Find a pump",
+      "nameplate": "Match from a nameplate",
+      "brands": "Pumps by brand",
+      "message": "Hello. I need help matching a hydraulic pump. I will attach a nameplate photo.",
+      "part": "Part number or machine model",
+      "city": "Delivery city",
+      "browse": "Browse hydraulic pumps",
+      "catalog": "Hydraulic pump catalogue"
+    }
+  }
+}

@@ -201,7 +201,7 @@ test("changed pump landing pages publish their actual content revision date", ()
     "utf8",
   );
   for (const [route, modifiedDate] of [
-    ["/catalog/category/hydraulic-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
+    ["/catalog/category/hydraulic-pumps/", catalogContentRevisions.hydraulicPumpEntry.modifiedDate],
     ["/catalog/category/gear-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/category/piston-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/brand/rexroth/", catalogContentRevisions.brandSearchSeo.modifiedDate],
@@ -249,6 +249,7 @@ test("catalog publication revisions cover affected category and brand landings",
       correctedCategories.has(category) ? catalogContentRevisions.categoryCorrections.modifiedDate : undefined,
       catalogContentRevisions.pumpCommercialSeo.categories.includes(category) ? catalogContentRevisions.pumpCommercialSeo.modifiedDate : undefined,
       catalogContentRevisions.sitewideSeo.modifiedDate,
+      category === "hydraulic-pumps" ? catalogContentRevisions.hydraulicPumpEntry.modifiedDate : undefined,
     ].filter(Boolean).sort().at(-1);
     assert.match(
       sitemap,
@@ -270,6 +271,7 @@ test("catalog publication revisions cover affected category and brand landings",
       catalogContentRevisions.sitewideSeo.modifiedDate,
       catalogContentRevisions.pumpCommercialSeo.categories.includes(category) ? catalogContentRevisions.pumpCommercialSeo.modifiedDate : undefined,
       category === 'engine-fuel' ? catalogContentRevisions.turbochargerSeo.modifiedDate : undefined,
+      category === "hydraulic-pumps" ? catalogContentRevisions.hydraulicPumpEntry.modifiedDate : undefined,
       catalogContentRevisions.brandSearchSeo.categories.includes(category) ? catalogContentRevisions.brandSearchSeo.modifiedDate : undefined,
       catalogContentRevisions.engineTaxonomy.categories.includes(category) ? catalogContentRevisions.engineTaxonomy.modifiedDate : undefined,
     ].filter(Boolean).sort().at(-1);
