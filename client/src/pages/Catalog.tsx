@@ -1,3 +1,4 @@
+import { PaymentTrustFooter } from "@/components/PaymentTrust";
 import catalogSections from "@shared/catalog-sections.json";
 import { CATALOG_PAGE_SIZE, catalogPage, catalogPageHref } from "@shared/catalog-pagination.mjs";
 import { CatalogPagination } from "@/components/catalog/CatalogPagination";
@@ -1164,6 +1165,7 @@ export default function Catalog() {
       </nav>
 
       <footer className="border-t border-white/10 bg-[#090909]">
+        <div className="mx-auto max-w-[1600px] px-4 pt-6"><PaymentTrustFooter language={language} /></div>
         <div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-8 text-sm text-gray-400 md:flex-row md:items-center md:justify-between">
           <div>
             <strong className="text-white">ACA Hydraulic</strong>

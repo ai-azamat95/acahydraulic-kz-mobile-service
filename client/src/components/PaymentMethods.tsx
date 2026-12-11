@@ -12,11 +12,20 @@ type EpayAvailability =
 
 // Change only after the owner confirms live ePay, receipt handling and the
 // supported networks. This is display only; no API, public link or debit.
-const availability = (): EpayAvailability => ({ mode: "disabled" });
+export const getEpayAvailability = (): EpayAvailability => ({ mode: "disabled" });
 const halykInfoHref = "https://halykbank.kz/business/payment/epay";
 
+export function CardNetworkMarks({ networks }: { networks: readonly (keyof typeof cardLabels)[] }) {
+  return (
+    <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label="Принимаемые карты">
+      <li><a href={halykInfoHref} className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]" aria-label="Информация о Halyk ePay, не платёжная ссылка"><img src="/payment/marks/halyk.svg" alt="Halyk" width="76" height="24" className="rounded bg-white px-1 py-0.5" /></a></li>
+      {networks.map(network => <li key={network}><img src={`/payment/marks/${network}.svg`} alt={cardLabels[network]} width="36" height="24" /></li>)}
+    </ul>
+  );
+}
+
 export function PaymentMethods({ id, compact = false }: { id: string; compact?: boolean }) {
-  const epay = availability();
+  const epay = getEpayAvailability();
   return (
     <section aria-labelledby={id} className={compact ? "mt-5 border-t border-white/10 pt-4" : "border-l-2 border-[#FFC000] bg-[#191919] p-4 sm:p-6"}>
       <h2 id={id} className={compact ? "text-sm font-bold text-white" : "text-xl font-bold text-white"}>Способы оплаты</h2>
@@ -37,10 +46,7 @@ export function PaymentMethods({ id, compact = false }: { id: string; compact?: 
             ) : (
               <>
                 <p className="mt-1 text-sm leading-5 text-gray-300">По индивидуальной ссылке банка для подтверждённого заказа.</p>
-                <ul className="mt-2 flex flex-wrap items-center gap-2" aria-label="Принимаемые карты">
-                  <li><a href={halykInfoHref} className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]" aria-label="Информация о Halyk ePay, не платёжная ссылка"><img src="/payment/marks/halyk.svg" alt="Halyk" width="76" height="24" className="rounded bg-white px-1 py-0.5" /></a></li>
-                  {epay.networks.map(network => <li key={network}><img src={`/payment/marks/${network}.svg`} alt={cardLabels[network]} width="36" height="24" /></li>)}
-                </ul>
+                <CardNetworkMarks networks={epay.networks} />
               </>
             )}
           </div>
