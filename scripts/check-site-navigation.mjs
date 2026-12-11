@@ -72,6 +72,7 @@ export async function checkSiteNavigation(browser, origin, productHandle) {
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),'Открыть меню');
     }
     await page.setViewportSize({width:390,height:480});
+    await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('button',{name:'Открыть меню',exact:true}).click();
     const menuLayout = await page.locator('[data-site-menu]').evaluate(menu => {
       const sections = [...menu.querySelectorAll(':scope > div, :scope > nav')].map(node => node.getBoundingClientRect());
