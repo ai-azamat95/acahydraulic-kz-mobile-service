@@ -44,12 +44,12 @@ export default function Cart() {
                 <div className="flex justify-between gap-4"><dt className="text-gray-400">Товаров</dt><dd className="font-bold">{summary.itemCount}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-gray-400">С фиксированной ценой</dt><dd className="font-bold">{summary.fixedLineCount}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-gray-400">Нужен расчёт</dt><dd className="font-bold">{summary.quoteLineCount}</dd></div>
-                <div className="mt-2 flex items-end justify-between gap-4 border-t border-white/10 pt-4"><dt className="text-gray-300">Подтверждённая сумма</dt><dd className="text-2xl font-extrabold text-[#FFC000]">{formatKzt(summary.totalKzt)}</dd></div>
+                <div className="mt-2 flex items-end justify-between gap-4 border-t border-white/10 pt-4"><dt className="text-gray-300">Предварительная сумма</dt><dd className="text-2xl font-extrabold text-[#FFC000]">{formatKzt(summary.totalKzt)}</dd></div>
               </dl>
-              {summary.quoteLineCount > 0 && <p className="mt-3 text-xs leading-5 text-gray-400">Итог увеличится после расчёта позиций с ценой по запросу.</p>}
+              {summary.quoteLineCount > 0 && <p className="mt-3 text-xs leading-5 text-gray-400">Итоговую сумму подтвердим после расчёта позиций с ценой по запросу.</p>}
               <div className="mt-5 flex items-start gap-2 border-l-2 border-[#FFC000] bg-white/[0.03] p-3 text-xs leading-5 text-gray-300">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC000]" aria-hidden="true" />
-                Сумма для оплаты должна быть заново рассчитана защищённым сервером, а не браузером.
+                Подтвердим наличие, итоговую сумму и доставку до оплаты.
               </div>
               <Link href="/checkout" className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded bg-[#FFC000] px-5 font-extrabold text-black hover:bg-[#E6AC00]">Перейти к оформлению <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               <Link href="/catalog" className="mt-2 flex min-h-11 items-center justify-center text-sm font-bold text-white underline underline-offset-4">Продолжить покупки</Link>
