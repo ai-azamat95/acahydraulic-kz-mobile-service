@@ -43,8 +43,13 @@ test('changed pages receive a truthful revision date without rewriting the entir
     const blocks = fs.readFileSync(file, 'utf8').match(/<url>[\s\S]*?<\/url>/g) || [];
     return blocks.find(block => block.includes(`<loc>https://acahydraulic.kz${route}</loc>`))?.match(/<lastmod>(.*?)<\/lastmod>/)?.[1];
   };
-  for (const category of ['gear-pumps', 'piston-pumps', 'hydraulic-pumps']) {
+  for (const category of ['gear-pumps', 'piston-pumps']) {
     assert.equal(findDate('dist/public/sitemap-catalog-landings.xml', `/catalog/category/${category}/`), '2026-11-08');
   }
+  const revisions = JSON.parse(fs.readFileSync('shared/catalog-content-revisions.json', 'utf8'));
+  assert.equal(
+    findDate('dist/public/sitemap-catalog-landings.xml', '/catalog/category/hydraulic-pumps/'),
+    revisions.hydraulicPumpEntry.modifiedDate,
+  );
   for (const handle of reviewedHandles) assert.equal(findDate('dist/public/sitemap-products.xml', `/catalog/${handle}/`), '2026-11-08');
 });

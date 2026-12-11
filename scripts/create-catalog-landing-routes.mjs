@@ -4,6 +4,7 @@ import { catalogProductName } from '../shared/catalog-product-seo.mjs';
 import { groupCatalogModels } from '../shared/catalog-directory.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
 import { renderNshPumpSelection } from '../shared/nsh-pump-selection.mjs';
+import { hydraulicPumpNameplateHref } from '../shared/hydraulic-pump-landing-entry.mjs';
 
 import {
   catalogBrandLandings,
@@ -19,6 +20,7 @@ const catalogDir = path.join(outDir, 'catalog-data');
 const manifestPath = path.join(catalogDir, 'manifest.json');
 const baseUrl = 'https://acahydraulic.kz';
 const minimumModelProducts = 8;
+const hydraulicPumpEntry = JSON.parse(fs.readFileSync(path.resolve('shared/hydraulic-pump-landing-entry.json'), 'utf8'));
 const pumpBrandHighlights = JSON.parse(fs.readFileSync(path.resolve('shared/catalog-pump-brand-highlights.json'), 'utf8'));
 const catalogContentRevisions = JSON.parse(fs.readFileSync(path.resolve('shared/catalog-content-revisions.json'), 'utf8'));
 const hydrauvisionProducts = JSON.parse(fs.readFileSync(path.resolve('shared/catalog-hydrauvision-products.json'), 'utf8'));
@@ -82,6 +84,7 @@ function landingLastmod(page) {
     catalogContentRevisions.sitewideSeo.modifiedDate,
     pumpBrandDate,
     pumpCategoryDate,
+    page.type === 'category' && page.slug === 'hydraulic-pumps' ? catalogContentRevisions.hydraulicPumpEntry.modifiedDate : undefined,
     hydrauvisionDate,
     correctionDate,
     commercialDate,
@@ -188,6 +191,9 @@ function landingPage({ type, slug, title, description, intro, matches }) {
   const guide = type === 'category' ? categorySelectionGuides[slug] : type === 'brand' ? brandSelectionGuides[slug] : null;
   const brandNavigation = type === 'category' && slug === 'hydraulic-pumps' ? pumpBrandNavigation('hydraulic-pumps') : '';
   const featuredBrandPumps = type === 'brand' ? brandPumpShowcase(slug) : '';
+  const isPumpCategory = type === 'category' && slug === 'hydraulic-pumps';
+  const pumpCopy = hydraulicPumpEntry.copy.ru;
+  const pumpEntry = isPumpCategory ? `<section data-hydraulic-pump-entry><p>${escapeHtml(pumpCopy.lead)}</p><p><a href="#catalog-results">${escapeHtml(pumpCopy.browse)}</a> · <a data-aca-contact-event="catalog_whatsapp_click" data-aca-contact-source="hydraulic_pumps_nameplate" href="${escapeAttr(hydraulicPumpNameplateHref(pumpCopy))}">${escapeHtml(pumpCopy.nameplate)}</a></p><nav aria-label="${escapeAttr(pumpCopy.brands)}"><ul>${hydraulicPumpEntry.brands.map(brand => `<li><a href="${escapeAttr(brand.href)}">${escapeHtml(brand.label)}</a></li>`).join('')}</ul></nav></section>` : '';
   const decisionGuide = guide ? `<section data-catalog-selection-guide><h2>${escapeHtml(guide.heading)}</h2><details><summary>Проверка перед заказом и полезные ссылки</summary><p>${escapeHtml(guide.text)}</p>${(guide.sections || []).map(section => `<div><h3>${escapeHtml(section.title)}</h3><p>${escapeHtml(section.text)}</p></div>`).join('')}<nav aria-label="Подбор, диагностика и связанные запчасти"><ul>${guide.links.map(link => `<li><a href="${escapeAttr(link.href)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul></nav></details></section>` : '';
   const selectionGuide = seo ? `<section data-category-selection><h2>Как подобрать запчасть без ошибки</h2><p>${escapeHtml(seo.selection)}</p><p>Также ищут: ${seo.queries.map(escapeHtml).join(' · ')}.</p>
   ${slug === 'hydraulic-pumps' ? '<nav aria-label="Подтверждённые кейсы поставки насосов"><a href="/cases/cat-432e-postavka-gidronasosa-267-2755/">CAT 432E: продажа насоса 267-2755</a> · <a href="/cases/xcmg-xz200-ustanovka-gidronasosa-803001730/">XCMG XZ200: поставка и установка насоса 803001730</a></nav>' : ''}
@@ -198,15 +204,16 @@ function landingPage({ type, slug, title, description, intro, matches }) {
   const fallback = `<main aria-label="${escapeAttr(title)}">
   <nav aria-label="Хлебные крошки"><a href="/">ACA Hydraulic</a> / <a href="/catalog/">Каталог запчастей</a> / ${parent ? `<a href="/catalog/category/${parent.id}/">${escapeHtml(parent.title)}</a> / ` : ''}${escapeHtml(title)}</nav>
   ${hierarchy}
-  <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(intro || description)}</p>
+  <h1>${escapeHtml(isPumpCategory ? pumpCopy.heading : title)}</h1>
+  ${isPumpCategory ? pumpEntry : `<p>${escapeHtml(intro || description)}</p>`}
   ${type === 'category' && slug === 'gear-pumps' ? renderNshPumpSelection() : ''}
   <p>Найдено позиций: ${matches.length}. Цена, наличие и срок подтверждаются после проверки OEM-номера, модели, серийного номера и исполнения детали.</p>
   ${selectionGuide}
   ${brandNavigation}
   ${featuredBrandPumps}
   ${decisionGuide}
-  <section><h2>Товары раздела</h2><ul>${itemList.map((product) => `<li><a href="/catalog/${product.handle}/">${escapeHtml(catalogProductName(product))}</a>${product.fitment ? ` — ${escapeHtml(product.fitment)}` : ''}</li>`).join('')}</ul></section>
+  <section${isPumpCategory ? ' id="catalog-results"' : ''}><h2>Товары раздела</h2><ul>${itemList.map((product) => `<li><a href="/catalog/${product.handle}/">${escapeHtml(catalogProductName(product))}</a>${product.fitment ? ` — ${escapeHtml(product.fitment)}` : ''}</li>`).join('')}</ul></section>
+  ${isPumpCategory ? `<section><h2>О подборе гидронасосов</h2><p>${escapeHtml(intro || description)}</p></section>` : ''}
   ${relatedLinks(slug, type, matches)}
   <p><a href="https://wa.me/77714177925">Запросить подбор в WhatsApp</a></p>
 </main>`;

@@ -184,3 +184,12 @@ body:has(section[aria-labelledby="categories-title"]) main>section:first-of-type
 #catalog-delivery h2{color:#111827}
 #catalog-delivery p{color:#64748b}
 body:has(section[aria-labelledby="categories-title"]) main>section.border-y .border-l-2 h2{color:#fff}
+
+/* Keep the pump landing's primary actions ahead of filters and supply cases. */
+[data-hydraulic-pump-entry="true"] .aca-catalog-lead {
+  display: block;
+  max-width: 64rem;
+}
+body:has(section[aria-labelledby="categories-title"]) [data-hydraulic-pump-entry="true"] #catalog-search {
+  box-shadow: none;
+}

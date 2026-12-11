@@ -1,6 +1,8 @@
 import catalogSections from "@shared/catalog-sections.json";
 import { CATALOG_PAGE_SIZE, catalogPage, catalogPageHref } from "@shared/catalog-pagination.mjs";
 import { CatalogPagination } from "@/components/catalog/CatalogPagination";
+import hydraulicPumpEntry from "@shared/hydraulic-pump-landing-entry.json";
+import { hydraulicPumpNameplateHref } from "@shared/hydraulic-pump-landing-entry.mjs";
 import catalogHomeSeo from "@shared/catalog-home-seo.json";
 import { catalogProductName } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
@@ -248,6 +250,7 @@ export default function Catalog() {
   const urlSearch = useSearch();
   const urlQuery = new URLSearchParams(urlSearch).get("q") || "";
   const routeCategory = partCategories.some((item) => item.id === params.categoryId) ? params.categoryId || "" : "";
+  const isPumpEntry = routeCategory === "hydraulic-pumps";
   const routeBrand = catalogBrandLandings.find((item) => item.slug === params.brandSlug);
   const routeModel = params.modelSlug ? modelLandingFromSlug(params.modelSlug) : null;
   const [language, setLanguage] = useState<CatalogLanguage>("ru");
@@ -273,6 +276,7 @@ export default function Catalog() {
   const trackedLandingRef = useRef("");
   const copy = catalogCopy[language];
   const ui = enhancementCopy[language];
+  const pumpEntry = hydraulicPumpEntry.copy[language];
   const { products, productCount, categorySummary, loading, error, complete, loadComplete } = useCatalogIndex(routeCategory || undefined);
   const deferredQuery = useDeferredValue(`${searchMode === "vin" ? "" : partQuery} ${machineModel}`.trim().toLowerCase());
   const activeSearchMode = ui.searchModes.find((item) => item.id === searchMode) || ui.searchModes[0];
@@ -300,7 +304,7 @@ export default function Catalog() {
     setSearchMode("part");
     setFormError("");
     if (urlQuery) window.scrollTo(0, 0);
-  }, [urlQuery]);
+  }, [urlQuery, isPumpEntry]);
 
   const categoryStats = useMemo(() => {
     const stats: Record<string, { count: number; imageUrl: string | null }> = {};
@@ -540,6 +544,87 @@ export default function Catalog() {
     window.setTimeout(scrollToResults, 0);
   };
 
+  const searchActions = (
+    <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <button
+        type="submit"
+        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#FFC000] px-5 font-extrabold text-black transition-colors hover:bg-[#E6AC00] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
+      >
+        <Search className="h-5 w-5" aria-hidden="true" />
+        {isPumpEntry ? pumpEntry.search : searchMode === "vin" ? ui.whatsappPick : ui.catalogSearch}
+      </button>
+      {isPumpEntry ? (
+        <a
+          data-aca-contact-managed="react"
+          data-hydraulic-pump-nameplate
+          href={hydraulicPumpNameplateHref(pumpEntry, [partQuery, machineModel].filter(value => value.trim()).join(" "))}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackCatalogEvent("catalog_whatsapp_click", {
+            catalog_source: "hydraulic_pumps_nameplate",
+            landing_id: "/catalog/category/hydraulic-pumps",
+            category_id: "hydraulic-pumps",
+            request_type: "nameplate_photo",
+          })}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#FFC000]/50 bg-[#FFC000]/5 px-4 text-center text-sm font-bold text-[#795809] transition-colors hover:bg-[#FFC000]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a47200]"
+        >
+          <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+          {pumpEntry.nameplate}
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={() => openWhatsApp()}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#FFC000]/50 bg-[#FFC000]/5 px-5 font-bold text-[#FFD24A] transition-colors hover:bg-[#FFC000]/10"
+        >
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          {ui.whatsappPick}
+        </button>
+      )}
+    </div>
+  );
+
+  const productResults = (
+    showResults && <div
+      id="catalog-results"
+      ref={resultsRef}
+      className="mt-12 border-t border-white/10 pt-8"
+      aria-live="polite"
+      data-result-count={filteredProducts.length}
+      data-expected-count={expectedResultCount}
+      data-index-complete={complete ? "true" : "false"}
+      data-visible-count={pageProducts.length}
+      data-page={page}
+    >
+      {!isPumpEntry && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{!isPumpEntry && matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle}</h2>
+          {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{selectedCategory[language]}</p>}
+        </div>
+        {!loading && !error && (
+          <p className="aca-page-summary" role={isFullIndexLoading ? "status" : undefined}>
+            {isFullIndexLoading
+              ? expectedResultCount > filteredProducts.length
+                ? catalogProgressLabel(filteredProducts.length, expectedResultCount, language)
+                : copy.loadingProducts
+              : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language)}
+          </p>
+        )}
+      </div>
+      <ProductResults
+        copy={!isPumpEntry && matchingSupplyOffers.length ? { ...copy, noResults: pumpSupplyLabels[language].empty } : copy}
+        language={language}
+        products={pageProducts}
+        activeCategory={category || undefined}
+        total={complete ? filteredProducts.length : expectedResultCount}
+        loading={loading || (!complete && (requestedPage > 1 || filteredProducts.length === 0))}
+        error={error}
+      />
+      {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
+    </div>
+  );
+
   return (
     <div className="min-h-[100dvh] bg-[#101010] text-white font-roboto" data-catalog-landing={isLandingPage ? "true" : undefined}>
       <SEO
@@ -604,7 +689,7 @@ export default function Catalog() {
       </header>
 
       <main id="catalog-top">
-        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-catalog-entry={showFeaturedVideo ? "true" : undefined}>
+        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-hydraulic-pump-entry={isPumpEntry ? "true" : undefined} data-catalog-entry={showFeaturedVideo ? "true" : undefined}>
           <div className="aca-catalog-hero-inner mx-auto max-w-[1600px] px-4 py-7 md:py-11">
             <SiteHomeLink className="mb-5 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFC000]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -619,16 +704,16 @@ export default function Catalog() {
                 >
                   <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
-                      {isLandingPage ? landingTitle : copy.pageTitle}
+                      {isPumpEntry ? pumpEntry.heading : isLandingPage ? landingTitle : copy.pageTitle}
                     </h1>
-                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
+                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isPumpEntry ? pumpEntry.lead : isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
                   </div>
                   {showFeaturedVideo && <CatalogFeaturedVideo language={language} />}
                 </div>
 
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
 
-                <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
+                {!isPumpEntry && <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
                   {ui.searchModes.map((item) => {
                     const active = searchMode === item.id;
                     return (
@@ -648,17 +733,17 @@ export default function Catalog() {
                       </button>
                     );
                   })}
-                </div>
+                </div>}
 
                 <form id="catalog-search" onSubmit={searchCatalog} className="mt-3 rounded-xl border border-white/15 bg-[#0d0d0d] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.28)] md:p-5" noValidate>
                   <label className="grid gap-2 text-sm font-medium text-white">
-                    {activeSearchMode.label}
+                    {isPumpEntry ? pumpEntry.query : activeSearchMode.label}
                     <span className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#FFC000]" aria-hidden="true" />
                       <input
                         value={partQuery}
                         onChange={(event) => { setPartQuery(event.target.value); resetPage(); }}
-                        placeholder={activeSearchMode.placeholder}
+                        placeholder={isPumpEntry ? pumpEntry.example : activeSearchMode.placeholder}
                         inputMode="search"
                         className="min-h-14 w-full rounded-lg border border-white/20 bg-[#181818] py-3 pl-11 pr-3 text-base font-medium text-white placeholder:text-gray-500 focus:border-[#FFC000] focus:outline-none"
                       />
@@ -667,7 +752,7 @@ export default function Catalog() {
 
                   {searchMode !== "vin" && partQuery.trim().length >= 2 && deferredQuery === `${partQuery} ${machineModel}`.trim().toLowerCase() && (
                     <section aria-label={language === "ru" ? "Быстрые результаты поиска" : "Quick search results"} className="mt-2 overflow-hidden rounded-lg border border-white/15 bg-[#181818]">
-                      {matchingSupplyOffers.map(offer => <Link key={offer.id} href={`${pumpCasePath}#${offer.caseAnchor}`} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
+                      {!isPumpEntry && matchingSupplyOffers.map(offer => <Link key={offer.id} href={`${pumpCasePath}#${offer.caseAnchor}`} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
                       <img src={`/media/pump-cases/${offer.image}`} alt="" width={44} height={44} className="h-11 w-11 rounded object-contain" />
                       <span className="min-w-0"><span className="block text-sm text-white">{offer.name}</span><span className="mt-1 block text-xs text-[#FFC000]">{offer.price || pumpSupplyLabels[language].quote} · {pumpSupplyLabels[language].details}</span></span>
                     </Link>)}
@@ -677,9 +762,11 @@ export default function Catalog() {
                           <span className="min-w-0"><span className="line-clamp-2 text-sm text-white">{catalogProductName(product, language)}</span><span className="mt-1 block text-xs text-[#FFC000]">{catalogQuickSearchStatus(product, copy, language)}</span></span>
                         </Link>
                       ))}
-                      {filteredProducts.length === 0 && matchingSupplyOffers.length === 0 && <p className="p-3 text-sm text-gray-400">{loading || !complete ? copy.loadingProducts : copy.noResults}</p>}
+                      {filteredProducts.length === 0 && (isPumpEntry || matchingSupplyOffers.length === 0) && <p className="p-3 text-sm text-gray-400">{loading || !complete ? copy.loadingProducts : copy.noResults}</p>}
                     </section>
                   )}
+
+                  {isPumpEntry && searchActions}
 
                   <button
                     type="button"
@@ -689,7 +776,7 @@ export default function Catalog() {
                     className="aca-refine-toggle mt-3 hidden min-h-11 w-full items-center justify-between rounded border border-gray-300 bg-white px-3 text-sm font-bold text-gray-800"
                   >
                     <span className="inline-flex items-center gap-2"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />{language === "ru" ? "Уточнить поиск" : language === "kz" ? "Іздеуді нақтылау" : "Refine search"}</span>
-                    <span className="text-xs text-gray-500">{[brand, category, machineModel].filter(Boolean).length || ""}</span>
+                    <span className="text-xs text-gray-500">{[brand, isPumpEntry && category === routeCategory ? "" : category, machineModel].filter(Boolean).length || ""}</span>
                   </button>
 
                   <div id="catalog-refine-fields" className="aca-refine-fields mt-4 grid grid-cols-2 gap-3 md:grid-cols-3" data-open={filtersOpen ? "true" : "false"}>
@@ -743,27 +830,18 @@ export default function Catalog() {
                     </label>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#FFC000] px-5 font-extrabold text-black transition-colors hover:bg-[#E6AC00] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
-                    >
-                      <Search className="h-5 w-5" aria-hidden="true" />
-                      {searchMode === "vin" ? ui.whatsappPick : ui.catalogSearch}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openWhatsApp()}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#FFC000]/50 bg-[#FFC000]/5 px-5 font-bold text-[#FFD24A] transition-colors hover:bg-[#FFC000]/10"
-                    >
-                      <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                      {ui.whatsappPick}
-                    </button>
-                  </div>
+                  {!isPumpEntry && searchActions}
 
-                  <p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>
+                  {!isPumpEntry && <p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>}
                   {formError && <p className="mt-3 text-sm font-medium text-[#FFD24A]" role="alert">{formError}</p>}
                 </form>
+                {isPumpEntry && (
+                  <nav className="mt-3 flex max-w-2xl flex-wrap gap-x-4 border-t border-black/10 pt-1 text-sm" aria-label={pumpEntry.brands} data-hydraulic-pump-brands>
+                    {hydraulicPumpEntry.brands.map(brand => (
+                      <Link key={brand.href} href={brand.href} className="inline-flex min-h-11 items-center font-semibold text-[#795809] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a47200]">{brand.label}</Link>
+                    ))}
+                  </nav>
+                )}
               </div>
 
               <aside className="aca-desktop-promo" aria-label={ui.promoTitle}>
@@ -846,7 +924,7 @@ export default function Catalog() {
         <section className="aca-catalog-content mx-auto max-w-[1600px] px-4 py-10 md:py-14" aria-labelledby="categories-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
+              <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isPumpEntry ? pumpEntry.catalog : isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
               <p className="mt-2 max-w-2xl leading-relaxed text-gray-400">
                 {isLandingPage
                   ? language === "ru"
@@ -870,6 +948,8 @@ export default function Catalog() {
               matchingSupplyOffers.length > 0 && <button type="button" onClick={scrollToResults} className="min-h-11 text-sm font-bold text-[#8a6100] underline underline-offset-4">{pumpSupplyLabels[language].title}</button>
             )}
           </div>
+
+          {isPumpEntry && productResults}
 
           <nav className="aca-section-nav" aria-label={language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments"}>
             {catalogSections.map(section => {
@@ -956,7 +1036,7 @@ export default function Catalog() {
             {activeSection.id === "engines" && <Link href="/parts/engines-complete/">{completeEngineCategoryCopy[language].title}</Link>}
             {activeSection.categories.map(id => partCategories.find(item => item.id === id)!).map(item => <Link key={item.id} href={routeBrand ? catalogBrandFilterHref(routeBrand.slug, partQuery, item.id) : catalogSearchHref(partQuery, item.id)} aria-current={category === item.id ? "page" : undefined}>{item[language]}</Link>)}
           </nav>}
-          {categoryLanding?.id === "hydraulic-pumps" && <PumpBrandNavigation source="hydraulic-pumps" className="mt-6" />}
+          {categoryLanding?.id === "hydraulic-pumps" && !isPumpEntry && <PumpBrandNavigation source="hydraulic-pumps" className="mt-6" />}
           {routeBrand && <BrandPumpShowcase brandSlug={routeBrand.slug} activeCategory={category} />}
           {!isLandingPage && (
             <aside className="aca-mobile-promos" aria-label={ui.promoTitle}>
@@ -990,44 +1070,12 @@ export default function Catalog() {
               </details>
             </section>
           )}
-          {showResults && <div
-            id="catalog-results"
-            ref={resultsRef}
-            className="mt-12 border-t border-white/10 pt-8"
-            aria-live="polite"
-            data-result-count={filteredProducts.length}
-            data-expected-count={expectedResultCount}
-            data-index-complete={complete ? "true" : "false"}
-            data-visible-count={pageProducts.length}
-            data-page={page}
-          >
+          {!isPumpEntry && productResults}
+
+          {isPumpEntry && <>
             <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle}</h2>
-                {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{selectedCategory[language]}</p>}
-              </div>
-              {!loading && !error && (
-                <p className="aca-page-summary" role={isFullIndexLoading ? "status" : undefined}>
-                  {isFullIndexLoading
-                    ? expectedResultCount > filteredProducts.length
-                      ? catalogProgressLabel(filteredProducts.length, expectedResultCount, language)
-                      : copy.loadingProducts
-                    : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language)}
-                </p>
-              )}
-            </div>
-            <ProductResults
-              copy={matchingSupplyOffers.length ? { ...copy, noResults: pumpSupplyLabels[language].empty } : copy}
-              language={language}
-              products={pageProducts}
-              activeCategory={category || undefined}
-              total={complete ? filteredProducts.length : expectedResultCount}
-              loading={loading || (!complete && (requestedPage > 1 || filteredProducts.length === 0))}
-              error={error}
-            />
-            {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
-          </div>}
+            <PumpBrandNavigation source="hydraulic-pumps" className="mt-6" />
+          </>}
 
           {isLandingPage && (
             <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">

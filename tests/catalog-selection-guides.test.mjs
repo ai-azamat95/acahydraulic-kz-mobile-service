@@ -83,7 +83,10 @@ test('React uses the same selection data as the static catalogue pages', () => {
   for (const field of ['selectionGuide.heading', 'selectionGuide.text', 'selectionGuide.links.map']) {
     assert.ok(ui.includes(field), field);
   }
-  assert.ok(ui.indexOf('data-catalog-selection-guide') < ui.indexOf('id="catalog-results"'));
+  const guide = ui.indexOf('data-catalog-selection-guide');
+  const pumpResults = ui.indexOf('{isPumpEntry && productResults}');
+  const otherResults = ui.indexOf('{!isPumpEntry && productResults}');
+  assert.ok(pumpResults >= 0 && guide > pumpResults && otherResults > guide);
   assert.ok(ui.includes('isLandingPage && selectionGuide'));
 });
 
@@ -103,7 +106,8 @@ test('commercial pump and motor metadata is distinct and honest about ordering',
 test('selection guide uses dark text on a light surface independently of catalogue heading overrides', () => {
   const ui = fs.readFileSync('client/src/pages/Catalog.tsx', 'utf8');
   const start = ui.indexOf('isLandingPage && selectionGuide');
-  const end = ui.indexOf('id="catalog-results"', start);
+  const end = ui.indexOf('</section>', start);
+  assert.ok(start >= 0 && end > start);
   const guide = ui.slice(start, end);
   assert.ok(guide.includes('bg-white'));
   assert.ok(guide.includes('text-[#17242b]'));
