@@ -1,3 +1,4 @@
+import { PaymentTrustFooter } from '@/components/PaymentTrust';
 import {CommerceLinks} from '@/components/CommerceInfo';
 import {Link} from 'wouter';
 import {useTranslation} from 'react-i18next';
@@ -60,11 +61,12 @@ export default function HomeFooter(){const {t}=useTranslation();return (<>      
             </div>
           </div>
           
+          <div className="mb-6"><PaymentTrustFooter /></div>
           <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-600 text-xs">
               &copy; {new Date().getFullYear()} ACA Hydraulic. {t('footer.rights')}
             </p>
-            <div className="max-w-full"><p className="text-sm text-gray-500">Продавец и получатель оплаты: <Link href="/offer/" className="underline underline-offset-4 hover:text-[#FFC000]">ТОО «ACA ГИДРАВЛИК СЕРВИС» · БИН 240540017992</Link></p><CommerceLinks /></div>
+            <div className="max-w-full"><p className="text-sm text-gray-500">Продавец и получатель оплаты: <Link href="/offer/" className="underline underline-offset-4 hover:text-[#FFC000]">ТОО «ACA ГИДРАВЛИК СЕРВИС» · БИН 240540017992</Link></p><CommerceLinks hidePayment /></div>
           </div>
         </div>
       </footer>

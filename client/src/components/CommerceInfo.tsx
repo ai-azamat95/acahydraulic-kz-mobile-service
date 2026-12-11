@@ -1,9 +1,9 @@
 import { Link } from "wouter";
 import merchant from "../../../shared/merchant.json";
 
-export function CommerceLinks() {
+export function CommerceLinks({ hidePayment = false }: { hidePayment?: boolean } = {}) {
   return <nav aria-label="Условия заказа" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-    {[["/payment/", "Оплата"], ["/offer/", "Публичная оферта"], ["/delivery-and-returns/", "Доставка и возврат"], ["/privacy/", "Конфиденциальность"], ["/terms/", "Условия сайта"]].map(([href, label]) =>
+    {[["/payment/", "Оплата"], ["/offer/", "Публичная оферта"], ["/delivery-and-returns/", "Доставка и возврат"], ["/privacy/", "Конфиденциальность"], ["/terms/", "Условия сайта"]].filter(([href]) => !hidePayment || href !== "/payment/").map(([href, label]) =>
       <Link key={href} href={href} className="inline-flex min-h-11 items-center text-[#FFC000] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]">{label}</Link>)}
   </nav>;
 }
