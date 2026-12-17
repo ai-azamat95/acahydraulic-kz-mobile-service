@@ -30,7 +30,7 @@ test('selection content is visible before JavaScript, with resolvable links and 
     assert.ok(html.includes('data-catalog-selection-guide'), route);
     assert.ok(html.includes(guide.heading), route);
     assert.ok(html.includes(guide.text), route);
-    assert.ok(html.indexOf('data-catalog-selection-guide') < html.indexOf('<h2>Товары раздела</h2>'), route);
+    assert.ok(html.indexOf('data-catalog-selection-guide') < html.indexOf('<section data-catalog-product-list>'), route);
     assert.ok(html.includes('<summary>Проверка перед заказом и полезные ссылки</summary>'), route);
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, route);
     for (const link of guide.links) {

@@ -17,10 +17,19 @@ export function normalizeCatalogSearch(value: string): string {
   return text.replace(/[-‐‑‒–—/]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-export function catalogMatchesQuery(product: Pick<CatalogIndexProduct, "title" | "catalogTitle" | "fitment" | "sku" | "tags"> & { handle?: string }, query: string): boolean {
+export function catalogMatchesQuery(product: Pick<CatalogIndexProduct, "title" | "catalogTitle" | "fitment" | "sku" | "tags"> & { handle?: string; model?: string; mpn?: string }, query: string): boolean {
   const needle = normalizeCatalogSearch(query);
   if (!needle) return true;
   const reviewedName = product.handle ? catalogProductName({ handle: product.handle, title: product.title }) : "";
+  // A standalone OEM/model code must not match the prefix of a sibling
+  // code (for example K3V112DT versus K3V112DTP).
+  const raw = query.normalize("NFKC").trim();
+  if (/^[a-z0-9]+(?:[-/‐‑‒–—][a-z0-9]+)*$/i.test(raw) && /\d/.test(raw) && raw.length >= 5) {
+    const compactCode = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const code = compactCode(raw);
+    const fields = [product.sku, product.mpn, product.model, product.title, reviewedName, product.catalogTitle, product.fitment, ...product.tags];
+    return fields.some(field => field?.match(/[a-z0-9]+(?:[-/‐‑‒–—][a-z0-9]+)*/gi)?.some(candidate => compactCode(candidate) === code));
+  }
   const text = normalizeCatalogSearch([product.title, reviewedName, product.catalogTitle, product.fitment, product.sku, ...product.tags].filter(Boolean).join(" "));
   const tokens = needle.split(" ");
   if (tokens.every((token) => text.includes(token))) return true;

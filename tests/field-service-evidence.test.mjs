@@ -33,7 +33,8 @@ test('field service and excavator pages expose the complete repair path without 
     for (const item of evidence.cases.filter(item => !slug || item.services.includes(slug))) {
       assert.ok(html.includes(`data-repair-case="${item.id}"`), `${route}: ${item.id}`);
     }
-    assert.match(html, /База ACA Hydraulic.*Астана, трасса Астана–Караганда, 81/);
+    assert.match(html, /Дилерский центр и офис ACA Hydraulic.*Астана, трасса Астана–Караганда, 81/);
+    assert.doesNotMatch(html, /База ACA Hydraulic.*Астана, трасса Астана–Караганда, 81/);
     assert.match(html, /Выезды на объекты по Казахстану согласуем/);
   }
 });

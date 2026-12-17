@@ -3,7 +3,7 @@ import catalogSections from "@shared/catalog-sections.json";
 import { CATALOG_PAGE_SIZE, catalogPage, catalogPageHref } from "@shared/catalog-pagination.mjs";
 import { CatalogPagination } from "@/components/catalog/CatalogPagination";
 import catalogHomeSeo from "@shared/catalog-home-seo.json";
-import { catalogProductName } from "@shared/catalog-product-seo.mjs";
+import { catalogProductName, catalogProductIsPumpListing } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import CatalogDirectory from "@/components/catalog/CatalogDirectory";
 import CatalogFeaturedVideo from "@/components/catalog/CatalogFeaturedVideo";
@@ -275,7 +275,7 @@ export default function Catalog() {
   const trackedLandingRef = useRef("");
   const copy = catalogCopy[language];
   const ui = enhancementCopy[language];
-  const { products, productCount, categorySummary, loading, error, complete, loadComplete } = useCatalogIndex(routeCategory || undefined);
+  const { products, productCount, categorySummary, loading, error, complete, loadComplete, retry } = useCatalogIndex(routeCategory || undefined);
   const deferredQuery = useDeferredValue(`${searchMode === "vin" ? "" : partQuery} ${machineModel}`.trim().toLowerCase());
   const activeSearchMode = ui.searchModes.find((item) => item.id === searchMode) || ui.searchModes[0];
 
@@ -363,8 +363,13 @@ export default function Catalog() {
 
   const filterProducts = useCallback((query: string) => {
     const brandNeedle = brand.toLowerCase();
+    const hydraulicPumpsOnly = category === "hydraulic-pumps" || /^(?:гидронасос|hydraulic pump)$/i.test(query.trim());
+    const genericPumpQuery = /^(?:насос|pump)$/i.test(query.trim());
     return products.filter((product) => {
-      if (category && !(product.categories || [product.category]).includes(category)) return false;
+      const categories = product.categories || [product.category];
+      if (category && !categories.includes(category)) return false;
+      if (hydraulicPumpsOnly && !catalogProductIsPumpListing(product)) return false;
+      if (genericPumpQuery && !catalogProductIsPumpListing(product) && !categories.includes("fuel-pumps")) return false;
       const landingText = landingSearchText(product);
       const haystack = landingText.toLowerCase();
       if (routeBrand && !extractBrandSlugs(landingText).includes(routeBrand.slug)) return false;
@@ -523,7 +528,7 @@ export default function Catalog() {
     if (analyticsParams.search_term) {
       trackCatalogEvent("view_search_results", analyticsParams);
     }
-    if (submittedResultCount === 0) {
+    if (complete && !error && submittedResultCount === 0) {
       trackCatalogEvent("catalog_no_results", analyticsParams);
     }
     const submittedText = `${partQuery} ${machineModel}`.trim();
@@ -580,6 +585,8 @@ export default function Catalog() {
         total={complete ? filteredProducts.length : expectedResultCount}
         loading={loading || (!complete && (requestedPage > 1 || filteredProducts.length === 0))}
         error={error}
+        retry={retry}
+        onNameplate={complete && !error && !filteredProducts.length && !matchingSupplyOffers.length && urlQuery.trim() && partQuery.trim() === urlQuery.trim() && deferredQuery === `${partQuery} ${machineModel}`.trim().toLowerCase() ? () => openWhatsApp() : undefined}
       />
       {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
       {isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
@@ -723,7 +730,7 @@ export default function Catalog() {
                           <span className="min-w-0"><span className="line-clamp-2 text-sm text-white">{catalogProductName(product, language)}</span><span className="mt-1 block text-xs text-[#FFC000]">{catalogQuickSearchStatus(product, copy, language)}</span></span>
                         </Link>
                       ))}
-                      {filteredProducts.length === 0 && matchingSupplyOffers.length === 0 && <p className="p-3 text-sm text-gray-400">{loading || !complete ? copy.loadingProducts : copy.noResults}</p>}
+                      {filteredProducts.length === 0 && matchingSupplyOffers.length === 0 && <p className="p-3 text-sm text-gray-400">{error ? copy.loadError : loading || !complete ? copy.loadingProducts : copy.noResults}</p>}
                     </section>
                   )}
 
