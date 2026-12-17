@@ -7,7 +7,7 @@ export default function RepairEvidence({ service, showProcess = true }: { servic
       <div className="container mx-auto max-w-6xl px-4">
         {showProcess && <>
           <h2 className="text-3xl font-bold leading-tight md:text-4xl">От диагностики до проверки после ремонта</h2>
-          <p className="mt-4 max-w-3xl leading-relaxed text-[#465957]">База ACA Hydraulic — Астана, трасса Астана–Караганда, 81. Выезды на объекты по Казахстану согласуем по местоположению техники, доступу и занятости бригады.</p>
+          <p className="mt-4 max-w-3xl leading-relaxed text-[#465957]">Дилерский центр и офис ACA Hydraulic: Астана, трасса Астана–Караганда, 81. Выезды на объекты по Казахстану согласуем по местоположению техники, доступу и занятости бригады.</p>
           <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {evidence.process.map((step, index) => <li key={step.title} className="border-t-2 border-[#bc8b18] pt-4">
               <span className="text-sm font-bold text-[#795809]">0{index + 1}</span>

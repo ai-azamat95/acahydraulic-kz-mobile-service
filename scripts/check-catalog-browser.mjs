@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import assert from 'node:assert/strict';
+import { catalogProductIsPumpListing } from '../shared/catalog-product-seo.mjs';
 import { checkSiteNavigation } from './check-site-navigation.mjs';
 import { checkCatalogPagination, checkPumpQuoteRows } from './check-catalog-pagination-browser.mjs';
 import { checkCatalogDirectory } from './check-catalog-directory-browser.mjs';
@@ -34,7 +35,7 @@ const catalogProducts = completeIndexPath && fs.existsSync(completeIndexPath)
   : fs.readdirSync(catalogDir)
       .filter((file) => /^search-index-\d+\.json$/.test(file))
       .flatMap((file) => JSON.parse(fs.readFileSync(path.join(catalogDir, file), 'utf8')));
-const expectedHydraulicPumpCount = catalogProducts.filter((product) => (product.categories || [product.category]).includes('hydraulic-pumps')).length;
+const expectedHydraulicPumpCount = catalogProducts.filter(catalogProductIsPumpListing).length;
 const expectedControlValveCount = catalogProducts.filter((product) => (product.categories || [product.category]).includes('control-valves')).length;
 const expectedGearPumpCount = catalogProducts.filter((product) => product.category === 'gear-pumps').length;
 const expectedPistonPumpCount = catalogProducts.filter((product) => product.category === 'piston-pumps').length;

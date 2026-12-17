@@ -80,7 +80,7 @@ test("prominent examples are existing pumps with exact identities, not hydraulic
     assert.ok(guide?.includes(`href="${href}"`), slug);
     assert.ok(
       brandHtml.indexOf("data-catalog-selection-guide") <
-        brandHtml.indexOf("<h2>Товары раздела</h2>"),
+        brandHtml.indexOf("<section data-catalog-product-list>"),
       slug
     );
     assert.ok(fs.existsSync(`dist/public${href}index.html`), href);

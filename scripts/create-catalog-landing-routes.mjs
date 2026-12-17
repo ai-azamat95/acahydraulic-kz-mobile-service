@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { catalogProductName } from '../shared/catalog-product-seo.mjs';
+import { catalogProductName, catalogProductIsPumpListing } from '../shared/catalog-product-seo.mjs';
 import { groupCatalogModels } from '../shared/catalog-directory.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
 import { renderNshPumpSelection } from '../shared/nsh-pump-selection.mjs';
@@ -168,7 +168,10 @@ function landingPage({ type, slug, title, description, intro, matches }) {
   const hierarchy = children.length ? `<nav data-engine-hierarchy aria-label="Подразделы двигателя">${parent ? `<a href="/catalog/category/${parent.id}/">${escapeHtml(parent.title)}</a> · ` : ''}${children.map(child => `<a href="/catalog/category/${child.id}/">${escapeHtml(child.title)}</a>`).join(' · ')}</nav>` : '';
   const breadcrumbs = [ { name: 'Каталог запчастей', item: `${baseUrl}/catalog/` }, ...(parent ? [{name:parent.title,item:`${baseUrl}/catalog/category/${parent.id}/`}] : []), {name:title,item:canonical} ];
   const breadcrumbSchema = JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:breadcrumbs.map((item,index)=>({'@type':'ListItem',position:index+1,...item}))});
-  const itemList = matches;
+  const pumpLanding = (type === 'category' && slug === 'hydraulic-pumps') || (type === 'brand' && Boolean(pumpBrandHighlights[slug]));
+  const itemList = pumpLanding ? matches.filter(catalogProductIsPumpListing) : matches;
+  const otherItems = type === 'brand' && pumpLanding ? matches.filter(product => !catalogProductIsPumpListing(product)) : [];
+  const productList = items => items.map(product => `<li><a href="/catalog/${product.handle}/">${escapeHtml(catalogProductName(product))}</a>${product.fitment ? ` — ${escapeHtml(product.fitment)}` : ''}</li>`).join('');
   const schema = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -206,7 +209,8 @@ function landingPage({ type, slug, title, description, intro, matches }) {
   ${brandNavigation}
   ${featuredBrandPumps}
   ${decisionGuide}
-  <section><h2>Товары раздела</h2><ul>${itemList.map((product) => `<li><a href="/catalog/${product.handle}/">${escapeHtml(catalogProductName(product))}</a>${product.fitment ? ` — ${escapeHtml(product.fitment)}` : ''}</li>`).join('')}</ul></section>
+  <section data-catalog-product-list><h2>${pumpLanding ? 'Гидронасосы' : 'Товары раздела'}</h2><ul>${productList(itemList)}</ul></section>
+  ${otherItems.length ? `<section data-brand-other-products><h2>Другие товары бренда</h2><ul>${productList(otherItems)}</ul></section>` : ''}
   ${relatedLinks(slug, type, matches)}
   <p><a href="https://wa.me/77714177925">Запросить подбор в WhatsApp</a></p>
 </main>`;

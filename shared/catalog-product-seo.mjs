@@ -174,6 +174,15 @@ export function catalogProductIsHydraulicPump(product) {
   return ids.includes('hydraulic-pumps');
 }
 
+// Some supplier titles mislabel steering units as pumps. Keep legacy
+// category and product URLs; exclude known non-pumps from buying lists.
+export function catalogProductIsPumpListing(product) {
+  if (!catalogProductIsHydraulicPump(product)) return false;
+  const identity = [product.handle, product.sku, product.catalogTitle, product.title].filter(Boolean).join(' ');
+  return !/(?:^|[^a-z0-9])(?:90m075[a-z0-9]*|bk99206|bzz[- ]?160)(?![a-z0-9])/i.test(identity)
+    && !/гидромотор|hydraulic motor|power steering control unit/i.test(product.catalogTitle || product.title || '');
+}
+
 function escapeBrandPattern(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

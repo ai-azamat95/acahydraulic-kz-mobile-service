@@ -7,6 +7,7 @@ import landingData from "../shared/catalog-landings.json" with { type: "json" };
 import highlights from "../shared/catalog-pump-brand-highlights.json" with { type: "json" };
 import pumps from "../shared/catalog-hydrauvision-products.json" with { type: "json" };
 import categoryCorrectionLedger from "../shared/catalog-category-corrections.json" with { type: "json" };
+import { catalogProductIsPumpListing } from "../shared/catalog-product-seo.mjs";
 import catalogContentRevisions from "../shared/catalog-content-revisions.json" with { type: "json" };
 
 const expected = {
@@ -168,7 +169,7 @@ test("brand landing puts three pumps and nameplate CTA before the full product l
   for (const [slug, highlight] of Object.entries(highlights)) {
     const html = readPage(`/catalog/brand/${slug}/`);
     const start = html.indexOf(`data-brand-pump-showcase="${slug}"`);
-    const productList = html.indexOf("<h2>Товары раздела</h2>");
+    const productList = html.indexOf("<section data-catalog-product-list>");
     assert.ok(start >= 0, slug);
     assert.ok(productList > start, slug);
     const showcase = html.slice(start, productList);
@@ -320,4 +321,21 @@ test("brand pump cards avoid the legacy light catalogue article override", () =>
   );
   assert.match(showcase, /className="group\/pump /);
   assert.doesNotMatch(showcase, /className="group /);
+});
+
+test("pump listings reject known steering and motor entries even with supplier pump labels", () => {
+  for (const sku of ["90M075NC0N8N0C6W00NNN0000E6", "BK99206", "BZZ-160"]) {
+    assert.equal(catalogProductIsPumpListing({ category: "hydraulic-pumps", sku, title: "Hydraulic pump" }), false, sku);
+  }
+  assert.equal(catalogProductIsPumpListing({ category: "hydraulic-pumps", sku: "83025677", title: "Hydraulic pump" }), true);
+});
+
+test("the static Danfoss brand landing puts pumps first and retains a separate crawlable other-products group", () => {
+  const html = readPage("/catalog/brand/danfoss/");
+  const other = html.indexOf("data-brand-other-products");
+  assert.ok(other > 0);
+  const earlier = html.slice(0, other);
+  assert.match(earlier, /83025677/);
+  assert.doesNotMatch(earlier, /<li><a[^>]*>[^<]*(?:BK99206|90M075)/i);
+  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/acahydraulic\.kz\/catalog\/brand\/danfoss\/"/);
 });

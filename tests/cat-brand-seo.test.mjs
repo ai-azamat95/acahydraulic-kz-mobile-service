@@ -14,7 +14,8 @@ test("CAT service route publishes the real React page, not a generic fallback", 
   assert.equal((html.match(/<link[^>]*rel="canonical"/g) || []).length, 1);
   assert.match(html, /<link[^>]*rel="canonical"[^>]*href="https:\/\/acahydraulic\.kz\/brands\/cat\/"/);
   assert.match(text, /Диагностика и ремонт гидравлики Caterpillar \(CAT\) в Казахстане/);
-  assert.match(text, /Ремонтная база ACA Hydraulic находится в Астане/);
+  assert.match(text, /Дилерский центр и офис ACA Hydraulic находятся в Астане/);
+  assert.doesNotMatch(text, /Ремонтная база ACA Hydraulic/);
   assert.match(text, /Стоимость согласуем до выезда/);
   assert.doesNotMatch(html, /noindex/);
   const service = schemas.find((schema) => schema["@type"] === "Service");

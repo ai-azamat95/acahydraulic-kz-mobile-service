@@ -41,6 +41,8 @@ export function useCatalogIndex(scopeCategory?: string) {
   const [categorySummary, setCategorySummary] = useState<CatalogCategorySummary>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
   const [complete, setComplete] = useState(false);
   const [fullIndexScope, setFullIndexScope] = useState<string | null>(null);
   const fullIndexRequested = Boolean(scopeCategory && fullIndexScope === scopeCategory);
@@ -53,7 +55,6 @@ export function useCatalogIndex(scopeCategory?: string) {
     let backgroundTimer: number | undefined;
 
     async function loadCatalog() {
-      let bootstrapLoaded = false;
       try {
         setLoading(true);
         setError(false);
@@ -114,7 +115,6 @@ export function useCatalogIndex(scopeCategory?: string) {
           );
           if (!controller.signal.aborted) {
             setProducts(firstChunk);
-            bootstrapLoaded = firstChunk.length > 0;
             setLoading(false);
           }
         } catch (bootstrapError) {
@@ -168,7 +168,7 @@ export function useCatalogIndex(scopeCategory?: string) {
           } catch (fullIndexError) {
             if (controller.signal.aborted) return;
             console.error("Full catalog index failed to load", fullIndexError);
-            if (!bootstrapLoaded) setError(true);
+            setError(true);
           }
         };
 
@@ -188,9 +188,9 @@ export function useCatalogIndex(scopeCategory?: string) {
       if (backgroundTimer !== undefined) window.clearTimeout(backgroundTimer);
       controller.abort();
     };
-  }, [fullIndexRequested, scopeCategory]);
+  }, [attempt, fullIndexRequested, scopeCategory]);
 
-  return { products, productCount, categorySummary, loading, error, complete, loadComplete };
+  return { products, productCount, categorySummary, loading, error, complete, loadComplete, retry };
 }
 
 export function useCatalogProduct(handle: string) {

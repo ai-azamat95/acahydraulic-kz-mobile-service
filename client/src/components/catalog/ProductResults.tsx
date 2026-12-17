@@ -22,6 +22,8 @@ type ProductResultsProps = {
   total: number;
   loading: boolean;
   error: boolean;
+  retry: () => void;
+  onNameplate?: () => void;
 };
 
 const WHATSAPP_NUMBER = "77714177925";
@@ -112,29 +114,35 @@ function PumpResults({ products, copy, language, tilePumps }: Pick<ProductResult
   </div>;
 }
 
-export function ProductResults({ copy, language, products, activeCategory, tilePumps, total, loading, error }: ProductResultsProps) {
+export function ProductResults({ copy, language, products, activeCategory, tilePumps, total, loading, error, retry, onNameplate }: ProductResultsProps) {
   const { addItem } = useCart();
-  if (loading) {
+  const failure = error && (
+    <div className="mt-8 border border-[#FFC000]/40 bg-[#FFC000]/5 p-6 text-gray-200" role="alert">
+      {products.length ? { ru: "Показана только загруженная часть каталога.", kz: "Каталогтың тек жүктелген бөлігі көрсетілді.", en: "Only the loaded part of the catalogue is shown." }[language] : copy.loadError}
+      <button type="button" onClick={retry} className="ml-3 font-semibold text-[#FFC000] underline">{ { ru: "Повторить", kz: "Қайталау", en: "Try again" }[language] }</button>
+    </div>
+  );
+  if (error && !products.length) return failure;
+  if (loading && !error) {
     return <div className="mt-8 min-h-40 border border-white/10 bg-[#151515] p-6 text-gray-300" role="status">{copy.loadingProducts}</div>;
-  }
-  if (error) {
-    return <div className="mt-8 min-h-40 border border-[#FFC000]/40 bg-[#FFC000]/5 p-6 text-gray-200" role="alert">{copy.loadError}</div>;
   }
   if (total === 0) {
     return (
       <div className="mt-8 flex min-h-48 flex-col items-center justify-center border border-white/10 bg-[#151515] p-6 text-center">
         <SearchX className="h-8 w-8 text-[#FFC000]" aria-hidden="true" />
         <p className="mt-4 max-w-xl text-gray-300">{copy.noResults}</p>
+        {onNameplate && <button type="button" onClick={onNameplate} className="mt-4 bg-[#FFC000] px-4 py-2 font-bold text-black">{ { ru: "Подобрать по шильдику", kz: "Тақтайша бойынша таңдау", en: "Match by nameplate" }[language] }</button>}
       </div>
     );
   }
 
   if (activeCategory === "hydraulic-pumps" || (products.length > 0 && products.every(catalogProductIsHydraulicPump))) {
-    return <PumpResults products={products} copy={copy} language={language} tilePumps={tilePumps} />;
+    return <>{failure}<PumpResults products={products} copy={copy} language={language} tilePumps={tilePumps} /></>;
   }
 
   return (
     <>
+      {failure}
       <div className="aca-product-grid mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {products.map((product) => {
           const productName = catalogProductName(product, language);

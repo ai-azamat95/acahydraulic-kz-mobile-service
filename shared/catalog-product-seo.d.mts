@@ -2,6 +2,7 @@ type SeoProduct = {
   id?: string | number;
   handle: string;
   title: string;
+  sku?: string;
   brand?: string | null;
   catalogTitle?: string;
   catalogSupplement?: string;
@@ -25,6 +26,7 @@ export function catalogProductHasReviewedCopy(product: Pick<SeoProduct, "handle"
 export function catalogProductImageIsPlaceholder(product: { imageUrl?: string | null }): boolean;
 export function catalogOfferHasConfirmedSupply(merchantOffer?: { availability?: string }): boolean;
 export function catalogProductCategories(product: Pick<SeoProduct, "category" | "categories">): { id: string; parentId?: string; title: string; description: string; intro: string }[];
+export function catalogProductIsPumpListing(product: Pick<SeoProduct, "category" | "categories" | "handle" | "sku" | "catalogTitle" | "title">): boolean;
 export function catalogProductIsHydraulicPump(product: Pick<SeoProduct, "category" | "categories">): boolean;
 export function catalogProductBrandLanding(product: Pick<SeoProduct, "brand" | "title" | "catalogTitle" | "fitment" | "tags">): { slug: string; name: string; matchSource: "manufacturer" | "title-manufacturer" } | undefined;
 export function catalogProductSelection(product: Pick<SeoProduct, "handle" | "approvedSale" | "ownerEvidence" | "catalogSupplement" | "catalogSelection">): string;
