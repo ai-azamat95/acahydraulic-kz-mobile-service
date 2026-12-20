@@ -1,3 +1,4 @@
+import ACALandingVisual from "@/components/ACALandingVisual";
 import { PaymentTrustFooter } from "@/components/PaymentTrust";
 import catalogSections from "@shared/catalog-sections.json";
 import { CATALOG_PAGE_SIZE, catalogPage, catalogPageHref } from "@shared/catalog-pagination.mjs";
@@ -443,6 +444,7 @@ export default function Catalog() {
     || catalogHomeSeo.description;
   const isLandingPage = Boolean(categoryLanding || routeBrand || routeModel);
   const showResults = isLandingPage || Boolean(urlQuery);
+  const showBrandVisual = (routeBrand?.slug === "danfoss" || routeBrand?.slug === "rexroth") && !urlQuery && requestedPage === 1;
   const showFeaturedVideo = /^\/catalog\/?$/.test(location) && !urlQuery && !searchCategory && requestedPage === 1;
   const hasActiveProductFilters = Boolean(deferredQuery || brand || routeBrand || routeModel);
   const expectedResultCount = !complete && category && !hasActiveProductFilters
@@ -657,12 +659,20 @@ export default function Catalog() {
       </header>
 
       <main id="catalog-top" data-pump-landing={isPumpCategory ? "true" : undefined}>
-        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-catalog-entry={showFeaturedVideo ? "true" : undefined}>
+        <section className="aca-catalog-hero overflow-hidden border-b border-white/10 bg-[#151515]" data-catalog-entry={showFeaturedVideo ? "true" : undefined} data-aca-visual-brand={showBrandVisual ? routeBrand?.slug : undefined}>
           <div className="aca-catalog-hero-inner mx-auto max-w-[1600px] px-4 py-7 md:py-11">
             <SiteHomeLink className="mb-5 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFC000]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {copy.backToService}
             </SiteHomeLink>
+
+            {showBrandVisual && <ACALandingVisual variant="pumps" language={language}>
+                    <h1>{landingTitle}</h1>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-200 md:text-base">{`${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}`}</p>
+                    <a href="#catalog-search" className="mt-3 inline-flex min-h-11 items-center rounded bg-[#FFC000] px-4 text-sm font-bold text-black hover:bg-[#E6AC00]">
+                      {language === "ru" ? "Подобрать насос" : language === "kz" ? "Сорғыны іріктеу" : "Find a pump"}
+                    </a>
+                  </ACALandingVisual>}
 
             <div className="aca-catalog-lead grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
               <div className="aca-catalog-search-column">
@@ -670,12 +680,14 @@ export default function Catalog() {
                   className={showFeaturedVideo ? "aca-catalog-featured-heading" : undefined}
                   lang={showFeaturedVideo ? (language === "kz" ? "kk" : language) : undefined}
                 >
+                  {!showBrandVisual && (
                   <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
                       {isLandingPage ? landingTitle : copy.pageTitle}
                     </h1>
                     <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
                   </div>
+                  )}
                   {showFeaturedVideo && <CatalogFeaturedVideo language={language} />}
                 </div>
 

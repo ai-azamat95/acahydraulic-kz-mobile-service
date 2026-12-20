@@ -1,0 +1,20 @@
+{
+  "repair": {
+    "photo": "/images/cases/hitachi-330/main-new.webp",
+    "credit": "Hitachi 330 5G · работы ACA",
+    "caseTitle": "CAT 325C",
+    "caseDetail": "Диагностика и проверка после ремонта",
+    "caseHref": "/cases/cat-325c-glokhnet-pod-nagruzkoy/",
+    "poster": "/media/home-case-carousel/cat.webp",
+    "video": "/media/home-case-carousel/cat.mp4"
+  },
+  "pumps": {
+    "photo": "/media/pump-cases/sany-sy365h.webp",
+    "credit": "SANY SY365H · отдельный кейс поставки",
+    "caseTitle": "SANY SY365H",
+    "caseDetail": "Поставка и замена насоса",
+    "caseHref": "/cases/sany-sy365h-zamena-gidronasosa-video/",
+    "poster": "/media/home-case-carousel/sany.webp",
+    "video": "/media/home-case-carousel/sany.mp4"
+  }
+}

@@ -13,6 +13,7 @@ import {
   landingSearchText,
 } from './lib/catalog-landings.mjs';
 
+const pumpVisual = JSON.parse(fs.readFileSync(path.resolve('shared/aca-landing-visuals.json'), 'utf8')).pumps;
 const outDir = path.resolve('dist/public');
 const indexPath = path.join(outDir, 'index.html');
 const catalogDir = path.join(outDir, 'catalog-data');
@@ -201,14 +202,19 @@ function landingPage({ type, slug, title, description, intro, matches }) {
   const fallback = `<main aria-label="${escapeAttr(title)}">
   <nav aria-label="Хлебные крошки"><a href="/">ACA Hydraulic</a> / <a href="/catalog/">Каталог запчастей</a> / ${parent ? `<a href="/catalog/category/${parent.id}/">${escapeHtml(parent.title)}</a> / ` : ''}${escapeHtml(title)}</nav>
   ${hierarchy}
-  <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(intro || description)}</p>
+  ${type === 'brand' && (slug === 'danfoss' || slug === 'rexroth') ? `<div class="aca-landing-visual aca-landing-visual--pumps" data-aca-landing-visual="pumps">
+    <img class="aca-landing-visual__photo" src="${escapeAttr(pumpVisual.photo)}" alt="" fetchpriority="high" decoding="async">
+    <div class="aca-landing-visual__copy"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(intro || description)}</p><p><a href="#landing-products">К каталогу насосов</a></p></div>
+    <small class="aca-landing-visual__credit">На фото: ${escapeHtml(pumpVisual.credit)}</small>
+    <a class="aca-landing-visual__case" href="${escapeAttr(pumpVisual.caseHref)}" aria-label="Открыть кейс: ${escapeAttr(pumpVisual.caseTitle)}"><span class="aca-landing-visual__media"><img src="${escapeAttr(pumpVisual.poster)}" alt="" decoding="async"><span class="aca-landing-visual__play" aria-hidden="true">▶</span></span><span class="aca-landing-visual__caption"><small>Кейс ACA</small><strong>${escapeHtml(pumpVisual.caseTitle)}</strong><span>${escapeHtml(pumpVisual.caseDetail)}</span></span></a>
+  </div>` : `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(intro || description)}</p>`}
   ${type === 'category' && slug === 'gear-pumps' ? renderNshPumpSelection() : ''}
   <p>Найдено позиций: ${matches.length}. Цена, наличие и срок подтверждаются после проверки OEM-номера, модели, серийного номера и исполнения детали.</p>
   ${selectionGuide}
   ${brandNavigation}
   ${featuredBrandPumps}
   ${decisionGuide}
+  ${type === 'brand' && (slug === 'danfoss' || slug === 'rexroth') ? '<span id="landing-products" aria-hidden="true"></span>' : ''}
   <section data-catalog-product-list><h2>${pumpLanding ? 'Гидронасосы' : 'Товары раздела'}</h2><ul>${productList(itemList)}</ul></section>
   ${otherItems.length ? `<section data-brand-other-products><h2>Другие товары бренда</h2><ul>${productList(otherItems)}</ul></section>` : ''}
   ${relatedLinks(slug, type, matches)}
