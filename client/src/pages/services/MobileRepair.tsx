@@ -1,3 +1,4 @@
+import ACALandingVisual from "@/components/ACALandingVisual";
 import RepairEvidence from "@/components/RepairEvidence";
 import PumpCaseTeaser from "@/components/PumpCaseTeaser";
 import CaseImage from "@/components/CaseImage";
@@ -39,7 +40,7 @@ export default function MobileRepair() {
           areaServed: ["Астана", "Казахстан"],
         }}
       />
-      <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
+      <div className="aca-mobile-repair-visual min-h-screen bg-[#111111] text-white pt-2 md:pt-4">
       {/* Breadcrumbs */}
       <div className="container mx-auto px-4 py-4 text-sm text-gray-500">
         <Link href="/" className="hover:text-[#FFC000]">Главная</Link>
@@ -50,41 +51,37 @@ export default function MobileRepair() {
       </div>
 
       {/* Hero Section - B2B Focused */}
-      <section className="relative py-16 md:py-24 border-b border-white/10 overflow-hidden">
-        <div className="absolute inset-0 bg-[#1a1a1a]">
-           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/70 z-10"></div>
-           {/* Фото из реального кейса Hitachi 330-5G */}
-           <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{ backgroundImage: "url('/images/cases/hitachi-330/main-new.webp')" }}></div>
-        </div>
-
-        <div className="container mx-auto px-4 relative z-20">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FFC000]/10 border border-[#FFC000]/20 rounded text-[#FFC000] text-xs font-bold uppercase tracking-widest mb-6">
-              <Truck size={14} />
-              Для юридических лиц
+      <section className="border-b border-white/10 pb-5 md:pb-9">
+        <div className="container mx-auto px-4">
+          <ACALandingVisual variant="repair">
+            <div className="mb-3 flex flex-wrap items-center gap-3 md:mb-6">
+              <img src="/images/home/aca-hydraulic-reference.svg" alt="ACA Hydraulic" className="w-24 md:w-28" />
+              <span className="inline-flex items-center gap-2 rounded border border-[#FFC000]/20 bg-[#151515]/75 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#FFC000] md:text-xs">
+                <Truck size={14} aria-hidden="true" /> Для юридических лиц
+              </span>
             </div>
-            <h1 className="font-bebas font-bold text-4xl md:text-6xl leading-[0.95] mb-6 uppercase">
+            <h1 className="font-bebas font-bold text-4xl md:text-6xl leading-[0.95] mb-3 md:mb-6 uppercase">
               Выездной ремонт гидравлики <br/>
               <span className="text-[#FFC000]">по Казахстану</span>
             </h1>
-            <p className="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-lg text-gray-200 mb-4 md:mb-7 max-w-2xl leading-relaxed">
               Дилерский центр и офис в Астане. Выезжаем на объекты по Казахстану по согласованию: диагностируем неисправность, согласуем ремонт, выполняем работы и проверяем затронутые функции после сборки.
               Работаем с предприятиями по договору. Возможность ремонта на месте уточняем по результатам проверки.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-wrap gap-2 md:gap-3">
               <Button
                 onClick={() => setIsFormOpen(true)}
-                className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-14 px-8 rounded uppercase tracking-wide"
+                className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bold text-sm min-h-11 md:min-h-12 px-4 md:px-6 rounded"
               >
                 Оставить заявку на выезд
               </Button>
-              <a href="tel:+77714177925" className="flex items-center justify-center gap-3 px-8 h-14 border border-white/20 rounded hover:bg-white/5 transition-colors">
+              <a href="tel:+77714177925" className="flex min-h-11 items-center justify-center gap-2 px-4 bg-[#151515] border border-white/25 rounded hover:bg-white/10 transition-colors">
                 <Phone className="text-[#FFC000]" />
                 <span className="font-bebas text-lg tracking-wide">+7 (771) 417-79-25</span>
               </a>
             </div>
-          </div>
+          </ACALandingVisual>
         </div>
       </section>
 
