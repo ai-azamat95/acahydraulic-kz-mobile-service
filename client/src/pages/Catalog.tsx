@@ -1149,6 +1149,7 @@ export default function Catalog() {
           {!isLandingPage && <section className="mx-auto max-w-[1600px] border-t border-gray-200 bg-white px-4 py-10 text-[#111827]" aria-labelledby="catalog-sections-title">
             <h2 id="catalog-sections-title" className="text-xl font-bold">Каталог запчастей по узлам</h2>
             <p className="mt-3 max-w-4xl leading-relaxed text-gray-700">{catalogHomeSeo.selection}</p>
+            <a className="mt-4 inline-block font-semibold underline" href="/parker/">Parker Hannifin — насосы, гидромоторы и комплектующие</a>
             <nav aria-label="Все разделы каталога" className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {catalogCategoryLandings.map(item => <Link key={item.id} href={`/catalog/category/${item.id}/`} className="flex min-h-11 items-center text-sm text-[#8a6100] underline underline-offset-4">{item.title}</Link>)}
             </nav>
