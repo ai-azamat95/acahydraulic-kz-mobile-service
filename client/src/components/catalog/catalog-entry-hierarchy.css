@@ -229,6 +229,8 @@
   }
 
   .aca-catalog-desktop-menu-groups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .aca-desktop-promo .aca-catalog-desktop-menu-groups,
+  .aca-desktop-promo .aca-catalog-desktop-menu-links:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   .aca-catalog-desktop-menu-links:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .aca-catalog-desktop-menu-links {
     margin: 8px 0 0;

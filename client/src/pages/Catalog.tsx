@@ -919,10 +919,9 @@ export default function Catalog() {
                     <span>{language === "ru" ? "доставка по Казахстану" : language === "kz" ? "Қазақстанға жеткізу" : "delivery nationwide"}</span>
                   </div>
                 </div>
+                {showFeaturedVideo && <DesktopCatalogMenu language={language} />}
               </aside>
             </div>
-
-            {showFeaturedVideo && <DesktopCatalogMenu language={language} />}
 
             {!showFeaturedVideo && <div className="aca-supply-panel mt-6 rounded-xl border border-white/10 bg-[#0d0d0d] p-4 md:p-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
