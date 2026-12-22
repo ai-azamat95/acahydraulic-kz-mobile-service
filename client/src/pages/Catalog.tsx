@@ -262,6 +262,8 @@ export default function Catalog() {
   const [category, setCategory] = useState(routeCategory || searchCategory);
   const [searchMode, setSearchMode] = useState<SearchMode>("part");
   const [supplyOption, setSupplyOption] = useState("");
+  const [deliveryChoice, setDeliveryChoice] = useState("");
+  useEffect(() => { setDeliveryChoice(""); setSupplyOption(""); }, [language]);
   const [formError, setFormError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const requestedPage = catalogPage(urlSearch);
@@ -491,7 +493,7 @@ export default function Catalog() {
       `${copy.whatsappBrand}: ${brand || "-"}`,
       `${copy.whatsappModel}: ${machineModel.trim() || "-"}`,
       `${copy.whatsappCategory}: ${categoryName}`,
-      `${ui.supplyType}: ${supplyOption || "-"}`,
+      `${ui.supplyType}: ${[deliveryChoice, supplyOption].filter(Boolean).join(", ") || "-"}`,
       copy.whatsappPhoto,
     ];
     trackCatalogEvent("catalog_whatsapp_click", {
@@ -688,16 +690,35 @@ export default function Catalog() {
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
                       {isLandingPage ? landingTitle : copy.pageTitle}
                     </h1>
-                    {!isLandingPage && <div className="mt-4 flex flex-wrap gap-4 font-bold text-[#FFC000]">
-                      <a href="/dana-spicer/">Dana Spicer — запчасти в наличии →</a>
-                      <a href="/stock/">Поиск по складу →</a>
-                    </div>}
-                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
+                  {!showFeaturedVideo && (<p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>)}
                   </div>
                   )}
                   {showFeaturedVideo && <CatalogFeaturedVideo language={language} />}
                 </div>
-
+            {showFeaturedVideo && (
+              <nav className="aca-fast" aria-labelledby="popular-brands">
+                <div>
+                  <h2 id="popular-brands">{{ru:"Популярные бренды", kz:"Танымал брендтер", en:"Popular brands"}[language]}</h2>
+                  <a href="#catalog-brands">{{ru:"Все бренды", kz:"Барлығы", en:"All brands"}[language]} →</a>
+                </div>
+                <div className="aca-makes">
+                  {[
+                    ["Dana Spicer", "/catalog/?q=Dana%20Spicer"],
+                    ["Carraro", "/catalog/?q=Carraro"],
+                    ["Rexroth", "/catalog/brand/rexroth"],
+                    ["Parker", "/catalog/brand/parker"],
+                    ["Kawasaki", "/catalog/brand/kawasaki"],
+                    ["Danfoss", "/catalog/brand/danfoss"],
+                    ["Eaton", "/catalog/brand/eaton"],
+                    ["Cummins", "/catalog/brand/cummins"],
+                  ].map(([name, href]) => (
+                    <a key={name} href={href} data-make={name}>
+                      <span>{name}{name === "Rexroth" && <small>Bosch Rexroth</small>}</span>
+                    </a>
+                  ))}
+                </div>
+              </nav>
+            )}
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
 
                 <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
@@ -821,7 +842,18 @@ export default function Catalog() {
                       />
                     </label>
                   </div>
-
+              {showFeaturedVideo && (
+                <fieldset className="aca-wishes">
+                  <legend>{{ru:"Пожелания для подбора в WhatsApp",kz:"WhatsApp арқылы таңдау",en:"Preferences for WhatsApp"}[language]}</legend>
+                  <div>
+                    {({ru:["В наличии","Под заказ","Оригинал","Аналоги"],kz:["Қоймада","Тапсырыс","Түпнұсқа","Балама"],en:["In stock","To order","Original","Alternatives"]}[language]).map((label, i) => {
+                      const active = (i < 2 ? deliveryChoice : supplyOption) === label;
+                      const select = i < 2 ? setDeliveryChoice : setSupplyOption;
+                      return <button key={label} type="button" aria-pressed={active} onClick={() => select(active ? "" : label)}>{label}</button>;
+                    })}
+                  </div>
+                </fieldset>
+              )}
                   <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <button
                       type="submit"
@@ -840,11 +872,33 @@ export default function Catalog() {
                     </button>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>
+              {(!showFeaturedVideo || searchMode === "vin") && (<p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>)}
                   {formError && <p className="mt-3 text-sm font-medium text-[#FFD24A]" role="alert">{formError}</p>}
                 </form>
+            {showFeaturedVideo && (
+              <nav className="aca-fast" aria-labelledby="fast-categories">
+                <div>
+                  <h2 id="fast-categories">{{ru:"Категории",kz:"Санаттар",en:"Categories"}[language]}</h2>
+                  <a href="/stock/">{{ru:"Поиск по складу",kz:"Қоймадан іздеу",en:"Stock search"}[language]} →</a>
+                </div>
+                <div className="aca-shortcuts">
+                  {[
+                    ["hydraulic-pumps","#section-hydraulics","Гидравлика","Гидравлика","Hydraulics"],
+                    ["other-parts","#transmission-brands","Трансмиссия","Трансмиссия","Transmission"],
+                    ["engine-fuel","#section-engines","Двигатели","Қозғалтқыштар","Engines"],
+                    ["final-drives","/catalog/category/final-drives","Редукторы хода","Жүріс редукторлары","Final drives"],
+                    ["engine-rebuild-kits","/catalog/category/engine-rebuild-kits","Ремкомплекты ДВС","Жөндеу жинақтары","Engine kits"],
+                    ["seals-filters","/catalog/category/seals-filters","Фильтры и уплотнения","Сүзгілер мен тығыздағыштар","Filters and seals"],
+                  ].map(([photo, href, ru, kz, en]) => (
+                    <a key={href} href={href}>
+                      <img src={categoryImageOverrides[photo]} alt="" loading="lazy" />
+                      <span>{{ru,kz,en}[language]}</span>
+                    </a>
+                  ))}
+                </div>
+              </nav>
+            )}
               </div>
-
               <aside className="aca-desktop-promo" aria-label={ui.promoTitle}>
                 {showFeaturedVideo ? (
                   <div className="aca-catalog-entry-links">
@@ -888,7 +942,7 @@ export default function Catalog() {
 
             {showFeaturedVideo && <DesktopCatalogMenu language={language} />}
 
-            <div className="aca-supply-panel mt-6 rounded-xl border border-white/10 bg-[#0d0d0d] p-4 md:p-5">
+            {!showFeaturedVideo && <div className="aca-supply-panel mt-6 rounded-xl border border-white/10 bg-[#0d0d0d] p-4 md:p-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h2 className="text-base font-bold text-white md:text-lg">{ui.supplyTitle}</h2>
@@ -920,7 +974,7 @@ export default function Catalog() {
                   );
                 })}
               </div>
-            </div>
+            </div>}
           </div>
         </section>
 
@@ -954,10 +1008,18 @@ export default function Catalog() {
             )}
           </div>
 
+          {showFeaturedVideo && (
+            <div id="transmission-brands" className="mb-4 flex scroll-mt-32 flex-wrap items-center gap-3">
+              <strong>{{ru:"Трансмиссия",kz:"Трансмиссия",en:"Transmission"}[language]}</strong>
+              <a className="rounded border px-3 py-3" href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
+              <a className="rounded border px-3 py-3" href="/catalog/?q=Carraro">Carraro</a>
+              <a className="rounded border px-3 py-3" href="/catalog/category/final-drives">{{ru:"Редукторы хода",kz:"Жүріс редукторлары",en:"Final drives"}[language]}</a>
+            </div>
+          )}
           <nav className="aca-section-nav" aria-label={language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments"}>
             <a href="/catalog/?q=Склад"><PackageCheck aria-hidden="true" />{{ru:"Склад запчастей",kz:"Қоймадағы бөлшектер",en:"Stock parts"}[language]}</a>
-            <a href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
-            <a href="/catalog/?q=Carraro">Carraro</a>
+          {!showFeaturedVideo && <><a href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
+            <a href="/catalog/?q=Carraro">Carraro</a></>}
             {catalogSections.map(section => {
               const Icon = sectionIcons[section.id as keyof typeof sectionIcons];
               return <a key={section.id} href={isLandingPage ? `/catalog/#section-${section.id}` : `#section-${section.id}`} aria-current={activeSection?.id === section.id ? "location" : undefined}><Icon aria-hidden="true" />{section[language]}</a>;
@@ -1118,7 +1180,7 @@ export default function Catalog() {
 
         <section className="border-y border-white/10 bg-[#151515]">
           <div className="mx-auto grid max-w-[1600px] gap-10 px-4 py-12 md:grid-cols-[1.05fr_0.95fr] md:py-16">
-            <div>
+          <div id="catalog-brands" className="scroll-mt-28">
               <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{copy.brandsTitle}</h2>
               <p className="mt-3 max-w-xl leading-relaxed text-gray-400">{copy.brandsDescription}</p>
               <div className="mt-7 flex flex-wrap gap-2">
