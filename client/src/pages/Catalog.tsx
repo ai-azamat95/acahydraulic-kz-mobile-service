@@ -562,6 +562,7 @@ export default function Catalog() {
       data-visible-count={pageProducts.length}
       data-page={page}
     >
+      {deferredQuery && <a className="block py-3 font-bold text-[#FFC000]" href={`/stock/?q=${encodeURIComponent(deferredQuery)}`}>Проверить «{deferredQuery}» на складе запчастей →</a>}
       {!isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -685,6 +686,10 @@ export default function Catalog() {
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
                       {isLandingPage ? landingTitle : copy.pageTitle}
                     </h1>
+                    {!isLandingPage && <div className="mt-4 flex flex-wrap gap-4 font-bold text-[#FFC000]">
+                      <a href="/dana-spicer/">Dana Spicer — запчасти в наличии →</a>
+                      <a href="/stock/">Поиск по складу →</a>
+                    </div>}
                     <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>
                   </div>
                   )}
