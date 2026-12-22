@@ -925,7 +925,8 @@ export default function Catalog() {
         </section>
 
         <section className="aca-catalog-content mx-auto max-w-[1600px] px-4 py-10 md:py-14" aria-labelledby="categories-title">
-          {(isPumpCategory || Boolean(urlQuery)) && catalogResults}
+          {isPumpCategory && catalogResults}
+          {!isLandingPage && catalogResults}
           <div className={`flex flex-wrap items-end justify-between gap-3${isPumpCategory ? " mt-12" : ""}`}>
             <div className={isPumpCategory ? "sr-only" : undefined}>
               <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
@@ -1075,7 +1076,7 @@ export default function Catalog() {
               </details>
             </section>
           )}
-          {!isPumpCategory && !urlQuery && catalogResults}
+          {isLandingPage && <>{!isPumpCategory && catalogResults}</>}
 
           {isLandingPage && (
             <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">
