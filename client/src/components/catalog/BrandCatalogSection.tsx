@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { toast } from "sonner";
 import merchantPumps from "@shared/merchant-pumps.json";
@@ -29,7 +36,7 @@ import {
 import { catalogCopy } from "@/content/partsCatalog";
 import { useCart } from "@/contexts/CartContext";
 import { cartItemFromProduct } from "@/lib/cart";
-import { useBrandCatalog } from "@/lib/brandCatalog";
+import { BrandDraftContext, useBrandCatalog } from "@/lib/brandCatalog";
 import {
   catalogAnalyticsItem,
   catalogSearchAnalyticsParams,
@@ -196,8 +203,12 @@ function BrandProducts({
   const data = useBrandCatalog(brand);
   const params = new URLSearchParams(search);
   const query = params.get("q") || "";
-  const [draft, setDraft] = useState(query);
+  const initialDraft = useContext(BrandDraftContext);
+  const [draft, setDraft] = useState(initialDraft ?? query);
+  const previousQuery = useRef(query);
   useEffect(() => {
+    if (previousQuery.current === query) return;
+    previousQuery.current = query;
     setDraft(query);
   }, [query]);
   const matches = useMemo(

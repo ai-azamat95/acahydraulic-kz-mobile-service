@@ -32,6 +32,9 @@ if (!fs.existsSync(indexPath) || !fs.existsSync(manifestPath)) {
 }
 
 const indexHtml = fs.readFileSync(indexPath, 'utf8');
+const brandRuntime = JSON.parse(fs.readFileSync(path.resolve('dist/brand-runtime.json'), 'utf8'));
+const mainModule = indexHtml.match(/<script\b[^>]*type="module"[^>]*src="[^"]+"[^>]*><\/script>/)?.[0];
+if (!mainModule) throw new Error('Application module entry missing');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const products = Array.from({ length: manifest.chunkCount }, (_, index) => {
   const file = path.join(catalogDir, `search-index-${String(index + 1).padStart(3, '0')}.json`);
@@ -299,6 +302,7 @@ for (const model of modelPages) {
 function renderBrandLanding(page, canonical) {
   const result = renderStaticBrandPage(page.slug, canonical);
   const html = indexHtml
+    .replace(mainModule, `<script type="module" src="${brandRuntime.bootstrap}"></script>`)
     .replace(/<script(?=[^>]*(?:data-static-page-schema|data-rh))[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '')
     .replace(/<title[^>]*>[\s\S]*?<\/title>\s*/gi, '')
     .replace(/<meta(?=[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'])[^>]*>\s*/gi, '')

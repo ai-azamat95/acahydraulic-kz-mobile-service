@@ -7,11 +7,13 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { articles, articleForRoute, articleList, articleSchema, renderArticle } from './seo-article-content.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
+import { buildBrandClient } from './build-brand-client.mjs';
 
 const outDir = path.resolve('dist/public');
 const indexPath = path.join(outDir, 'index.html');
 const sitemapPath = path.join(outDir, 'sitemap.xml');
 const baseUrl = 'https://acahydraulic.kz';
+await buildBrandClient();
 await build({
   entryPoints: ['scripts/render-static-pages.tsx'],
   outfile: 'dist/seo-page-renderer.mjs',

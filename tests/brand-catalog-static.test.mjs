@@ -15,6 +15,48 @@ const manifest = JSON.parse(
 const sitemap = fs.readFileSync(`${root}/sitemap-catalog-landings.xml`, "utf8");
 const read = route => fs.readFileSync(`${root}${route}index.html`, "utf8");
 
+test("static brands use the small deferred bootstrap while product pages keep the ordinary app entry", () => {
+  const runtime = JSON.parse(
+    fs.readFileSync("dist/brand-runtime.json", "utf8")
+  );
+  assert.match(runtime.bootstrap, /^\/brand-app\/brand-boot-[A-Z0-9]+\.js$/);
+  assert(
+    fs.statSync(`${root}${runtime.bootstrap}`).size < 6000,
+    "initial brand script stays small"
+  );
+  for (const brand of brandCatalogs) {
+    const file = `${root}${brandCatalogPath(brand)}index.html`;
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, "utf8");
+    if (!html.includes("data-brand-catalog=")) continue;
+    assert(html.includes(`src="${runtime.bootstrap}"`), brand.slug);
+    assert.doesNotMatch(
+      html,
+      /<script[^>]*type="module"[^>]*src="\/assets\/index-/
+    );
+    assert(
+      html.includes('class="aca-brand-grid"'),
+      "first page remains in initial HTML"
+    );
+  }
+  assert(read("/parker/").includes(`src="${runtime.bootstrap}"`));
+  assert.match(
+    read("/catalog/pump-danfoss-83073386/"),
+    /<script[^>]*type="module"[^>]*src="\/assets\/index-/
+  );
+  const meta = JSON.parse(
+    fs.readFileSync("dist/brand-runtime-meta.json", "utf8")
+  );
+  assert(
+    !Object.keys(meta.inputs).includes("client/src/App.tsx"),
+    "brand entry must not pull in the full route tree"
+  );
+  assert(
+    !Object.keys(meta.inputs).includes("client/src/lib/trpc.ts"),
+    "static brand entry does not need a server API client"
+  );
+});
+
 test("built brand indexes retain source reference searches and original static detail pages", () => {
   for (const [slug, sku, codes, href, image] of [
     [

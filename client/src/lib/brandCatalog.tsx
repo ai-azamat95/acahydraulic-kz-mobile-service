@@ -31,6 +31,8 @@ export type BrandSeed = {
 export const BrandBuildContext = createContext<Record<string, BrandDataset>>(
   {}
 );
+// Preserve typing that began in the static form before its client loaded.
+export const BrandDraftContext = createContext<string | undefined>(undefined);
 export function makeBrandSeed(
   brand: BrandCatalog,
   products: CatalogIndexProduct[],

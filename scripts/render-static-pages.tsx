@@ -189,7 +189,7 @@ export function renderStaticPage(requestedRoute: string, brandSlug?: string) {
   queryClient.clear();
   return {
     body: body.includes("<main")
-      ? body.replace("<main", '<main aria-label="Материал ACA Hydraulic"')
+      ? brandSlug ? body : body.replace("<main", '<main aria-label="Материал ACA Hydraulic"')
       : `<main aria-label="Материал ACA Hydraulic">${body}</main>`,
     head: ["title", "meta", "link", "script"]
       .map(key => helmet[key].toString())
