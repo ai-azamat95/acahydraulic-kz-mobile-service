@@ -181,4 +181,5 @@ report = {
 }
 print(json.dumps(report, ensure_ascii=False, indent=2))
 if "--strict" in sys.argv and issues:
+    print(json.dumps({key: rows[:6] for key, rows in issues.items()}, ensure_ascii=False)[:5000], file=sys.stderr)
     sys.exit(1)
