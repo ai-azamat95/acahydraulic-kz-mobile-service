@@ -1,0 +1,675 @@
+/* One layout for every catalogue brand. Service pages reuse only the section. */
+/* The existing preference control stays accessible after the brand footer,
+   without covering search or product buttons. Consent behavior is unchanged. */
+body:has(.aca-brand-page) button[aria-label="Открыть настройки cookie"] {
+  position: relative;
+  inset: auto;
+  display: flex;
+  margin: 0 auto 16px;
+}
+body:has(.aca-brand-page) button[aria-label="Открыть настройки cookie"] span {
+  display: inline;
+}
+.aca-brand-page {
+  background: #101111;
+  color: #f5f3ec;
+  min-height: 100vh;
+  font-family: Inter, Arial, sans-serif;
+}
+.aca-brand-shell {
+  width: min(1440px, 100%);
+  margin-inline: auto;
+  padding-inline: 24px;
+  min-width: 0;
+}
+.aca-brand-header {
+  border-bottom: 1px solid #ffffff20;
+  background: #101111;
+}
+.aca-brand-header__contact {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #74602c;
+  border-radius: 5px;
+  color: #ffc000;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.aca-brand-header > .aca-brand-shell {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 72px;
+}
+.aca-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.aca-brand-logo > span {
+  font-size: 32px;
+  color: #ffc000;
+}
+.aca-brand-logo strong {
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+.aca-brand-logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  margin-top: 4px;
+}
+.aca-brand-header nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.aca-brand-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #e9e6dc;
+}
+.aca-brand-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: #bcbab2;
+  padding-block: 18px;
+}
+.aca-brand-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  color: #e5e0d3;
+}
+.aca-brand-page .aca-landing-visual {
+  border-radius: 10px;
+  min-height: 330px;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  padding: 32px;
+}
+.aca-brand-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #ffc000;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.aca-brand-page .aca-landing-visual__copy h1 {
+  font-size: clamp(28px, 3.5vw, 49px);
+  line-height: 1.09;
+  max-width: 820px;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.aca-brand-intro {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e2dfd5;
+  max-width: 760px;
+  margin-top: 16px;
+}
+.aca-brand-hero-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 10px 18px;
+  border-radius: 5px;
+  background: #ffc000;
+  color: #131411;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.aca-brand-products {
+  padding-block: 32px;
+  color: #f3f0e8;
+  min-width: 0;
+  font-family: Inter, Arial, sans-serif;
+}
+.aca-brand-products .aca-page-position {
+  color: #c7c2b4;
+}
+.aca-brand-products .aca-page-direction[aria-disabled="true"] {
+  color: #aead9e;
+  background: #252621;
+}
+.aca-brand-products--embedded {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  background: #101111;
+}
+.aca-brand-products__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.aca-brand-products__heading h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: #fff;
+}
+.aca-brand-products__heading > span {
+  font-size: 12px;
+  color: #c6c0b2;
+  white-space: nowrap;
+}
+.aca-brand-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 235px;
+  gap: 16px;
+  align-items: end;
+}
+.aca-brand-controls label {
+  display: block;
+  font-size: 12px;
+  color: #c6c0b2;
+  margin-bottom: 6px;
+}
+.aca-brand-controls form > div {
+  display: flex;
+  gap: 8px;
+}
+.aca-brand-controls input,
+.aca-brand-controls select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  background: #191a19;
+  color: #f8f5eb;
+  border: 1px solid #49483f;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+.aca-brand-controls button {
+  min-height: 44px;
+  min-width: 70px;
+  border-radius: 5px;
+  background: #ffc000;
+  color: #151610;
+  font-weight: 750;
+  font-size: 13px;
+  padding: 10px 16px;
+}
+.aca-brand-controls .aca-brand-sort {
+  margin-bottom: 0;
+}
+.aca-brand-sort select {
+  display: block;
+  margin-top: 6px;
+}
+.aca-brand-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0 22px;
+}
+.aca-brand-filters a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid #45453e;
+  border-radius: 5px;
+  color: #dedace;
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.aca-brand-filters a[aria-current="page"] {
+  background: #ffc000;
+  color: #151610;
+  border-color: #ffc000;
+  font-weight: 750;
+}
+.aca-brand-filters span {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.aca-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.aca-brand-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #ffffff29;
+  border-radius: 7px;
+  background: #191a18;
+  color: #fff;
+}
+.aca-brand-card:focus-within,
+.aca-brand-card:hover {
+  border-color: #cfaa47;
+}
+.aca-brand-card__link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.aca-brand-card__media {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #65665d;
+  font-size: 11px;
+  text-align: center;
+}
+.aca-brand-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 7px;
+}
+.aca-brand-card__media small {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  font-size: 9px;
+  line-height: 1.2;
+  background: #ffffffe0;
+  color: #4c4c44;
+  padding: 2px;
+}
+.aca-brand-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aca-brand-card h3 {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 750;
+  margin: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.aca-brand-card p {
+  margin: 0;
+}
+.aca-brand-card__name {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e3dece;
+}
+.aca-brand-card__model,
+.aca-brand-card__sku {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #bdb8a9;
+  overflow-wrap: anywhere;
+}
+.aca-brand-card .aca-brand-card__price {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 750;
+  color: #ffc000;
+  margin-top: auto;
+  padding-top: 9px;
+}
+.aca-brand-card__status {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #c5c1b7;
+}
+.aca-brand-card__action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 12px 12px;
+  padding: 8px 3px;
+  border: 1px solid #74602c;
+  border-radius: 4px;
+  color: #ffcf37;
+  background: #25231a;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.aca-brand-notice {
+  min-height: 160px;
+  border: 1px solid #ffffff24;
+  border-radius: 6px;
+  padding: 24px;
+  color: #e4decd;
+  line-height: 1.6;
+}
+.aca-brand-notice button {
+  text-decoration: underline;
+  min-height: 44px;
+  padding-inline: 10px;
+  color: #ffc000;
+}
+.aca-brand-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px;
+  background: #1c1d18;
+  border: 1px solid #ffffff24;
+  border-radius: 7px;
+  margin-top: 24px;
+}
+.aca-brand-help p {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0;
+  color: #d3cebe;
+}
+.aca-brand-help a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 1px solid #eac04d;
+  border-radius: 5px;
+  padding: 10px 16px;
+  color: #ffd365;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.aca-brand-details {
+  margin-top: 16px;
+  border-top: 1px solid #ffffff29;
+  color: #c7c2b4;
+}
+.aca-brand-details summary {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 16px 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+.aca-brand-details p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+.aca-brand-details nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 24px;
+}
+.aca-brand-details a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #ddc17c;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aca-brand-catalog-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #ffce53;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.aca-brand-footer {
+  border-top: 1px solid #ffffff24;
+  margin-top: 16px;
+  padding-block: 28px;
+  color: #bcb8aa;
+  font-size: 12px;
+}
+.aca-brand-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-block: 12px;
+}
+.aca-brand-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+.aca-brand-footer strong {
+  color: #ede8d9;
+}
+.aca-brand-page :is(a, button, input, select):focus-visible,
+.aca-brand-products :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid #ffc000;
+  outline-offset: 3px;
+}
+@media (max-width: 1199px) {
+  .aca-brand-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .aca-brand-shell {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 1023px) {
+  .aca-brand-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .aca-brand-header nav a:last-child {
+    display: none;
+  }
+  .aca-brand-page .aca-landing-visual {
+    padding: 24px;
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+  .aca-brand-details nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .aca-brand-header__contact span {
+    display: none;
+  }
+  .aca-brand-shell,
+  .aca-brand-products--embedded {
+    padding-inline: 12px;
+  }
+  .aca-brand-header > .aca-brand-shell {
+    min-height: 62px;
+    gap: 12px;
+  }
+  .aca-brand-header nav {
+    gap: 12px;
+    font-size: 11px;
+  }
+  .aca-brand-header nav a:nth-child(2) {
+    display: none;
+  }
+  .aca-brand-logo strong {
+    font-size: 19px;
+  }
+  .aca-brand-logo > span {
+    font-size: 26px;
+  }
+  .aca-brand-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .aca-brand-breadcrumbs {
+    padding-block: 10px;
+    font-size: 11px;
+  }
+  .aca-brand-page .aca-landing-visual {
+    padding: 18px;
+    grid-template-columns: minmax(0, 1fr) 115px;
+    gap: 16px;
+    min-height: 0;
+  }
+  .aca-brand-page .aca-landing-visual__copy h1 {
+    font-size: 28px;
+    line-height: 1.12;
+  }
+  .aca-brand-eyebrow {
+    font-size: 9px;
+    margin-bottom: 10px;
+  }
+  .aca-brand-intro {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .aca-brand-hero-action {
+    font-size: 12px;
+    padding: 10px 12px;
+    margin-top: 14px;
+  }
+  .aca-brand-page .aca-landing-visual__credit {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .aca-brand-page .aca-landing-visual__case {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .aca-brand-products {
+    padding-block: 24px;
+  }
+  .aca-brand-products__heading {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .aca-brand-products__heading h2 {
+    font-size: 22px;
+  }
+  .aca-brand-products__heading > span {
+    font-size: 10px;
+  }
+  .aca-brand-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .aca-brand-controls label {
+    font-size: 11px;
+  }
+  .aca-brand-sort {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .aca-brand-sort select {
+    width: auto;
+    max-width: 65%;
+    margin-top: 0;
+    font-size: 12px;
+  }
+  .aca-brand-filters {
+    gap: 5px;
+    margin-block: 12px 18px;
+  }
+  .aca-brand-filters a {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .aca-brand-card__text {
+    padding: 8px 7px;
+    gap: 5px;
+  }
+  .aca-brand-card h3 {
+    font-size: 12px;
+  }
+  .aca-brand-card__name {
+    font-size: 10px;
+  }
+  .aca-brand-card__model,
+  .aca-brand-card__sku {
+    font-size: 9px;
+  }
+  .aca-brand-card .aca-brand-card__price {
+    font-size: 12px;
+    padding-top: 6px;
+  }
+  .aca-brand-card__status {
+    font-size: 9px;
+  }
+  .aca-brand-card__action {
+    font-size: 10px;
+    margin: 0 6px 7px;
+    min-height: 44px;
+  }
+  .aca-brand-card__media img {
+    padding: 3px;
+  }
+  .aca-brand-help {
+    display: block;
+    padding: 16px;
+  }
+  .aca-brand-help a {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .aca-brand-details nav {
+    grid-template-columns: 1fr;
+  }
+  .aca-brand-details summary {
+    font-size: 12px;
+  }
+  .aca-brand-details p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 354px) {
+  .aca-brand-header > .aca-brand-shell {
+    gap: 8px;
+  }
+  .aca-brand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aca-brand-page .aca-landing-visual__copy h1 {
+    font-size: 26px;
+  }
+  .aca-brand-products__heading h2 {
+    font-size: 20px;
+  }
+}

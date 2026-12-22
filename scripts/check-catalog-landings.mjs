@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { catalogCategoryLandings } from './lib/catalog-landings.mjs';
+import { brandCatalogPath } from '../shared/brand-catalog.mjs';
 
 const publicDir = path.resolve('dist/public');
 const landingIndex = JSON.parse(fs.readFileSync(path.join(publicDir, 'catalog-data', 'landing-pages.json'), 'utf8'));
@@ -15,7 +16,7 @@ const legacyRedirects = JSON.parse(fs.readFileSync(path.resolve('shared/legacy-r
 const catalogRedirects = Object.fromEntries(Object.entries(legacyRedirects).filter(([from]) => from.startsWith('/catalog/')));
 const pages = [
   ...landingIndex.categories.map((page) => ({ type: 'category', slug: page.id, count: page.count })),
-  ...landingIndex.brands.map((page) => ({ type: 'brand', slug: page.slug, count: page.count })),
+  ...landingIndex.brands.map((page) => ({ ...page, type: 'brand' })),
   ...landingIndex.models.map((page) => ({ type: 'model', slug: page.slug, count: page.count })),
 ];
 
@@ -39,17 +40,18 @@ assert(!catalogHome.includes('выполняет диагностику и ре�
 const descriptions = new Set();
 for (const page of pages) {
   assert(page.count > 0, `${page.type}/${page.slug} must not be empty`);
-  const route = `/catalog/${page.type}/${page.slug}/`;
+  const route = page.type === 'brand' ? brandCatalogPath(page) : `/catalog/${page.type}/${page.slug}/`;
   assert(sitemap.includes(`<loc>https://acahydraulic.kz${route}</loc>`), `${route} is missing from sitemap`);
   const file = path.join(publicDir, route, 'index.html');
   assert(fs.existsSync(file), `${route} static HTML is missing`);
   const html = fs.readFileSync(file, 'utf8');
   assert(html.includes(`rel="canonical" href="https://acahydraulic.kz${route}"`), `${route} needs a self canonical`);
-  assert(/<h1>[^<]{4,}<\/h1>/.test(html), `${route} needs a visible H1`);
-  assert(/<a href="\/catalog\/[^/]+\/">/.test(html), `${route} needs direct product links`);
-  const productLinkCount = (html.match(/<a href="\/catalog\/(?!category\/|brand\/|model\/)[^/]+\/">/g) || []).length;
+  assert(/<h1\b[^>]*>[^<]{4,}<\/h1>/.test(html), `${route} needs a visible H1`);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${route} needs exactly one H1`);
+  const productLinks = [...html.matchAll(/<a\b[^>]*href="((?:\/catalog\/(?!category\/|brand\/|model\/)|\/stock\/|\/dana-spicer\/)[^/"?]+\/)"/g)].map(match => match[1]);
+  const productLinkCount = page.type === 'brand' ? new Set(productLinks).size : productLinks.length;
   assert(productLinkCount >= page.count, `${route} must link directly to every matching product`);
-  assert(html.includes('data-static-collection-schema'), `${route} needs CollectionPage schema`);
+  assert(html.includes('data-static-collection-schema') || html.includes('&quot;@type&quot;:&quot;CollectionPage&quot;') || html.includes('"@type":"CollectionPage"'), `${route} needs CollectionPage schema`);
   if (page.type === 'category') {
     assert(html.includes('data-category-selection'), `${route} needs visible selection guidance`);
     assert((html.match(/<details>/g) || []).length >= 3, `${route} needs three useful selection questions`);

@@ -1,3 +1,4 @@
+import BrandCatalogSection from "@/components/catalog/BrandCatalogSection";
 import { SEO } from "@/components/SEO";
 import { Phone, MessageCircle, CheckCircle, ArrowRight, Wrench, Gauge, Shield, PlayCircle } from "lucide-react";
 import { Link } from "wouter";
@@ -115,6 +116,8 @@ export default function BrandCat() {
           </div>
         </div>
       </section>
+
+      <BrandCatalogSection slug="caterpillar" compact />
 
       <section className="py-12 bg-[#1a1a1a]"><div className="container mx-auto px-4"><div className="grid grid-cols-1 md:grid-cols-3 gap-6">{[
         { icon: <Gauge className="w-6 h-6 text-[#FFC000]" />, title: "Проверка под нагрузкой", desc: "Снимаем параметры тогда, когда реально проявляется неисправность" },

@@ -7,6 +7,7 @@ import Hidromek102bHuscoMedia from "@/components/Hidromek102bHuscoMedia";
 import merchantPumps from "../../../shared/merchant-pumps.json";
 import catalogCanonicalAliasesData from "../../../shared/catalog-canonical-aliases.json";
 import SiteHomeLink from "@/components/SiteHomeLink";
+import { catalogBrandFilterHref } from '@/lib/catalogLinks';
 import PumpCaseTeaser from "@/components/PumpCaseTeaser";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -576,7 +577,7 @@ export default function CatalogProduct() {
               <p className="mt-3 max-w-4xl leading-relaxed text-gray-300">Сверим полный артикул, шильдик, вал, фланец, порты, вращение и регулятор до подтверждения заказа. Брендовая ссылка показывается по сохранённому производителю или однозначной маркировке производителя насоса в названии; совместимость подтверждаем отдельно.</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
               {productBrandLanding && (
-                <Link href={`/catalog/brand/${productBrandLanding.slug}/`} className="inline-flex min-h-11 items-center font-bold text-[#FFC000] underline underline-offset-4">
+                <Link href={catalogBrandFilterHref(productBrandLanding.slug)} className="inline-flex min-h-11 items-center font-bold text-[#FFC000] underline underline-offset-4">
                     {productBrandLanding.matchSource === "manufacturer"
                       ? `Насосы бренда ${product.brand || productBrandLanding.name}`
                       : `Насосы бренда ${productBrandLanding.name} — по названию карточки`}

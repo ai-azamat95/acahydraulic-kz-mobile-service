@@ -1,9 +1,10 @@
+import { brandCatalogPath } from "@shared/brand-catalog.mjs";
 import { Link } from "wouter";
 import { groupCatalogModels, type DirectoryModel } from "@shared/catalog-directory.mjs";
 
 type Props = {
   models: DirectoryModel[];
-  brands: { slug: string; name: string; count: number }[];
+  brands: { slug: string; name: string; count: number; canonicalPath?: string }[];
   home: boolean;
 };
 
@@ -13,7 +14,7 @@ export default function CatalogDirectory({ models, brands, home }: Props) {
       <h2 id="catalog-directory-title" className="text-2xl font-bold">{home ? "Запчасти по брендам и моделям" : "Модели в этом разделе"}</h2>
       <p className="mt-3 max-w-4xl leading-relaxed text-gray-700">Выберите модель, чтобы перейти к связанным позициям. Упоминание модели в каталоге не заменяет проверку OEM-номера, шильдика и исполнения перед заказом.</p>
       {home && <nav aria-label="Бренды запчастей" className="mt-5 flex flex-wrap gap-x-5 gap-y-1">
-        {brands.map(brand => <Link key={brand.slug} href={`/catalog/brand/${brand.slug}/`} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4">{brand.name} · {brand.count}</Link>)}
+        {brands.map(brand => <Link key={brand.slug} href={brandCatalogPath(brand)} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4">{brand.name} · {brand.count}</Link>)}
       </nav>}
       <div className="mt-6 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
         {groupCatalogModels(models).map(group => (

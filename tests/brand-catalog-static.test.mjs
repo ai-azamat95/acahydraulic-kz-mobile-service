@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import {
+  brandCatalogs,
+  brandCatalogPath,
+  brandProductHref,
+} from "../shared/brand-catalog.mjs";
+
+const root = "dist/public";
+const manifest = JSON.parse(
+  fs.readFileSync(`${root}/catalog-data/brand-indexes/manifest.json`, "utf8")
+);
+const sitemap = fs.readFileSync(`${root}/sitemap-catalog-landings.xml`, "utf8");
+const read = route => fs.readFileSync(`${root}${route}index.html`, "utf8");
+
+test("all populated brands share a crawlable single-H1 template with distinct metadata and exact destinations", () => {
+  const titles = new Set();
+  const descriptions = new Set();
+  let populated = 0;
+  for (const brand of brandCatalogs) {
+    const products = JSON.parse(
+      fs.readFileSync(`${root}${manifest[brand.slug]}`, "utf8")
+    ).products;
+    if (!products.length) {
+      assert(
+        !sitemap.includes(
+          `<loc>https://acahydraulic.kz${brandCatalogPath(brand)}</loc>`
+        )
+      );
+      continue;
+    }
+    populated++;
+    const route = brandCatalogPath(brand);
+    const html = read(route);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, route);
+    assert.equal((html.match(/data-brand-catalog=/g) || []).length, 1, route);
+    assert.equal(
+      (html.match(/class="aca-brand-grid"/g) || []).length,
+      1,
+      route
+    );
+    assert.doesNotMatch(
+      html,
+      /data-brand-pump-showcase|data-brand-other-products|aca-section-nav/
+    );
+    assert(
+      html.includes(`rel="canonical" href="https://acahydraulic.kz${route}"`),
+      route
+    );
+    assert(
+      sitemap.includes(`<loc>https://acahydraulic.kz${route}</loc>`),
+      route
+    );
+    const title = html.match(/<title[^>]*>([^<]*)/)[1];
+    const description = html.match(
+      /<meta[^>]+name="description"[^>]+content="([^"]*)"/
+    )[1];
+    assert(!titles.has(title), title);
+    titles.add(title);
+    assert(!descriptions.has(description), description);
+    descriptions.add(description);
+    const seed = JSON.parse(
+      html.match(
+        new RegExp(
+          `<script[^>]+id="aca-brand-seed-${brand.slug}"[^>]*>([^<]*)</script>`
+        )
+      )[1]
+    );
+    assert.equal(seed.total, products.length, route);
+    assert.deepEqual(
+      seed.products.map(p => p.id),
+      products.slice(0, 10).map(p => p.id),
+      route
+    );
+    assert.equal(seed.links.length, products.length, route);
+    assert.equal(
+      new Set(products.map(brandProductHref)).size,
+      products.length,
+      `${route}: duplicate canonical products`
+    );
+    for (const product of products) {
+      const href = brandProductHref(product);
+      assert(html.includes(`href="${href}"`), href);
+      assert(
+        fs.existsSync(`${root}${href}index.html`),
+        `missing detail: ${href}`
+      );
+    }
+    for (const type of ["CollectionPage", "ItemList", "BreadcrumbList"])
+      assert(html.includes(`"@type":"${type}"`), `${route}: ${type}`);
+  }
+  assert.equal(populated, 27);
+});
+
+test("the approved real SKUs preserve their offers and existing canonical URLs", () => {
+  const sources = {
+    danfoss: ["83073386", "/catalog/pump-danfoss-83073386/"],
+    "dana-spicer": ["198131-EXP", "/dana-spicer/198131-exp/"],
+    carraro: ["441509", "/stock/441509/"],
+  };
+  for (const [slug, [sku, href]] of Object.entries(sources)) {
+    const products = JSON.parse(
+      fs.readFileSync(`${root}${manifest[slug]}`, "utf8")
+    ).products;
+    const product = products.find(p => p.sku === sku || p.mpn === sku);
+    assert(product, sku);
+    assert.equal(brandProductHref(product), href);
+    if (slug === "danfoss") {
+      assert.equal(product.minPriceKzt, 4489000);
+      assert.equal(product.available, false);
+    } else {
+      assert.equal(product.minPriceKzt, null);
+      assert.equal(product.maxPriceKzt, null);
+      assert.equal(product.available, true);
+    }
+  }
+  assert(
+    !sitemap.includes("/catalog/brand/dana-spicer/"),
+    "Dana has one existing canonical"
+  );
+  for (const slug of [
+    "caterpillar",
+    "komatsu",
+    "hitachi",
+    "hyundai",
+    "wirtgen",
+    "shantui",
+    "liebherr",
+    "volvo",
+  ]) {
+    const route = `/brands/${slug === "caterpillar" ? "cat" : slug}/`;
+    const html = read(route);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, route);
+    const products = JSON.parse(
+      fs.readFileSync(`${root}${manifest[slug]}`, "utf8")
+    ).products;
+    assert.equal(
+      html.includes(`data-brand-catalog="${slug}"`),
+      products.length > 0,
+      route
+    );
+    assert(
+      html.includes(`rel="canonical" href="https://acahydraulic.kz${route}"`),
+      route
+    );
+  }
+});
+
+test("the existing Parker overview keeps its canonical and eight authored family-guide links in the common template", () => {
+  const html = read("/parker/");
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.equal((html.match(/data-brand-catalog="parker"/g) || []).length, 1);
+  assert(
+    html.includes('rel="canonical" href="https://acahydraulic.kz/parker/"')
+  );
+  assert(html.includes("Оборудование Parker Hannifin в Казахстане"));
+  const legacy = fs.readFileSync("client/public/parker/index.html", "utf8");
+  const guidePaths = [
+    ...legacy.matchAll(/href="https:\/\/acahydraulic.kz(\/parker\/[^/]+\/)"/g),
+  ].map(match => match[1]);
+  assert.equal(guidePaths.length, 8);
+  for (const route of guidePaths) {
+    assert(html.includes(`href="${route}"`), route);
+    assert(fs.existsSync(`${root}${route}index.html`), route);
+  }
+});

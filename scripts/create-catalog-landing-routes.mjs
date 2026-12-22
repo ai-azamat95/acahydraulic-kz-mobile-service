@@ -4,6 +4,8 @@ import { catalogProductName, catalogProductIsPumpListing } from '../shared/catal
 import { groupCatalogModels } from '../shared/catalog-directory.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
 import { renderNshPumpSelection } from '../shared/nsh-pump-selection.mjs';
+import { brandCatalogPath } from '../shared/brand-catalog.mjs';
+import { getBrandStaticData } from './lib/brand-static-data.mjs';
 
 import {
   catalogBrandLandings,
@@ -35,6 +37,8 @@ const products = Array.from({ length: manifest.chunkCount }, (_, index) => {
   const file = path.join(catalogDir, `search-index-${String(index + 1).padStart(3, '0')}.json`);
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }).flat();
+const brandData = getBrandStaticData();
+const { renderStaticBrandPage } = await import(path.resolve('dist/seo-page-renderer.mjs'));
 const lastmod = String(manifest.importedAt || new Date().toISOString()).slice(0, 10);
 const pumpNavigationLastmod = Object.values(pumpBrandHighlights)
   .map((brand) => brand.modifiedDate)
@@ -89,6 +93,7 @@ function landingLastmod(page) {
     brandSearchDate,
     page.type === 'category' && catalogContentRevisions.engineTaxonomy.categories.includes(page.slug) ? catalogContentRevisions.engineTaxonomy.modifiedDate : undefined,
     page.type === 'category' && page.slug === 'engine-fuel' ? catalogContentRevisions.turbochargerSeo.modifiedDate : undefined,
+    page.type === 'brand' ? catalogContentRevisions.brandCatalogTemplate.modifiedDate : undefined,
   ].filter(Boolean).sort().at(-1);
 }
 const categorySeoContent = JSON.parse(fs.readFileSync(path.resolve('shared/catalog-seo-content.json'), 'utf8'));
@@ -139,7 +144,7 @@ function relatedLinks(current, type, matches) {
     .sort((a, b) => b.relatedCount - a.relatedCount || b.count - a.count)
     .slice(0, 10);
   return `<section><h2>Другие разделы каталога</h2><p>${categories.map((item) => `<a href="/catalog/category/${item.id}/">${escapeHtml(item.title)}</a>`).join(' · ')}</p>
-  <h2>Бренды и модели</h2><p>${brands.map((item) => `<a href="/catalog/brand/${item.slug}/">${escapeHtml(item.name)}</a>`).join(' · ')}</p><p>${models.map((item) => `<a href="/catalog/model/${item.slug}/">${escapeHtml(`${item.brand} ${item.label}`)}</a>`).join(' · ')}</p></section>`;
+  <h2>Бренды и модели</h2><p>${brands.map((item) => `<a href="${brandCatalogPath(item)}">${escapeHtml(item.name)}</a>`).join(' · ')}</p><p>${models.map((item) => `<a href="/catalog/model/${item.slug}/">${escapeHtml(`${item.brand} ${item.label}`)}</a>`).join(' · ')}</p></section>`;
 }
 
 function pumpBrandNavigation(source) {
@@ -244,7 +249,7 @@ function landingPage({ type, slug, title, description, intro, matches }) {
 const productBrandSlugs = new Map(products.map((product) => [product.id, extractBrandSlugs(landingSearchText(product))]));
 const productModels = new Map(products.map((product) => [product.id, extractModelLandings(landingSearchText(product))]));
 const brandPages = catalogBrandLandings
-  .map((brand) => ({ ...brand, count: products.filter((product) => productBrandSlugs.get(product.id).includes(brand.slug)).length }))
+  .map((brand) => ({ ...brand, count: brandData.byBrand[brand.slug]?.length || 0 }))
   .filter((brand) => brand.count > 0);
 const modelCounts = new Map();
 for (const product of products) {
@@ -261,7 +266,7 @@ const modelPages = [...modelCounts.values()].filter((model) => model.count >= mi
 const catalogHomePath = path.join(outDir, 'catalog/index.html');
 const directory = `<section data-catalog-directory><h2 id="catalog-directory-title">Запчасти по брендам и моделям</h2>
 <p>Выберите модель, чтобы перейти к связанным позициям. Упоминание модели в каталоге не заменяет проверку OEM-номера, шильдика и исполнения перед заказом.</p>
-<nav aria-label="Бренды запчастей">${brandPages.map(brand => `<a href="/catalog/brand/${brand.slug}/">${escapeHtml(brand.name)} · ${brand.count}</a>`).join(' · ')}</nav>
+<nav aria-label="Бренды запчастей">${brandPages.map(brand => `<a href="${brandCatalogPath(brand)}">${escapeHtml(brand.name)} · ${brand.count}</a>`).join(' · ')}</nav>
 ${groupCatalogModels(modelPages).map(group => `<details data-model-brand="${escapeAttr(group.brand)}"><summary>${escapeHtml(group.brand)} · модели: ${group.models.length}</summary><nav aria-label="Модели ${escapeAttr(group.brand)}"><ul>${group.models.map(model => `<li><a href="/catalog/model/${model.slug}/">${escapeHtml(`${model.brand} ${model.label}`)} · ${model.count}</a></li>`).join('')}</ul></nav></details>`).join('')}
 </section>`;
 const catalogHomeHtml = fs.readFileSync(catalogHomePath, 'utf8').replace(/<section data-catalog-directory>[\s\S]*?<\/section>/g, '');
@@ -278,7 +283,7 @@ for (const brand of brandPages) {
     type: 'brand', slug: brand.slug, title: brand.title || `Запчасти ${brand.name} для спецтехники`,
     description: brand.description || `Каталог запчастей ${brand.name} для спецтехники. Подбор по OEM-номеру, модели и серийному номеру с проверкой совместимости до оплаты.`,
     intro: brand.intro || `Подбираем запчасти ${brand.name} по каталожному номеру, модели и серийному номеру техники. Сверяем исполнение и комплектацию до подтверждения заказа.`,
-    matches: products.filter((product) => productBrandSlugs.get(product.id).includes(brand.slug)),
+    matches: brandData.byBrand[brand.slug],
   });
 }
 for (const model of modelPages) {
@@ -291,13 +296,35 @@ for (const model of modelPages) {
   });
 }
 
+function renderBrandLanding(page, canonical) {
+  const result = renderStaticBrandPage(page.slug, canonical);
+  const html = indexHtml
+    .replace(/<script(?=[^>]*(?:data-static-page-schema|data-rh))[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '')
+    .replace(/<title[^>]*>[\s\S]*?<\/title>\s*/gi, '')
+    .replace(/<meta(?=[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'])[^>]*>\s*/gi, '')
+    .replace(/<link(?=[^>]*\brel=["']canonical["'])[^>]*>\s*/gi, '')
+    .replace('</head>', `${result.head}\n</head>`)
+    .replace(/<div id="root">[\s\S]*?<\/div>\s*(?=<!-- Contact-intent tracker\.)/, `<div id="root">${result.body}</div>\n\n    `)
+    .replace('</body>', `${result.seed}\n</body>`);
+  if (!html.includes(`data-brand-catalog="${page.slug}"`)) throw new Error(`Brand SSR root replacement failed: ${page.slug}`);
+  return { html, pathName: canonical, count: page.matches.length, type: page.type, slug: page.slug };
+}
 const written = [];
 for (const page of pages) {
-  const rendered = landingPage(page);
-  const pageDir = path.join(outDir, 'catalog', page.type, page.slug);
+  const brand = page.type === 'brand' ? brandPages.find(item => item.slug === page.slug) : undefined;
+  const rendered = brand ? renderBrandLanding(page, brandCatalogPath(brand)) : landingPage(page);
+  const pageDir = path.join(outDir, rendered.pathName.replace(/^\/+/, ''));
   fs.mkdirSync(pageDir, { recursive: true });
   fs.writeFileSync(path.join(pageDir, 'index.html'), rendered.html);
   written.push(rendered);
+}
+// Existing editorial entry URLs keep their canonical and their own sitemap.
+// Reuse the same layout, retaining their authored introduction and guide links.
+for (const brand of brandPages) for (const view of brand.overviews || []) {
+  const rendered = renderBrandLanding({ type: 'brand', slug: brand.slug, matches: brandData.byBrand[brand.slug] }, view.canonicalPath);
+  const pageDir = path.join(outDir, view.canonicalPath.replace(/^\/+/, ''));
+  fs.mkdirSync(pageDir, { recursive: true });
+  fs.writeFileSync(path.join(pageDir, 'index.html'), rendered.html);
 }
 
 for (const [from, to] of Object.entries(catalogRedirects)) {

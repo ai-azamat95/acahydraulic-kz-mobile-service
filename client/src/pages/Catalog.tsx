@@ -7,6 +7,8 @@ import { CatalogPagination } from "@/components/catalog/CatalogPagination";
 import catalogHomeSeo from "@shared/catalog-home-seo.json";
 import { catalogProductName, catalogProductIsPumpListing } from "@shared/catalog-product-seo.mjs";
 import SiteHomeLink from "@/components/SiteHomeLink";
+import stockRows from "@shared/stock-parts.json";
+import { productsForBrand, stockCatalogProducts } from "@shared/brand-catalog.mjs";
 import CatalogDirectory from "@/components/catalog/CatalogDirectory";
 import CatalogFeaturedVideo from "@/components/catalog/CatalogFeaturedVideo";
 import DesktopCatalogMenu from "@/components/catalog/DesktopCatalogMenu";
@@ -335,6 +337,10 @@ export default function Catalog() {
         stats.set(slug, (stats.get(slug) || 0) + 1);
       }
     }
+    const stock = stockCatalogProducts(stockRows, products);
+    for (const brand of catalogBrandLandings.filter(brand => brand.slug === 'dana-spicer' || brand.slug === 'carraro')) {
+      stats.set(brand.slug, productsForBrand(products, stock, brand).length);
+    }
     return stats;
   }, [products]);
 
@@ -435,7 +441,7 @@ export default function Catalog() {
   const landingPath = categoryLanding
     ? `/catalog/category/${categoryLanding.id}`
     : routeBrand
-      ? `/catalog/brand/${routeBrand.slug}`
+      ? catalogBrandFilterHref(routeBrand.slug)
       : routeModel
         ? `/catalog/model/${routeModel.slug}`
         : "/catalog";
@@ -540,13 +546,12 @@ export default function Catalog() {
     }
     const submittedText = `${partQuery} ${machineModel}`.trim();
     const brandLanding = catalogBrandLandings.find((item) => item.name === brand);
-    const querySuffix = submittedText ? `?q=${encodeURIComponent(submittedText)}` : "";
     const destination = routeBrand
-      ? catalogBrandFilterHref(routeBrand.slug, submittedText, category)
+      ? catalogBrandFilterHref(routeBrand.slug, submittedText, category, urlSearch)
       : category
         ? catalogSearchHref(submittedText, category)
         : brandLanding
-        ? `/catalog/brand/${brandLanding.slug}${querySuffix}`
+        ? catalogBrandFilterHref(brandLanding.slug, submittedText, '', urlSearch)
         : catalogSearchHref(submittedText);
     setPartQuery(submittedText);
     setMachineModel("");
@@ -703,8 +708,8 @@ export default function Catalog() {
                 </div>
                 <div className="aca-makes">
                   {[
-                    ["Dana Spicer", "/catalog/?q=Dana%20Spicer", "dana"],
-                    ["Carraro", "/catalog/?q=Carraro", "carraro"],
+                    ["Dana Spicer", "/dana-spicer/", "dana"],
+                    ["Carraro", "/catalog/brand/carraro/", "carraro"],
                     ["Rexroth", "/catalog/brand/rexroth", "bosch"],
                     ["Parker", "/catalog/brand/parker", "parker"],
                     ["Kawasaki", "/catalog/brand/kawasaki", "kawasaki"],
@@ -988,15 +993,15 @@ export default function Catalog() {
           {showFeaturedVideo && (
             <div id="transmission-brands" className="mb-4 flex scroll-mt-32 flex-wrap items-center gap-3">
               <strong>{{ru:"Трансмиссия",kz:"Трансмиссия",en:"Transmission"}[language]}</strong>
-              <a className="rounded border px-3 py-3" href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
-              <a className="rounded border px-3 py-3" href="/catalog/?q=Carraro">Carraro</a>
+              <a className="rounded border px-3 py-3" href="/dana-spicer/">Dana Spicer</a>
+              <a className="rounded border px-3 py-3" href="/catalog/brand/carraro/">Carraro</a>
               <a className="rounded border px-3 py-3" href="/catalog/category/final-drives">{{ru:"Редукторы хода",kz:"Жүріс редукторлары",en:"Final drives"}[language]}</a>
             </div>
           )}
           <nav className="aca-section-nav" aria-label={language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments"}>
             <a href="/catalog/?q=Склад"><PackageCheck aria-hidden="true" />{{ru:"Склад запчастей",kz:"Қоймадағы бөлшектер",en:"Stock parts"}[language]}</a>
-          {!showFeaturedVideo && <><a href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
-            <a href="/catalog/?q=Carraro">Carraro</a></>}
+          {!showFeaturedVideo && <><a href="/dana-spicer/">Dana Spicer</a>
+            <a href="/catalog/brand/carraro/">Carraro</a></>}
             {catalogSections.map(section => {
               const Icon = sectionIcons[section.id as keyof typeof sectionIcons];
               return <a key={section.id} href={isLandingPage ? `/catalog/#section-${section.id}` : `#section-${section.id}`} aria-current={activeSection?.id === section.id ? "location" : undefined}><Icon aria-hidden="true" />{section[language]}</a>;
@@ -1170,7 +1175,7 @@ export default function Catalog() {
                   return (
                     <Link
                       key={item}
-                      href={(routeBrand?.name === item ? "/catalog" : `/catalog/brand/${landing?.slug || ""}`) + (partQuery.trim() ? `?q=${encodeURIComponent(partQuery.trim())}` : "")}
+                      href={routeBrand?.name === item || !landing ? catalogSearchHref(partQuery) : catalogBrandFilterHref(landing.slug, partQuery, '', urlSearch)}
                       aria-current={routeBrand?.name === item ? "page" : undefined}
                       className={`min-h-10 rounded border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] ${
                         routeBrand?.name === item ? "border-[#FFC000] bg-[#FFC000] text-black" : "border-white/15 bg-[#0e0e0e] text-gray-200 hover:border-white/35"

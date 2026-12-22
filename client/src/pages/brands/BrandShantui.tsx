@@ -1,3 +1,4 @@
+import BrandCatalogSection from "@/components/catalog/BrandCatalogSection";
 import { SEO } from "@/components/SEO";
 import { Phone, MessageCircle, CheckCircle, ArrowRight, Wrench, Gauge, Shield } from "lucide-react";
 import { Link } from "wouter";
@@ -98,6 +99,8 @@ export default function BrandShantui() {
           </div>
         </div>
       </section>
+
+      <BrandCatalogSection slug="shantui" compact />
 
       <section className="border-y border-white/10 bg-[#131313] py-12">
         <div className="container mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-[220px_1fr]">

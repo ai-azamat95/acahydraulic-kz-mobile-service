@@ -31,6 +31,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const SiteMap = lazy(() => import("./pages/SiteMap"));
 const PumpGuide = lazy(() => import("./pages/PumpGuide"));
 const Catalog = lazy(() => import("./pages/Catalog"));
+const BrandCatalog = lazy(() => import("./pages/BrandCatalog"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
 const CompleteEngines = lazy(() => import("./pages/CompleteEngines"));
 const CompleteEngineProduct = lazy(() => import("./pages/CompleteEngineProduct"));
@@ -176,7 +177,9 @@ function AppRoutes() {
         {seoArticles.map(article => <Route key={article.slug} path={`/blog/${article.slug}`} component={PumpGuide} />)}
         <Route path="/catalog" component={Catalog} />
         <Route path="/catalog/category/:categoryId" component={Catalog} />
-        <Route path="/catalog/brand/:brandSlug" component={Catalog} />
+        <Route path="/catalog/brand/:brandSlug">{() => <BrandCatalog />}</Route>
+        <Route path="/dana-spicer">{() => <BrandCatalog slug="dana-spicer" />}</Route>
+        <Route path="/parker">{() => <BrandCatalog slug="parker" />}</Route>
         <Route path="/catalog/model/:modelSlug" component={Catalog} />
         <Route path="/catalog/:handle" component={CatalogProduct} />
         <Route path="/cart" component={Cart} />
@@ -205,7 +208,7 @@ function AppRoutes() {
 function SiteContent() {
   const [location] = useLocation();
   const onHome = location === "/";
-  const onCatalog = location === "/catalog" || location.startsWith("/catalog/");
+  const onCatalog = location === "/catalog" || location.startsWith("/catalog/") || (["/dana-spicer", "/parker"].includes(location.replace(/\/$/, "")));
 
   return <>
     {!onHome && <SiteQuickNav />}

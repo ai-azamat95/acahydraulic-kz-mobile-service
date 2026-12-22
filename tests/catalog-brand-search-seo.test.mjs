@@ -31,7 +31,7 @@ test('five existing brand routes have distinct localized copy, matching canonica
     assert.ok(page.includes(`href="https://acahydraulic.kz${route}"`), slug);
     assert.equal((page.match(/<h1(?:\s|>)/g) || []).length, 1, slug);
     assert.doesNotMatch(landing.title+' '+landing.description+' '+landing.intro, /\b24\/7\b|в наличии|официальный дилер|гарантия \d/i, slug);
-    assert.ok(map.includes(`<loc>https://acahydraulic.kz${route}</loc><lastmod>${revisions.brandSearchSeo.modifiedDate}</lastmod>`), slug);
+    assert.ok(map.includes(`<loc>https://acahydraulic.kz${route}</loc><lastmod>${revisions.brandCatalogTemplate.modifiedDate}</lastmod>`), slug);
     assert.ok(guides[slug] && page.includes(guides[slug].heading), slug);
     for (const link of guides[slug].links) {
       assert.ok(page.includes(`href="${link.href}"`), link.href);

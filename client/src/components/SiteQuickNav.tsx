@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 export default function SiteQuickNav() {
   const [location] = useLocation();
   const onHome = location === "/";
-  const onCatalog = location === "/catalog" || location.startsWith("/catalog/");
+  const onCatalog = location === "/catalog" || location.startsWith("/catalog/") || (["/dana-spicer", "/parker"].includes(location.replace(/\/$/, "")));
 
   return (
     <nav aria-label="Быстрые переходы" className={`${onHome ? "site-quick-nav-home relative font-sans" : onCatalog ? "site-quick-nav-catalog relative" : "fixed inset-x-0 top-0"} z-[60] h-12 border-b border-white/15 bg-[#101010] text-white`}>
