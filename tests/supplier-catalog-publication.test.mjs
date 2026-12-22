@@ -63,5 +63,13 @@ test('every supplement page is discoverable, quote-only and linked to the exact 
     assert.ok(html.includes('data-category-selection'), category);
   }
   const brand = fs.readFileSync(path.join(publicDir, 'catalog/brand/jcb/index.html'), 'utf8');
-  assert.ok(brand.includes('Техника, навесное оборудование и запчасти JCB'));
+  assert.match(brand, /<h1[^>]*>Техника и запчасти JCB в Казахстане<\/h1>/);
+  assert.ok(brand.includes('Выберите технику JCB под рабочую задачу, навесное оборудование под машину-носитель или запчасть по каталожному номеру.'));
+  for (const kind of ['machines', 'attachments', 'parts']) {
+    assert.ok(brand.includes(`type=${kind}`), `JCB: relevant ${kind} filter`);
+  }
+  for (const product of products.filter(product => /\bjcb\b/i.test(product.title))) {
+    assert.ok(brand.includes(`/catalog/${product.handle}/`), `JCB: exact source product ${product.handle}`);
+  }
+  assert.equal((brand.match(/<h1[\s>]/g) || []).length, 1);
 });
