@@ -605,12 +605,20 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
       await danaEntry.click();
       await page.waitForURL("**/dana-spicer/");
       await page.locator('[data-brand-catalog="dana-spicer"]').waitFor();
+      await page.waitForFunction(
+        () => document.documentElement.dataset.acaBrandReady === "true"
+      );
+      await page.waitForLoadState("networkidle");
       await page.goto(`${base}/catalog/`, { waitUntil: "networkidle" });
       await page
         .locator('.aca-makes a[href="/catalog/brand/carraro/"]')
         .click();
       await page.waitForURL("**/catalog/brand/carraro/");
       await page.locator('[data-brand-catalog="carraro"]').waitFor();
+      await page.waitForFunction(
+        () => document.documentElement.dataset.acaBrandReady === "true"
+      );
+      await page.waitForLoadState("networkidle");
       await page.locator("[data-brand-product]").first().waitFor();
       assert.equal(await page.locator("[data-brand-product]").count(), 5);
       report.interactions.push({
