@@ -6,6 +6,7 @@ import {
   brandCardReferences,
   brandCatalogPath,
   brandFilterHref,
+  brandProductHref,
   brandProductKind,
   productsForBrand,
   selectBrandProducts,
@@ -14,10 +15,10 @@ import {
 const products = JSON.parse(
   fs.readFileSync("client/public/catalog-data/search-index.json", "utf8")
 );
-const stock = stockCatalogProducts(
-  JSON.parse(fs.readFileSync("shared/stock-parts.json", "utf8")),
-  products
+const stockSource = JSON.parse(
+  fs.readFileSync("shared/stock-parts.json", "utf8")
 );
+const stock = stockCatalogProducts(stockSource, products);
 const dana = {
   slug: "dana-spicer",
   canonicalPath: "/dana-spicer/",
@@ -26,6 +27,67 @@ const dana = {
 };
 const carraro = { slug: "carraro", aliases: ["carraro"], kind: "transmission" };
 const danfoss = { slug: "danfoss", aliases: ["danfoss"], kind: "hydraulics" };
+
+for (const [brand, sku, codes, href] of [
+  [
+    dana,
+    "10418544",
+    ["10418544", "CL5472-300", "CL5472300", "4266328"],
+    "/dana-spicer/10418544/",
+  ],
+  [
+    carraro,
+    "441509",
+    ["441509", "CA441509", "066287", "66287"],
+    "/stock/441509/",
+  ],
+]) {
+  for (const code of codes) {
+    test(`${brand.slug}: source reference ${code} finds the original ${sku} card`, () => {
+      const rows = productsForBrand(products, stock, brand);
+      const found = selectBrandProducts(rows, brand, `?q=${code}`);
+      assert.equal(found.length, 1);
+      assert.equal(found[0].sku, sku);
+      assert.equal(brandProductHref(found[0]), href);
+      const source = stockSource.find(row => row[0] === sku);
+      assert.equal(found[0].imageUrl, source[3].photos[0][0]);
+      assert.equal(found[0].catalogDescription, source[1]);
+      assert.equal(found[0].title, source[3].title);
+      assert.equal(found[0].available, source[2]);
+      assert.equal(found[0].minPriceKzt, null);
+      assert.equal(found[0].maxPriceKzt, null);
+    });
+  }
+}
+
+test("reference text is searchable context, not a reason to merge different SKU destinations", () => {
+  const original = stock.find(product => product.sku === "10418544");
+  const other = {
+    ...original,
+    id: "separate-execution",
+    sku: "SEPARATE-SKU",
+    stockPath: "/dana-spicer/separate-execution/",
+  };
+  const rows = productsForBrand([], [other, original], dana);
+  const found = selectBrandProducts(rows, dana, "?q=4266328");
+  assert.equal(found.length, 2);
+  assert.deepEqual(
+    new Set(found.map(brandProductHref)),
+    new Set(["/dana-spicer/10418544/", "/dana-spicer/separate-execution/"])
+  );
+  assert.equal(
+    selectBrandProducts(rows, dana, "?q=10418544")[0].sku,
+    "10418544"
+  );
+  assert.equal(original.fitment, null);
+  assert.match(original.catalogDescription, /номер для сверки — 4266328/);
+});
+
+test("mapping search context never mutates stock source records", () => {
+  const before = JSON.stringify(stockSource);
+  stockCatalogProducts(stockSource, products);
+  assert.equal(JSON.stringify(stockSource), before);
+});
 
 test("Dana and Carraro have independent collections and preserve existing stock URLs", () => {
   const d = productsForBrand(products, stock, dana),

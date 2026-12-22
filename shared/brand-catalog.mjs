@@ -265,6 +265,9 @@ export function selectBrandProducts(products, brand, search = "") {
         product.mpn,
         product.model,
         product.title,
+        // Search the original description too: reference numbers are context
+        // for selection, not confirmed fitment or a reason to merge records.
+        product.catalogDescription,
         product.fitment,
         ...(product.tags || []),
       ].join(" ")

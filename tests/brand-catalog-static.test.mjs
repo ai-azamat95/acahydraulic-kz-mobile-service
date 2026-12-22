@@ -5,6 +5,7 @@ import {
   brandCatalogs,
   brandCatalogPath,
   brandProductHref,
+  selectBrandProducts,
 } from "../shared/brand-catalog.mjs";
 
 const root = "dist/public";
@@ -13,6 +14,46 @@ const manifest = JSON.parse(
 );
 const sitemap = fs.readFileSync(`${root}/sitemap-catalog-landings.xml`, "utf8");
 const read = route => fs.readFileSync(`${root}${route}index.html`, "utf8");
+
+test("built brand indexes retain source reference searches and original static detail pages", () => {
+  for (const [slug, sku, codes, href, image] of [
+    [
+      "dana-spicer",
+      "10418544",
+      ["10418544", "CL5472-300", "CL5472300", "4266328"],
+      "/dana-spicer/10418544/",
+      "/stock-images/10418544-pallet.webp",
+    ],
+    [
+      "carraro",
+      "441509",
+      ["441509", "CA441509", "066287", "66287"],
+      "/stock/441509/",
+      "/stock-images/carraro-441509-4.webp",
+    ],
+  ]) {
+    const brand = brandCatalogs.find(brand => brand.slug === slug);
+    const products = JSON.parse(
+      fs.readFileSync(`${root}${manifest[slug]}`, "utf8")
+    ).products;
+    for (const code of codes) {
+      const found = selectBrandProducts(products, brand, `?q=${code}`);
+      assert.equal(found.length, 1, `${slug}: ${code}`);
+      assert.equal(found[0].sku, sku);
+      assert.equal(brandProductHref(found[0]), href);
+      assert.equal(found[0].imageUrl, image);
+    }
+    const html = read(href);
+    assert(
+      html.includes(`rel="canonical" href="https://acahydraulic.kz${href}"`)
+    );
+    assert(html.includes(image));
+    for (const code of codes.filter(code => code !== "CL5472300"))
+      assert(html.includes(code), `${href}: ${code}`);
+    if (slug === "dana-spicer")
+      assert(html.includes("совместимость проверим отдельно"));
+  }
+});
 
 test("all populated brands share a crawlable single-H1 template with distinct metadata and exact destinations", () => {
   const titles = new Set();

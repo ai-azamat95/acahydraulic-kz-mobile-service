@@ -138,7 +138,9 @@ function BrandCard({
         </div>
         <div className="aca-brand-card__text">
           <h3>{code}</h3>
-          <p className="aca-brand-card__name">{shortName}</p>
+          <p className="aca-brand-card__name">
+            {shortName.replace(/(гидротранс)(форматор)/gi, "$1\u00ad$2")}
+          </p>
           {references.length > 0 && (
             <p className="aca-brand-card__model">{references.join(" · ")}</p>
           )}

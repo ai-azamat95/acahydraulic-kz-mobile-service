@@ -18,6 +18,24 @@ const samples = [
   ["parker", "/parker/"],
 ];
 const widths = [320, 360, 390, 430, 768, 1024, 1440];
+const stockReferences = [
+  [
+    "dana-spicer",
+    "/dana-spicer/",
+    "10418544",
+    ["10418544", "CL5472-300", "CL5472300", "4266328"],
+    "/dana-spicer/10418544/",
+    "/stock-images/10418544-pallet.webp",
+  ],
+  [
+    "carraro",
+    "/catalog/brand/carraro/",
+    "441509",
+    ["441509", "CA441509", "066287", "66287"],
+    "/stock/441509/",
+    "/stock-images/carraro-441509-4.webp",
+  ],
+];
 const report = {
   base,
   before,
@@ -25,6 +43,9 @@ const report = {
   layouts: [],
   interactions: [],
   snapshots: [],
+  referenceSearches: [],
+  genericSearches: [],
+  staticStockPages: [],
   errors: [],
 };
 const setup = async context => {
@@ -117,6 +138,29 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
         }
         const layout = await page.evaluate(() => {
           const grid = document.querySelector(".aca-brand-grid");
+          const name = document.querySelector(
+            '[data-brand-product="stock-10418544"] .aca-brand-card__name'
+          );
+          const nameLines = new Map();
+          if (name?.firstChild) {
+            const node = name.firstChild;
+            for (let i = 0; i < node.length; i++) {
+              if (node.textContent[i] === "\u00ad") continue;
+              const range = new Range();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const rect = [...range.getClientRects()]
+                .filter(rect => rect.width > 0)
+                .at(-1);
+              if (rect) {
+                const top = Math.round(rect.top);
+                nameLines.set(
+                  top,
+                  (nameLines.get(top) || "") + node.textContent[i]
+                );
+              }
+            }
+          }
           return {
             viewport: innerWidth,
             width: document.documentElement.scrollWidth,
@@ -128,6 +172,7 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
               .querySelector(".aca-brand-header__contact")
               ?.getAttribute("href"),
             cls: window.__qaCls || 0,
+            torqueNameLines: [...nameLines.values()],
             clippedCodes: [
               ...document.querySelectorAll(
                 ".aca-brand-card h3,.aca-brand-card__model"
@@ -187,6 +232,23 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
             `${slug}: clipped OEM/model`
           );
           assert.equal(layout.smallActions, 0, `${slug}: touch targets`);
+          if (slug === "dana-spicer") {
+            assert.equal(layout.torqueNameLines.join(""), "Гидротрансформатор");
+            assert(
+              layout.torqueNameLines.every(line => line.length > 1),
+              `${engine}/${width}: orphan letter in torque-converter name`
+            );
+            if (width === 390)
+              await page
+                .locator('[data-brand-product="stock-10418544"]')
+                .screenshot({
+                  path: path.join(
+                    output,
+                    `after-alias-dana-card-${engine}-390.png`
+                  ),
+                });
+            await page.evaluate(() => scrollTo(0, 0));
+          }
         }
         if (width === 390 || width === 1440)
           await page.screenshot({
@@ -221,6 +283,124 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
       }
     }
     if (!before) {
+      for (const [slug, route, sku, codes, href, image] of stockReferences) {
+        for (const width of [390, 1440]) {
+          await page.setViewportSize({
+            width,
+            height: width < 768 ? 844 : 1000,
+          });
+          await page.goto(`${base}${route}?gclid=qa-local-only&utm_source=qa`, {
+            waitUntil: "networkidle",
+          });
+          for (const code of codes) {
+            await page.getByRole("searchbox").fill(code);
+            await page
+              .getByRole("button", { name: "Найти", exact: true })
+              .click();
+            await page.waitForFunction(
+              ({ code, sku }) =>
+                new URLSearchParams(location.search).get("q") === code &&
+                document.querySelectorAll("[data-brand-product]").length ===
+                  1 &&
+                document.querySelector(`[data-brand-product="stock-${sku}"]`),
+              { code, sku }
+            );
+            const card = page.locator(`[data-brand-product="stock-${sku}"]`);
+            assert.equal(
+              await card.locator("a").first().getAttribute("href"),
+              href
+            );
+            assert.equal(await card.locator("img").getAttribute("src"), image);
+            assert.equal(
+              await page.locator("link[rel=canonical]").getAttribute("href"),
+              `https://acahydraulic.kz${route}`
+            );
+            assert.equal(
+              new URL(page.url()).searchParams.get("gclid"),
+              "qa-local-only"
+            );
+            assert.equal(
+              new URL(page.url()).searchParams.get("utm_source"),
+              "qa"
+            );
+            report.referenceSearches.push({
+              engine,
+              width,
+              slug,
+              code,
+              sku,
+              href,
+              image,
+              count: 1,
+            });
+            if (code === "4266328" || code === "066287") {
+              await card.locator("img").evaluate(img => img.decode());
+              await page.evaluate(() => scrollTo(0, 0));
+              await page.screenshot({
+                path: path.join(
+                  output,
+                  `alias-${slug}-${code}-${engine}-${width}.png`
+                ),
+                fullPage: true,
+              });
+            }
+          }
+          await page
+            .locator(`[data-brand-product="stock-${sku}"] a`)
+            .first()
+            .click();
+          await page.waitForURL(`**${href}`);
+          await page.waitForLoadState("domcontentloaded");
+          assert.equal(
+            await page.locator("link[rel=canonical]").getAttribute("href"),
+            `https://acahydraulic.kz${href}`
+          );
+        }
+        // The old general catalog is a separate search implementation. Record
+        // its actual state rather than implying it changed with branded search.
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const code of codes) {
+          await page.goto(`${base}/catalog/?q=${encodeURIComponent(code)}`, {
+            waitUntil: "networkidle",
+          });
+          const results = page.locator(
+            '#catalog-results[data-index-complete="true"]'
+          );
+          await results.waitFor();
+          report.genericSearches.push({
+            engine,
+            code,
+            href,
+            count: Number(await results.getAttribute("data-result-count")),
+            targetFound:
+              (await results.locator(`a[href="${href}"]`).count()) > 0,
+          });
+        }
+        const plain = await browser.newContext({ javaScriptEnabled: false });
+        const staticPage = await plain.newPage();
+        const response = await staticPage.goto(`${base}${href}`);
+        assert.equal(response.status(), 200);
+        assert.equal(
+          await staticPage.locator("link[rel=canonical]").getAttribute("href"),
+          `https://acahydraulic.kz${href}`
+        );
+        assert((await staticPage.locator(`img[src="${image}"]`).count()) > 0);
+        const text = await staticPage.locator("body").textContent();
+        for (const code of codes.filter(code => code !== "CL5472300"))
+          assert(text.includes(code), `${href}: source reference ${code}`);
+        if (sku === "10418544")
+          assert(text.includes("совместимость проверим отдельно"));
+        report.staticStockPages.push({
+          engine,
+          href,
+          status: response.status(),
+          canonical: true,
+          sourceReferences: true,
+          image: true,
+          javaScript: false,
+        });
+        await plain.close();
+      }
       for (const [slug, route, code, href] of [
         [
           "danfoss",
@@ -431,7 +611,7 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
         .click();
       await page.waitForURL("**/catalog/brand/carraro/");
       await page.locator('[data-brand-catalog="carraro"]').waitFor();
-      await page.locator('[data-brand-product]').first().waitFor();
+      await page.locator("[data-brand-product]").first().waitFor();
       assert.equal(await page.locator("[data-brand-product]").count(), 5);
       report.interactions.push({
         engine,
@@ -503,6 +683,9 @@ console.log(
     layouts: report.layouts.length,
     interactions: report.interactions.length,
     staticReactMatches: report.snapshots.length,
+    referenceSearches: report.referenceSearches.length,
+    genericSearches: report.genericSearches.length,
+    staticStockPages: report.staticStockPages.length,
     errors: report.errors.length,
   })
 );
