@@ -512,6 +512,8 @@ fs.writeFileSync(indexPath, withRouteHead(indexHtml, ''));
 
 for (const route of routes) {
   const dir = path.join(outDir, route);
+  // Keep the standalone Parker selection pages copied by Vite.
+  if (/^parker(?:\/|$)/.test(route) && fs.existsSync(path.join(dir, 'index.html'))) continue;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), withRouteHead(indexHtml, route));
 }
