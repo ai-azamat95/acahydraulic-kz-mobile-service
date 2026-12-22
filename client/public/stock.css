@@ -22,3 +22,6 @@ img{max-width:100%;max-height:55vh}
 .stock-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stock-gallery img{width:100%;height:100%;object-fit:contain;background:#090c10}
 @media(max-width:600px){.stock-gallery{grid-template-columns:1fr 1fr}.stock-gallery a:first-child{grid-column:span 2}}
+
+.stock-gallery a:only-child{grid-column:1/-1}
+@media(min-width:601px){.stock-gallery a:first-child:nth-last-child(2){grid-column:span 2}}
