@@ -21,6 +21,10 @@ test("static brands use the small deferred bootstrap while product pages keep th
   );
   assert.match(runtime.bootstrap, /^\/brand-app\/brand-boot-[A-Z0-9]+\.js$/);
   assert(
+    runtime.css.includes(".aca-pagination"),
+    "pagination CSS is included before client execution"
+  );
+  assert(
     fs.statSync(`${root}${runtime.bootstrap}`).size < 6000,
     "initial brand script stays small"
   );
@@ -30,6 +34,10 @@ test("static brands use the small deferred bootstrap while product pages keep th
     const html = fs.readFileSync(file, "utf8");
     if (!html.includes("data-brand-catalog=")) continue;
     assert(html.includes(`src="${runtime.bootstrap}"`), brand.slug);
+    assert(
+      html.includes(`<style data-brand-runtime-css>${runtime.css}</style>`),
+      `${brand.slug}: complete client CSS is present in static HTML`
+    );
     assert.doesNotMatch(
       html,
       /<script[^>]*type="module"[^>]*src="\/assets\/index-/
@@ -124,7 +132,9 @@ test("all populated brands share a crawlable single-H1 template with distinct me
       route
     );
     assert.doesNotMatch(
-      html,
+      // Shared CSS may define navigation for other routes; this contract
+      // checks that the obsolete blocks are absent from the actual markup.
+      html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ""),
       /data-brand-pump-showcase|data-brand-other-products|aca-section-nav/
     );
     assert(

@@ -307,7 +307,7 @@ function renderBrandLanding(page, canonical) {
     .replace(/<title[^>]*>[\s\S]*?<\/title>\s*/gi, '')
     .replace(/<meta(?=[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'])[^>]*>\s*/gi, '')
     .replace(/<link(?=[^>]*\brel=["']canonical["'])[^>]*>\s*/gi, '')
-    .replace('</head>', `${result.head}\n</head>`)
+    .replace('</head>', `${result.head}\n<style data-brand-runtime-css>${brandRuntime.css}</style>\n</head>`)
     .replace(/<div id="root">[\s\S]*?<\/div>\s*(?=<!-- Contact-intent tracker\.)/, `<div id="root">${result.body}</div>\n\n    `)
     .replace('</body>', `${result.seed}\n</body>`);
   if (!html.includes(`data-brand-catalog="${page.slug}"`)) throw new Error(`Brand SSR root replacement failed: ${page.slug}`);

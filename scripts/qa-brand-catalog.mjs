@@ -182,7 +182,7 @@ for (const engine of before ? ["chromium"] : ["chromium", "webkit"]) {
               .map(node => node.textContent),
             smallActions: [
               ...document.querySelectorAll(
-                ".aca-brand-card__action,.aca-brand-filters a,.aca-brand-controls button"
+                ".aca-brand-card__action,.aca-brand-filters a,.aca-brand-controls button,.aca-pagination .aca-page-direction"
               ),
             ].filter(node => node.getBoundingClientRect().height < 43).length,
             unloadedImages: [

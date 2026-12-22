@@ -37,7 +37,13 @@ export async function buildBrandClient() {
     path
       .relative(path.resolve("dist/public"), path.resolve(entry[0]))
       .replaceAll(path.sep, "/");
-  fs.writeFileSync("dist/brand-runtime.json", JSON.stringify({ bootstrap }));
+  const css = entry[1].cssBundle
+    ? fs.readFileSync(entry[1].cssBundle, "utf8")
+    : "";
+  fs.writeFileSync(
+    "dist/brand-runtime.json",
+    JSON.stringify({ bootstrap, css })
+  );
   fs.writeFileSync(
     "dist/brand-runtime-meta.json",
     JSON.stringify(result.metafile)
