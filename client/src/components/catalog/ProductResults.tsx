@@ -145,6 +145,20 @@ export function ProductResults({ copy, language, products, activeCategory, tileP
       {failure}
       <div className="aca-product-grid mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {products.map((product) => {
+          if (product.stockPath) {
+            const status = product.available ? copy.inStock : copy.checkAvailability;
+            return <article key={product.id} className="aca-product-card flex min-w-0 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#151515] hover:border-[#FFC000]/55">
+              <a href={product.stockPath} className="flex h-full flex-col" aria-label={product.title}>
+                {product.imageUrl && <img className="h-48 w-full object-contain" src={product.imageUrl} alt={product.title} loading="lazy" />}
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <strong className="text-sm text-[#FFC000]">{product.sku}</strong>
+                  <h3 className="break-words font-bold text-white">{product.title}</h3>
+                  <span className="mt-auto text-sm text-gray-300">{status} · {copy.priceOnRequest}</span>
+                  <span className="font-semibold text-[#FFC000]">{{ru:"Открыть карточку",kz:"Тауарды көру",en:"View part"}[language]} →</span>
+                </div>
+              </a>
+            </article>;
+          }
           const productName = catalogProductName(product, language);
           const inStock = product.ownerInventory?.availability === "in_stock";
           const confirmedSupply = catalogOfferHasConfirmedSupply(merchantPumps.products.find(offer => offer.handle === product.handle));

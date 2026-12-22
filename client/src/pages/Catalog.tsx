@@ -1,3 +1,4 @@
+import { mergeStock } from "@/lib/stockSearch";
 import ACALandingVisual from "@/components/ACALandingVisual";
 import { PaymentTrustFooter } from "@/components/PaymentTrust";
 import catalogSections from "@shared/catalog-sections.json";
@@ -366,7 +367,7 @@ export default function Catalog() {
     const brandNeedle = brand.toLowerCase();
     const hydraulicPumpsOnly = category === "hydraulic-pumps" || /^(?:гидронасос|hydraulic pump)$/i.test(query.trim());
     const genericPumpQuery = /^(?:насос|pump)$/i.test(query.trim());
-    return products.filter((product) => {
+    const matches = products.filter((product) => {
       const categories = product.categories || [product.category];
       if (category && !categories.includes(category)) return false;
       if (hydraulicPumpsOnly && !catalogProductIsPumpListing(product)) return false;
@@ -381,6 +382,8 @@ export default function Catalog() {
       }
       return true;
     });
+    if (category || routeBrand || routeModel || hydraulicPumpsOnly || genericPumpQuery) return matches;
+    return mergeStock(matches, query, brandNeedle);
   }, [brand, category, products, routeBrand, routeModel]);
 
   const filteredProducts = useMemo(() => filterProducts(deferredQuery), [deferredQuery, filterProducts]);
@@ -562,7 +565,6 @@ export default function Catalog() {
       data-visible-count={pageProducts.length}
       data-page={page}
     >
-      {deferredQuery && <a className="block py-3 font-bold text-[#FFC000]" href={`/stock/?q=${encodeURIComponent(deferredQuery)}`}>Проверить «{deferredQuery}» на складе запчастей →</a>}
       {!isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -618,7 +620,7 @@ export default function Catalog() {
             itemListElement: pageProducts.map((product, index) => ({
               "@type": "ListItem",
               position: pageStart + index + 1,
-              url: `https://acahydraulic.kz/catalog/${product.handle}/`,
+              url: `https://acahydraulic.kz${product.stockPath || `/catalog/${product.handle}/`}`,
               name: catalogProductName(product, language),
             })),
           },
@@ -741,7 +743,14 @@ export default function Catalog() {
                       <img src={`/media/pump-cases/${offer.image}`} alt="" width={44} height={44} className="h-11 w-11 rounded object-contain" />
                       <span className="min-w-0"><span className="block text-sm text-white">{offer.name}</span><span className="mt-1 block text-xs text-[#FFC000]">{offer.price || pumpSupplyLabels[language].quote} · {pumpSupplyLabels[language].details}</span></span>
                     </Link>)}
-                    {filteredProducts.slice(0, 5).map((product) => (
+                    {filteredProducts.slice(0, 5).map((product) => product.stockPath ? (
+                      <a key={product.id} href={product.stockPath} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
+                        {product.imageUrl && <img src={product.imageUrl} alt="" width={44} height={44} className="h-11 w-11 rounded object-contain" />}
+                        <span><span className="line-clamp-2 text-sm text-white">{product.title}</span>
+                          <span className="block text-xs text-[#FFC000]">{product.available ? catalogQuickSearchStatus(product, copy, language) : copy.checkAvailability}</span>
+                        </span>
+                      </a>
+                    ) : (
                         <Link key={product.id} href={`/catalog/${product.handle}`} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 last:border-0 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">
                           {product.imageUrl && <img src={product.imageUrl} alt="" width={44} height={44} loading="lazy" className="h-11 w-11 rounded bg-white object-contain" />}
                           <span className="min-w-0"><span className="line-clamp-2 text-sm text-white">{catalogProductName(product, language)}</span><span className="mt-1 block text-xs text-[#FFC000]">{catalogQuickSearchStatus(product, copy, language)}</span></span>
@@ -916,7 +925,7 @@ export default function Catalog() {
         </section>
 
         <section className="aca-catalog-content mx-auto max-w-[1600px] px-4 py-10 md:py-14" aria-labelledby="categories-title">
-          {isPumpCategory && catalogResults}
+          {(isPumpCategory || Boolean(urlQuery)) && catalogResults}
           <div className={`flex flex-wrap items-end justify-between gap-3${isPumpCategory ? " mt-12" : ""}`}>
             <div className={isPumpCategory ? "sr-only" : undefined}>
               <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
@@ -945,6 +954,9 @@ export default function Catalog() {
           </div>
 
           <nav className="aca-section-nav" aria-label={language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments"}>
+            <a href="/catalog/?q=Склад"><PackageCheck aria-hidden="true" />{{ru:"Склад запчастей",kz:"Қоймадағы бөлшектер",en:"Stock parts"}[language]}</a>
+            <a href="/catalog/?q=Dana%20Spicer">Dana Spicer</a>
+            <a href="/catalog/?q=Carraro">Carraro</a>
             {catalogSections.map(section => {
               const Icon = sectionIcons[section.id as keyof typeof sectionIcons];
               return <a key={section.id} href={isLandingPage ? `/catalog/#section-${section.id}` : `#section-${section.id}`} aria-current={activeSection?.id === section.id ? "location" : undefined}><Icon aria-hidden="true" />{section[language]}</a>;
@@ -1063,7 +1075,7 @@ export default function Catalog() {
               </details>
             </section>
           )}
-          {!isPumpCategory && catalogResults}
+          {!isPumpCategory && !urlQuery && catalogResults}
 
           {isLandingPage && (
             <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">

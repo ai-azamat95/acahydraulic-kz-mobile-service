@@ -1,6 +1,7 @@
 export type CatalogIndexProduct = {
   id: string;
   handle: string;
+  stockPath?: string;
   legacyHandles?: string[];
   title: string;
   catalogTitle?: string;
