@@ -314,31 +314,35 @@
 #catalog-top .aca-fast h2 { font: 800 clamp(16px,5cqw,22px)/1.16 Arial,sans-serif; letter-spacing:-.03em; text-transform:none; }
 #catalog-top .aca-fast a { color:#17202d; font-weight:700; font-size:clamp(11px,3.2cqw,14px); }
 #catalog-top .aca-fast > div:first-child a { text-align:right; padding:6px 0; }
-#catalog-top .aca-makes, #catalog-top .aca-wishes > div, #catalog-top .aca-shortcuts {
+#catalog-top .aca-makes, #catalog-top .aca-wishes > div {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(4px,1.2cqw,10px);
 }
-#catalog-top .aca-makes a, #catalog-top .aca-shortcuts a, #catalog-top #catalog-search .aca-wishes button {
+#catalog-top .aca-makes a, #catalog-top #catalog-search .aca-wishes button {
   display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:44px; min-width:0;
   text-align:center; background:white; border:1px solid #d5dce5; border-radius:7px; padding:3px;
   font:800 clamp(10px,3.32cqw,18px)/1.1 Arial,sans-serif; letter-spacing:-.04em;
 }
-#catalog-top .aca-makes span { white-space:nowrap; }
-#catalog-top .aca-makes small { display:block; font-size:.62em; letter-spacing:0; }
-#catalog-top [data-make="Dana Spicer"] span { font-style:italic; border-bottom:2px solid #dc1826; }
-#catalog-top [data-make="Rexroth"] span { color:#003a62; }
-#catalog-top [data-make="Carraro"] span, #catalog-top [data-make="Eaton"] span { text-transform:uppercase; }
-#catalog-top [data-make="Eaton"] span { color:#0064ac; }
-#catalog-top [data-make="Parker"] span { background:#111; color:white; padding:3px 7px; }
-#catalog-top [data-make="Kawasaki"] span, #catalog-top [data-make="Danfoss"] span { color:#d51122; }
-#catalog-top [data-make="Danfoss"] span { font:italic bold 1.2em Georgia,serif; }
-#catalog-top [data-make="Cummins"] span { font-style:italic; }
+#catalog-top .aca-makes a {
+  height: clamp(44px, 11.65cqw, 70px);
+  padding: 0;
+  overflow: hidden;
+}
+#catalog-top .aca-makes a img {
+  display: block;
+  width: 84%;
+  height: 70%;
+  object-fit: contain;
+}
+#catalog-top .aca-makes [data-make="Dana Spicer"] img { height: 80%; }
+#catalog-top .aca-makes [data-make="Rexroth"] img { width: 75%; }
+#catalog-top .aca-makes [data-make="Parker"] img { width: 78%; }
+#catalog-top .aca-makes [data-make="Kawasaki"] img { width: 90%; }
+#catalog-top .aca-makes [data-make="Eaton"] img { width: 73%; }
+#catalog-top .aca-makes [data-make="Cummins"] img { height: 74%; }
 #catalog-top .aca-wishes { margin:10px 0 0; container-type:inline-size; min-width:0; }
 #catalog-top .aca-wishes legend { font-size:12px; color:#475569; margin-bottom:5px; }
 #catalog-top #catalog-search .aca-wishes button { font-size:clamp(10px,3.1cqw,14px); letter-spacing:0; color:#18202a; }
 #catalog-top #catalog-search .aca-wishes button[aria-pressed=true] { background:#ffc000; border-color:#bd8b00; }
-#catalog-top .aca-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
-#catalog-top .aca-shortcuts a { background:#f3f4f6; padding:6px 3px; justify-content:flex-start; font-size:clamp(11px,3.15cqw,16px); overflow-wrap:anywhere; line-height:1.2; }
-#catalog-top .aca-shortcuts img { width:100%; height:clamp(60px,19cqw,120px); object-fit:contain; mix-blend-mode:multiply; margin-bottom:5px; }
 #catalog-top .aca-fast a:is(:hover,:focus-visible), #catalog-top #catalog-search .aca-wishes button:hover { border-color:#dca400; outline:2px solid #ffc000; }
 @media(max-width:767px) {
   #catalog-top [data-catalog-entry=true] .aca-catalog-featured-heading { display:grid; grid-template-columns:minmax(0,1fr) 36%; align-items:center; gap:8px; margin-bottom:0; }

@@ -703,17 +703,17 @@ export default function Catalog() {
                 </div>
                 <div className="aca-makes">
                   {[
-                    ["Dana Spicer", "/catalog/?q=Dana%20Spicer"],
-                    ["Carraro", "/catalog/?q=Carraro"],
-                    ["Rexroth", "/catalog/brand/rexroth"],
-                    ["Parker", "/catalog/brand/parker"],
-                    ["Kawasaki", "/catalog/brand/kawasaki"],
-                    ["Danfoss", "/catalog/brand/danfoss"],
-                    ["Eaton", "/catalog/brand/eaton"],
-                    ["Cummins", "/catalog/brand/cummins"],
-                  ].map(([name, href]) => (
+                    ["Dana Spicer", "/catalog/?q=Dana%20Spicer", "dana"],
+                    ["Carraro", "/catalog/?q=Carraro", "carraro"],
+                    ["Rexroth", "/catalog/brand/rexroth", "bosch"],
+                    ["Parker", "/catalog/brand/parker", "parker"],
+                    ["Kawasaki", "/catalog/brand/kawasaki", "kawasaki"],
+                    ["Danfoss", "/catalog/brand/danfoss", "danfoss"],
+                    ["Eaton", "/catalog/brand/eaton", "eaton"],
+                    ["Cummins", "/catalog/brand/cummins", "cummins"],
+                  ].map(([name, href, logo]) => (
                     <a key={name} href={href} data-make={name}>
-                      <span>{name}{name === "Rexroth" && <small>Bosch Rexroth</small>}</span>
+                      <img src={`/catalog-assets/brands/${logo}.webp`} alt={name === "Rexroth" ? "Bosch Rexroth" : name} />
                     </a>
                   ))}
                 </div>
@@ -875,29 +875,6 @@ export default function Catalog() {
               {(!showFeaturedVideo || searchMode === "vin") && (<p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>)}
                   {formError && <p className="mt-3 text-sm font-medium text-[#FFD24A]" role="alert">{formError}</p>}
                 </form>
-            {showFeaturedVideo && (
-              <nav className="aca-fast" aria-labelledby="fast-categories">
-                <div>
-                  <h2 id="fast-categories">{{ru:"Категории",kz:"Санаттар",en:"Categories"}[language]}</h2>
-                  <a href="/stock/">{{ru:"Поиск по складу",kz:"Қоймадан іздеу",en:"Stock search"}[language]} →</a>
-                </div>
-                <div className="aca-shortcuts">
-                  {[
-                    ["hydraulic-pumps","#section-hydraulics","Гидравлика","Гидравлика","Hydraulics"],
-                    ["other-parts","#transmission-brands","Трансмиссия","Трансмиссия","Transmission"],
-                    ["engine-fuel","#section-engines","Двигатели","Қозғалтқыштар","Engines"],
-                    ["final-drives","/catalog/category/final-drives","Редукторы хода","Жүріс редукторлары","Final drives"],
-                    ["engine-rebuild-kits","/catalog/category/engine-rebuild-kits","Ремкомплекты ДВС","Жөндеу жинақтары","Engine kits"],
-                    ["seals-filters","/catalog/category/seals-filters","Фильтры и уплотнения","Сүзгілер мен тығыздағыштар","Filters and seals"],
-                  ].map(([photo, href, ru, kz, en]) => (
-                    <a key={href} href={href}>
-                      <img src={categoryImageOverrides[photo]} alt="" loading="lazy" />
-                      <span>{{ru,kz,en}[language]}</span>
-                    </a>
-                  ))}
-                </div>
-              </nav>
-            )}
               </div>
               <aside className="aca-desktop-promo" aria-label={ui.promoTitle}>
                 {showFeaturedVideo ? (
