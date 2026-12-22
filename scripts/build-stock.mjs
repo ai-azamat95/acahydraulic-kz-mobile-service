@@ -53,7 +53,7 @@ for(const i of items){
  const label=image?.title || type+' '+(brand?'Dana Spicer ':'')+sku
  const related=items.filter(j=>j.type===type&&j.brand===brand&&j!==i).slice(0,3)
  const msg='Здравствуйте! Уточните цену и доступное количество по артикулу '+sku+' ('+name+').'
- render(path,label+' | ACA Hydraulic',label+'. '+status+'. Цена по запросу. Сверим маркировку детали и согласуем доставку по Казахстану.',
+ render(path,(image?.seoTitle || label)+' | ACA Hydraulic',image?.description || label+'. '+status+'. Цена по запросу. Сверим маркировку детали и согласуем доставку по Казахстану.',
  `<p class="tag">${status} · Цена по запросу</p><h1>${esc(label)}</h1>
  ${image?.photos ? `<div class="stock-gallery">${image.photos.map(([src,alt])=>`<a href="${esc(src)}"><img src="${esc(src)}" alt="${esc(label)} — ${esc(alt)}"></a>`).join("")}</div><p>${esc(image.detail)}</p>` : ""}
  <article><strong>Артикул ${esc(sku)}</strong><p>${esc(name)}</p>
