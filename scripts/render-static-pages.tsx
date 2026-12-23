@@ -72,6 +72,10 @@ import { CumminsEngineProductPage } from "../client/src/pages/CumminsEngineProdu
 import { cumminsEngineFamilies } from "../client/src/data/cumminsEngineFamilies";
 import Cases from "../client/src/pages/Cases";
 import BrandCat from "../client/src/pages/brands/BrandCat";
+import BrandCatalog from "../client/src/pages/BrandCatalog";
+import { BrandBuildContext, makeBrandSeed } from "../client/src/lib/brandCatalog";
+import { brandCatalogs, brandCatalogPath, brandViewForPath } from "../shared/brand-catalog.mjs";
+import { getBrandStaticData } from "./lib/brand-static-data.mjs";
 
 const { HelmetProvider } = helmetPackage;
 const pages: Record<string, React.ComponentType> = {
@@ -143,26 +147,31 @@ for (const engine of cumminsEngineFamilies) {
 }
 
 // Use the actual page component, so the HTML read by crawlers matches the UI.
-export function renderStaticPage(requestedRoute: string) {
-  const Page = requestedRoute.startsWith("regions/") ? RegionPage : pages[requestedRoute];
+export function renderStaticPage(requestedRoute: string, brandSlug?: string) {
+  const Page = brandSlug ? () => <BrandCatalog slug={brandSlug} /> : requestedRoute.startsWith("regions/") ? RegionPage : pages[requestedRoute];
   if (!Page) return null;
   const context: any = {};
   // Providers match the app. Rendering only reads the initial state; no event
   // handlers, effects, tracking calls or lead submissions run during the build.
   const queryClient = new QueryClient();
+  const embeddedBrand = requestedRoute.startsWith('brands/') ? (requestedRoute === 'brands/cat' ? 'caterpillar' : requestedRoute.split('/')[1]) : undefined;
+  const activeBrand = brandCatalogs.find(brand => brand.slug === (brandSlug || embeddedBrand));
+  const brandData = activeBrand ? getBrandStaticData() : undefined;
   const client = trpc.createClient({ links: [httpBatchLink({ url: "https://acahydraulic.kz/api/trpc", transformer: superjson })] });
   const body = renderToString(
     <HelmetProvider context={context}>
       <trpc.Provider client={client} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
       <CartProvider>
+      <BrandBuildContext.Provider value={brandData?.datasets || {}}>
       <Router ssrPath={`/${requestedRoute}`}>
         <SiteQuickNav />
-        <div className={requestedRoute.startsWith("services/") ? "site-quick-nav-offset pt-12 service-detail-page" : "site-quick-nav-offset pt-12"}>
+        <div className={brandSlug ? undefined : requestedRoute.startsWith("services/") ? "site-quick-nav-offset pt-12 service-detail-page" : "site-quick-nav-offset pt-12"}>
           <Page />
-          <ServiceShowcase />
+          {!brandSlug && <ServiceShowcase />}
         </div>
       </Router>
+      </BrandBuildContext.Provider>
       </CartProvider>
       </QueryClientProvider>
       </trpc.Provider>
@@ -172,7 +181,7 @@ export function renderStaticPage(requestedRoute: string) {
   const scripts = helmet.script.toString();
   const canonical = `https://acahydraulic.kz/${requestedRoute ? requestedRoute + "/" : ""}`;
   const webpageType = requestedRoute === "about" ? "AboutPage" : requestedRoute === "contacts" ? "ContactPage" : "WebPage";
-  const webpage = scripts.includes(`"@type":"${webpageType}"`) ? "" : `<script type="application/ld+json" data-static-page-schema>${JSON.stringify({
+  const webpage = brandSlug || scripts.includes(`"@type":"${webpageType}"`) ? "" : `<script type="application/ld+json" data-static-page-schema>${JSON.stringify({
     "@context": "https://schema.org", "@type": webpageType, "@id": `${canonical}#webpage`,
     url: canonical, inLanguage: "ru-KZ", isPartOf: { "@id": "https://acahydraulic.kz/#website" },
     ...(webpageType === "AboutPage" || webpageType === "ContactPage" ? { mainEntity: { "@id": "https://acahydraulic.kz/#business" } } : {}),
@@ -180,10 +189,18 @@ export function renderStaticPage(requestedRoute: string) {
   queryClient.clear();
   return {
     body: body.includes("<main")
-      ? body.replace("<main", '<main aria-label="Материал ACA Hydraulic"')
+      ? brandSlug ? body : body.replace("<main", '<main aria-label="Материал ACA Hydraulic"')
       : `<main aria-label="Материал ACA Hydraulic">${body}</main>`,
     head: ["title", "meta", "link", "script"]
       .map(key => helmet[key].toString())
       .join("\n") + webpage,
+    seed: activeBrand && brandData ? `<script type="application/json" id="aca-brand-seed-${activeBrand.slug}">${JSON.stringify({ ...makeBrandSeed(activeBrand, brandData.byBrand[activeBrand.slug], brandData.indexes[activeBrand.slug], brandData.datasets[activeBrand.slug].related), ...(embeddedBrand ? { links: [] } : {}) }).replaceAll('<', '\\u003c')}</script>` : '',
   };
+}
+
+export function renderStaticBrandPage(slug: string, pathname?: string) {
+  const configured = brandCatalogs.find(item => item.slug === slug);
+  if (!configured) throw new Error(`Unknown catalogue brand: ${slug}`);
+  const brand = pathname ? brandViewForPath(configured, pathname) : configured;
+  return renderStaticPage(brandCatalogPath(brand).replace(/^\/+|\/+$/g, ''), slug)!;
 }

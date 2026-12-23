@@ -74,13 +74,33 @@ test("prominent examples are existing pumps with exact identities, not hydraulic
     assert.ok(brandGuides[slug].links.some(link => link.href === href));
     assert.ok(pumpGuide.includes(`href="${href}"`));
     const brandHtml = readPage(`/catalog/brand/${slug}/`);
-    const guide = brandHtml.match(
-      /<section data-catalog-selection-guide>[\s\S]*?<\/section>/
-    )?.[0];
+    const guide = [
+      ...brandHtml.matchAll(
+        /<details\b[^>]*class="aca-brand-details"[^>]*>[\s\S]*?<\/details>/g
+      ),
+    ]
+      .map(match => match[0])
+      .find(block => block.includes(brandGuides[slug].heading));
     assert.ok(guide?.includes(`href="${href}"`), slug);
     assert.ok(
-      brandHtml.indexOf("data-catalog-selection-guide") <
-        brandHtml.indexOf("<section data-catalog-product-list>"),
+      guide.includes(brandGuides[slug].text),
+      `${slug}: complete selection guidance retained`
+    );
+    for (const resource of resources)
+      assert.ok(guide.includes(`href="${resource}"`), resource);
+    const card = [
+      ...brandHtml.matchAll(
+        /<article\b[^>]*data-brand-product[^>]*>[\s\S]*?<\/article>/g
+      ),
+    ]
+      .map(match => match[0])
+      .find(block => block.includes(`href="${href}"`));
+    assert.ok(
+      card?.includes('data-product-kind="pumps"'),
+      `${slug}: promoted pump remains in the unified grid`
+    );
+    assert.ok(
+      brandHtml.indexOf('class="aca-brand-grid"') < brandHtml.indexOf(guide),
       slug
     );
     assert.ok(fs.existsSync(`dist/public${href}index.html`), href);

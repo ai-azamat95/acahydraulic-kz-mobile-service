@@ -136,9 +136,11 @@ try {
       .click();
     await cookie.waitFor({ state: "hidden" });
     await page.evaluate(() => document.fonts.ready);
-    await page
-      .getByRole("button", { name: "Описать поломку", exact: true })
-      .click();
+    const opener = page.getByRole("button", {
+      name: "Описать поломку",
+      exact: true,
+    });
+    await opener.click();
     const dialog = page.locator('[data-slot="dialog-content"]');
     const submit = dialog.locator('button[type="submit"]');
     assert.equal(await submit.isDisabled(), true);
@@ -162,10 +164,19 @@ try {
       .getByLabel("Описание проблемы", { exact: true })
       .fill("Тестовая неисправность\nВторая строка");
     const close = dialog.locator('[data-slot="dialog-close"]');
-    assert.ok(await close.evaluate(el => {
-      const r = el.getBoundingClientRect();
-      return r.y >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    }), "close button remains reachable after scrolling through the form");
+    assert.ok(
+      await close.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.y >= 0 &&
+          r.bottom <= innerHeight &&
+          el.contains(
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          )
+        );
+      }),
+      "close button remains reachable after scrolling through the form"
+    );
     const allFields = await assertFields(dialog);
     assert.equal(allFields.length, 11);
     assert.ok(
@@ -259,6 +270,12 @@ try {
     );
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
+    // Dialog visibility can end before its focus-restoration task runs.
+    // Assert that keyboard focus returned instead of racing Enter against it.
+    await page.waitForFunction(
+      button => document.activeElement === button,
+      await opener.elementHandle()
+    );
     await page.keyboard.press("Enter");
     await dialog.waitFor();
     assert.equal(

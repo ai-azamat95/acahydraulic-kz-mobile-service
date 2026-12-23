@@ -1,3 +1,4 @@
+import BrandCatalogSection from "@/components/catalog/BrandCatalogSection";
 import BrandRepairVideos from "@/components/BrandRepairVideos";
 import { SEO } from "@/components/SEO";
 import { Phone, MessageCircle, CheckCircle, ArrowRight, Wrench, Gauge, Shield, PlayCircle } from "lucide-react";
@@ -121,6 +122,8 @@ export default function BrandHitachi() {
           </div>
         </div>
       </section>
+
+      <BrandCatalogSection slug="hitachi" compact />
 
       <section className="py-12 bg-[#1a1a1a]">
         <div className="container mx-auto px-4">

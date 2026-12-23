@@ -165,34 +165,20 @@ test("home and hydraulic-pump landing expose prominent existing brand routes", (
   }
 });
 
-test("brand landing puts three pumps and nameplate CTA before the full product list", () => {
+test("brand landing has one unified grid and retains every former featured pump as a direct product link", () => {
   for (const [slug, highlight] of Object.entries(highlights)) {
     const html = readPage(`/catalog/brand/${slug}/`);
-    const start = html.indexOf(`data-brand-pump-showcase="${slug}"`);
-    const productList = html.indexOf("<section data-catalog-product-list>");
-    assert.ok(start >= 0, slug);
-    assert.ok(productList > start, slug);
-    const showcase = html.slice(start, productList);
-    assert.ok(showcase.includes("Отправить шильдик для подбора"), slug);
-    assert.ok(
-      showcase.includes(
-        encodeURIComponent(`https://acahydraulic.kz${highlight.pumpHref}`)
-      ),
-      `${slug} WhatsApp message -> ${highlight.pumpHref}`
-    );
+    assert.doesNotMatch(html, /data-brand-pump-showcase|data-brand-other-products/);
+    assert.equal((html.match(/class="aca-brand-grid"/g) || []).length, 1);
+    assert.ok(html.includes('data-brand-directory'), slug);
+    assert.ok(html.includes('Подобрать в WhatsApp'), slug);
     for (const pump of highlight.featuredPumps) {
-      assert.ok(
-        showcase.includes(`data-featured-pump-id="${pump.id}"`),
-        pump.id
-      );
-      assert.ok(showcase.includes(`href="${pump.href}"`), pump.href);
+      assert.equal((html.match(new RegExp(`data-brand-product="${pump.id}"`, 'g')) || []).length, 1, pump.id);
+      assert.ok(html.includes(`href="${pump.href}"`), pump.href);
     }
-    for (const item of highlight.relatedCatalog)
-      assert.ok(
-        showcase.includes(`href="${item.href.replaceAll("&", "&amp;")}"`) ||
-          showcase.includes(`href="${item.href}"`),
-        item.href
-      );
+    assert.ok(html.includes('type=pumps'), slug);
+    const motors = publicIndex.filter(product => productBrandSlugs(product).includes(slug) && (product.categories || [product.category]).includes('hydraulic-motors'));
+    assert.equal(html.includes('type=motors'), motors.length > 0, `${slug}: only populated filters`);
   }
 });
 
@@ -205,8 +191,8 @@ test("changed pump landing pages publish their actual content revision date", ()
     ["/catalog/category/hydraulic-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/category/gear-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
     ["/catalog/category/piston-pumps/", catalogContentRevisions.pumpCommercialSeo.modifiedDate],
-    ["/catalog/brand/rexroth/", catalogContentRevisions.brandSearchSeo.modifiedDate],
-    ["/catalog/brand/danfoss/", catalogContentRevisions.brandSearchSeo.modifiedDate],
+    ["/catalog/brand/rexroth/", catalogContentRevisions.brandCatalogTemplate.modifiedDate],
+    ["/catalog/brand/danfoss/", catalogContentRevisions.brandCatalogTemplate.modifiedDate],
   ]) {
     assert.match(
       sitemap,
@@ -258,8 +244,7 @@ test("catalog publication revisions cover affected category and brand landings",
     );
   }
   for (const brand of hydrauvisionBrands) {
-    const modifiedDate = catalogContentRevisions.brandSearchSeo.brands.includes(brand)
-      ? catalogContentRevisions.brandSearchSeo.modifiedDate : catalogContentRevisions.sitewideSeo.modifiedDate;
+    const modifiedDate = catalogContentRevisions.brandCatalogTemplate.modifiedDate;
     assert.match(
       sitemap,
       new RegExp(`<loc>https://acahydraulic\\.kz/catalog/brand/${brand}/</loc><lastmod>${modifiedDate}</lastmod>`),
@@ -330,12 +315,12 @@ test("pump listings reject known steering and motor entries even with supplier p
   assert.equal(catalogProductIsPumpListing({ category: "hydraulic-pumps", sku: "83025677", title: "Hydraulic pump" }), true);
 });
 
-test("the static Danfoss brand landing puts pumps first and retains a separate crawlable other-products group", () => {
-  const html = readPage("/catalog/brand/danfoss/");
-  const other = html.indexOf("data-brand-other-products");
-  assert.ok(other > 0);
-  const earlier = html.slice(0, other);
-  assert.match(earlier, /83025677/);
-  assert.doesNotMatch(earlier, /<li><a[^>]*>[^<]*(?:BK99206|90M075)/i);
-  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/acahydraulic\.kz\/catalog\/brand\/danfoss\/"/);
+test("Danfoss retains motors in its crawlable directory and exposes a separate motor filter", () => {
+  const html = readPage('/catalog/brand/danfoss/');
+  assert.doesNotMatch(html, /data-brand-other-products/);
+  assert.ok(html.includes('type=motors'));
+  const motor = publicIndex.find(product => product.id === 'ACA-DANFOSS-90M075-90-420');
+  assert.ok(motor);
+  assert.ok(html.includes(`href="/catalog/${motor.handle}/"`));
+  assert.ok(html.includes('data-brand-directory'));
 });

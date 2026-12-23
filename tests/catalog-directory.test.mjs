@@ -1,3 +1,4 @@
+import { brandCatalogPath } from "../shared/brand-catalog.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -21,7 +22,7 @@ test('catalogue root links to every published brand and model, without adding pa
   assert.equal((html.match(/<section data-catalog-directory>/g) || []).length, 1);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.ok(html.includes('rel="canonical" href="https://acahydraulic.kz/catalog/"'));
-  const expected = [...published.brands.map(item => `/catalog/brand/${item.slug}/`), ...published.models.map(item => `/catalog/model/${item.slug}/`)].sort();
+  const expected = [...published.brands.map(brandCatalogPath), ...published.models.map(item => `/catalog/model/${item.slug}/`)].sort();
   const actual = [...directory.matchAll(/href="([^"]+)"/g)].map(match => match[1]).sort();
   assert.deepEqual(actual, expected);
   for (const href of actual) assert.ok(fs.existsSync(`${dir}${href}index.html`), href);
@@ -32,12 +33,13 @@ test('catalogue root links to every published brand and model, without adding pa
 test('landing related links have shared products and never link to themselves', () => {
   const pages = [
     ...published.categories.map(page => ({ type: 'category', key: 'categories', slug: page.id })),
-    ...published.brands.map(page => ({ type: 'brand', key: 'brands', slug: page.slug })),
+    ...published.brands.map(page => ({ ...page, type: 'brand', key: 'brands' })),
     ...published.models.map(page => ({ type: 'model', key: 'models', slug: page.slug })),
   ];
   for (const page of pages) {
-    const html = fs.readFileSync(`${dir}/catalog/${page.type}/${page.slug}/index.html`, 'utf8');
-    const related = html.match(/<section><h2>Другие разделы каталога<\/h2>[\s\S]*?<\/section>/)?.[0];
+    const route = page.type === 'brand' ? brandCatalogPath(page) : `/catalog/${page.type}/${page.slug}/`;
+    const html = fs.readFileSync(`${dir}${route}index.html`, 'utf8');
+    const related = page.type === 'brand' ? html.match(/<details[^>]*data-brand-related[^>]*>[\s\S]*?<\/details>/)?.[0] : html.match(/<section><h2>Другие разделы каталога<\/h2>[\s\S]*?<\/section>/)?.[0];
     assert.ok(related);
     const matches = memberships.filter(product => product[page.key].includes(page.slug));
     for (const [, type, slug] of related.matchAll(/href="\/catalog\/(category|brand|model)\/([^/]+)\/"/g)) {

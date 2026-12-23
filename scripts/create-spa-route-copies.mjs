@@ -7,11 +7,13 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { articles, articleForRoute, articleList, articleSchema, renderArticle } from './seo-article-content.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
+import { buildBrandClient } from './build-brand-client.mjs';
 
 const outDir = path.resolve('dist/public');
 const indexPath = path.join(outDir, 'index.html');
 const sitemapPath = path.join(outDir, 'sitemap.xml');
 const baseUrl = 'https://acahydraulic.kz';
+await buildBrandClient();
 await build({
   entryPoints: ['scripts/render-static-pages.tsx'],
   outfile: 'dist/seo-page-renderer.mjs',
@@ -23,7 +25,7 @@ await build({
     '@': path.resolve('client/src'),
     'react-helmet-async': createRequire(import.meta.url).resolve('react-helmet-async'),
   },
-  define: { 'import.meta.env.BASE_URL': '"/"' },
+  define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' },
 });
 const { renderStaticPage } = await import(path.resolve('dist/seo-page-renderer.mjs'));
 const localRepairContent = JSON.parse(fs.readFileSync(new URL('../shared/local-repair-content.json', import.meta.url), 'utf8'));
@@ -48,6 +50,8 @@ if (sitemap) {
     [`${baseUrl}/blog/${catPumpArticle.slug}/`, catPumpArticle.modifiedDate],
     ...catalogContentRevisions.brandSearchSeo.siteRoutes.map(route =>
       [`${baseUrl}/${route}/`, catalogContentRevisions.brandSearchSeo.modifiedDate]),
+    ...catalogContentRevisions.brandCatalogTemplate.siteRoutes.map(route =>
+      [`${baseUrl}/${route}/`, catalogContentRevisions.brandCatalogTemplate.modifiedDate]),
   ]);
   sitemap = sitemap.replace(/<url>[\s\S]*?<\/url>/g, entry => {
     const url = entry.match(/<loc>([^<]*)<\/loc>/)?.[1];
@@ -455,7 +459,7 @@ function withRouteHead(html, route) {
       .replace(/<meta(?=[^>]*\b(?:name|property)=["'](?:description|keywords|robots|language|author|og:[^"']+|twitter:[^"']+)["'])[^>]*>/gi, '')
       .replace(/<link(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, '')
       .replace('</head>', `${renderedArticle.head.replace('<script ', '<script data-static-page-schema ')}\n</head>`);
-    return replaceRootContent(out, renderedArticle.body);
+    return replaceRootContent(out, renderedArticle.body).replace('</body>', `${renderedArticle.seed || ''}\n</body>`);
   }
   if (route === '404' || route === 'cart' || route === 'checkout') {
     out = setTag(out, /<meta(?=[^>]*\bname=["']robots["'])[^>]*>/i, '<meta name="robots" content="noindex, follow">');

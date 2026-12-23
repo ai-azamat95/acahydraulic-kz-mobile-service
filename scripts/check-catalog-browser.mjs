@@ -23,7 +23,7 @@ async function checkProductFitment(page) {
 }
 
 import catalogSections from '../shared/catalog-sections.json' with { type: 'json' };
-const { chromium, webkit } = await import(process.env.RUNNER_TEMP + '/aca-ui/node_modules/playwright/index.mjs');
+const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE || process.env.RUNNER_TEMP + '/aca-ui/node_modules/playwright/index.mjs');
 const root = path.resolve('dist/public');
 const catalogDir = path.join(root, 'catalog-data');
 const catalogManifest = JSON.parse(fs.readFileSync(path.join(catalogDir, 'manifest.json'), 'utf8'));
