@@ -10,6 +10,7 @@ import {
 import { catalogPage, CATALOG_PAGE_SIZE } from "@shared/catalog-pagination.mjs";
 import { catalogProductName } from "@shared/catalog-product-seo.mjs";
 import ACALandingVisual from "@/components/ACALandingVisual";
+import DanaSpicerHero from "@/components/DanaSpicerHero";
 import { SEO } from "@/components/SEO";
 import { CartButton } from "@/components/cart/CartButton";
 import SiteHomeLink from "@/components/SiteHomeLink";
@@ -81,6 +82,16 @@ function BrandPage({ brand }: { brand: (typeof brandCatalogs)[number] }) {
       })),
     },
   };
+  const heroCopy = (
+    <>
+      <p className="aca-brand-eyebrow">ACA Hydraulic · Казахстан</p>
+      <h1>{brand.title}</h1>
+      <p className="aca-brand-intro">{brand.intro}</p>
+      <a className="aca-brand-hero-action" href="#catalog-search">
+        Подобрать по артикулу
+      </a>
+    </>
+  );
   return (
     <div className="aca-brand-page">
       <SEO
@@ -131,21 +142,20 @@ function BrandPage({ brand }: { brand: (typeof brandCatalogs)[number] }) {
       <main className="aca-brand-shell">
         <nav className="aca-brand-breadcrumbs" aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link href="/catalog/">Каталог</Link>
-          <span>/</span>
-          <span>{brand.name}</span>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{brand.name}</span>
         </nav>
-        <ACALandingVisual
-          variant={brand.kind === "hydraulics" ? "pumps" : "repair"}
-        >
-          <p className="aca-brand-eyebrow">ACA Hydraulic · Казахстан</p>
-          <h1>{brand.title}</h1>
-          <p className="aca-brand-intro">{brand.intro}</p>
-          <a className="aca-brand-hero-action" href="#catalog-search">
-            Подобрать по артикулу
-          </a>
-        </ACALandingVisual>
+        {brand.slug === "dana-spicer" ? (
+          <DanaSpicerHero>{heroCopy}</DanaSpicerHero>
+        ) : (
+          <ACALandingVisual
+            variant={brand.kind === "hydraulics" ? "pumps" : "repair"}
+          >
+            {heroCopy}
+          </ACALandingVisual>
+        )}
         <BrandCatalogSection slug={brand.slug} />
       </main>
       <footer className="aca-brand-footer">
