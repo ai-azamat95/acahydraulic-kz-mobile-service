@@ -18,6 +18,9 @@ test("Dana's static hero shows only the three published assortment photographs",
   assert(hero, "assortment is present before client execution");
   assert.equal((hero.match(/<h1\b/g) || []).length, 1);
   assert.equal((hero.match(/<img\b/g) || []).length, 3);
+  assert.match(hero, /<source media="\(max-width: 767px\)" srcSet="\/stock-images\/dana-212-06-624-31-joint\.webp"/);
+  const shaft = source.find(row => row[0] === "212.06.624.31");
+  assert(shaft[3].photos.some(photo => photo[0] === "/stock-images/dana-212-06-624-31-joint.webp"));
   assert.doesNotMatch(hero, /<video\b|Hitachi|CAT 325C|aca-landing-visual__case|generated_images/);
   assert.match(hero, /href="#catalog-search"[^>]*>Подобрать по артикулу<\/a>/);
   for (const [sku, image] of photos) {

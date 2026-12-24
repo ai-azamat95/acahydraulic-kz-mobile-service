@@ -146,11 +146,14 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
   background: #121313;
 }
 .aca-brand-page .aca-dana-assortment::before {
-  background: radial-gradient(ellipse at 85% 80%, #42413a55, transparent 65%),
-    linear-gradient(135deg, #0f1010, #1b1c1a);
+  background: linear-gradient(135deg, #111313, #1c1e1c);
 }
 .aca-dana-assortment__photos {
   position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.85fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px 10px;
   grid-column: 2;
   grid-row: 1;
   align-self: end;
@@ -161,50 +164,43 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
   margin: 0 auto;
 }
 .aca-dana-assortment__photo {
-  position: absolute;
+  position: relative;
   display: block;
+  grid-row: 1;
+  min-width: 0;
   overflow: hidden;
 }
 .aca-dana-assortment__photo img {
+  position: absolute;
   display: block;
-  width: 100%;
+  top: 50%;
+  left: 50%;
+  width: auto;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: saturate(0.55) brightness(0.9);
+  max-width: none;
+  transform: translate(-50%, -50%);
+  filter: saturate(0.78) brightness(0.94);
 }
-.aca-dana-assortment__photo--gear {
-  left: 0;
-  bottom: 36px;
-  z-index: 3;
-  width: 55%;
-  height: 63%;
-  mask-image: radial-gradient(ellipse, #000 59%, #000b 72%, transparent 92%);
+.aca-dana-assortment__photo--gear img {
+  top: 62%;
+  width: 137%;
+  height: auto;
+  clip-path: ellipse(36% 49% at 50% 50%);
 }
-.aca-dana-assortment__photo--tie {
-  left: 38%;
-  top: 4%;
-  z-index: 2;
-  width: 34%;
-  height: 86%;
-  mask-image: linear-gradient(0deg, transparent, #000 9%, #000 94%, transparent),
-    linear-gradient(90deg, transparent, #000 14%, #000 87%, transparent);
-  mask-composite: intersect;
+.aca-dana-assortment__photo--tie img {
+  clip-path: polygon(47% 0, 63% 2%, 70% 4%, 76% 10%, 78% 18%, 74% 34%,
+    72% 53%, 66% 72%, 61% 84%, 57% 90%, 56% 94%, 45% 94%,
+    43% 91%, 36% 85%, 29% 76%, 22% 58%, 21% 43%, 25% 27%,
+    31% 14%, 38% 6%);
 }
-.aca-dana-assortment__photo--shaft {
-  right: 0;
-  top: 0;
-  width: 28%;
-  height: 94%;
-  mask-image: linear-gradient(0deg, transparent, #000 7%, #000 95%, transparent),
-    linear-gradient(90deg, transparent, #000 20%, #000 82%, transparent);
-  mask-composite: intersect;
+.aca-dana-assortment__photo--shaft img {
+  clip-path: polygon(43% 0, 50% 0, 53% 4%, 53% 13%, 55% 35%, 59% 56%,
+    60% 69%, 57% 81%, 56% 90%, 54% 94%, 51% 97%, 47% 98%, 45% 94%,
+    45% 90%, 42% 83%, 39% 68%, 38% 55%, 40% 38%, 42% 15%);
 }
 .aca-dana-assortment__photos figcaption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
   color: #ddd9cf;
   font-size: 11px;
   line-height: 1.5;
@@ -213,13 +209,26 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
   .aca-brand-page .aca-landing-visual.aca-dana-assortment {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
     min-height: 0;
-    padding: 20px 18px 16px;
+    padding: 16px 18px 12px;
   }
   .aca-dana-assortment__photos {
     flex: none;
-    height: clamp(280px, 73vw, 360px);
+    height: 190px;
+    max-width: 390px;
+    column-gap: 6px;
+  }
+  .aca-dana-assortment__photo--gear img {
+    top: 58%;
+  }
+  .aca-dana-assortment__photo--shaft img {
+    top: 64%;
+    height: 205%;
+    clip-path: polygon(42% 0, 55% 0, 58% 14%, 60% 28%, 61% 37%, 64% 45%,
+      62% 52%, 58% 60%, 56% 66%, 55% 73%, 62% 77%, 60% 83%, 48% 86%,
+      39% 82%, 36% 76%, 34% 70%, 34% 58%, 32% 48%, 33% 38%, 36% 28%,
+      38% 15%);
   }
   .aca-brand-page .aca-dana-assortment .aca-landing-visual__copy h1 {
     font-size: clamp(28px, 8vw, 36px);
@@ -227,6 +236,11 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
   }
   .aca-dana-assortment__photos figcaption {
     font-size: 10px;
+  }
+}
+@media (max-width: 354px) {
+  .aca-dana-assortment__photos {
+    height: 170px;
   }
 }
 .aca-brand-products {

@@ -22,6 +22,7 @@ const photos = [
     sku: "212.06.624.31",
     name: "shaft",
     src: "/stock-images/dana-212-06-624-31-shaft.webp",
+    mobileSrc: "/stock-images/dana-212-06-624-31-joint.webp",
     alt: "Длинный вал с двойным шарниром Dana Spicer 212.06.624.31",
     width: 1152,
     height: 1536,
@@ -43,15 +44,23 @@ export default function DanaSpicerHero({ children }: { children: ReactNode }) {
             data-dana-hero-sku={photo.sku}
             key={photo.sku}
           >
-            <img
-              src={publicAsset(photo.src)}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              loading="eager"
-              decoding="async"
-              fetchPriority={photo.name === "gear" ? "high" : "auto"}
-            />
+            <picture>
+              {"mobileSrc" in photo && (
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={publicAsset(photo.mobileSrc)}
+                />
+              )}
+              <img
+                src={publicAsset(photo.src)}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                loading="eager"
+                decoding="async"
+                fetchPriority={photo.name === "gear" ? "high" : "auto"}
+              />
+            </picture>
           </span>
         ))}
         <figcaption>Детали мостов и трансмиссий · фото из каталога ACA</figcaption>
