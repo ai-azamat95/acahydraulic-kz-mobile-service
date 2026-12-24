@@ -291,6 +291,8 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
   text-align: center;
 }
 .aca-brand-card__media img {
+  min-height: 0;
+  min-width: 0;
   display: block;
   width: 100%;
   height: 100%;
