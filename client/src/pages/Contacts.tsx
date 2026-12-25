@@ -1,10 +1,12 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { MerchantDetails, CommerceLinks } from "@/components/CommerceInfo";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
 import { Phone, MessageCircle, MapPin, Mail, Clock, Send, Video } from "lucide-react";
-import { Link } from "wouter";
+import { Link } from "@/components/MainLink";
 import MobileSiteMenu from "@/components/MobileSiteMenu";
+import WeChatContact from "@/components/WeChatContact";
 
 import { useTikTokContact } from "@/hooks/useTikTokEvents";
 
@@ -14,8 +16,8 @@ export default function Contacts() {
   return (
     <div className="min-h-[100dvh] bg-[#111111] text-white font-roboto flex flex-col overflow-x-hidden">
       <SEO 
-        title="Контакты ACA Hydraulic — сервис и запчасти в Астане"
-        description="Адрес базы: трасса Астана–Караганда, 81. Телефон и WhatsApp +7 771 417-79-25. Согласуйте выезд, ремонт или подбор запчастей до приезда на базу."
+        title={tr("Контакты ACA Hydraulic — сервис и запчасти в Астане")}
+        description={tr("Дилерский центр и офис в Астане: трасса Астана–Караганда, 81. Телефон и WhatsApp +7 771 417-79-25. Выезд — по согласованию.")}
         canonical="/contacts" breadcrumbs={[{ name: "Контакты", url: "/contacts" }]}
         keywords="контакты ACA Hydraulic, адрес сервиса, телефон ремонта гидравлики, вызвать мастера, карта проезда"
       />
@@ -23,7 +25,7 @@ export default function Contacts() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/90 to-transparent pt-2 pb-2 px-4 md:pt-6 md:pb-8 backdrop-blur-sm border-b border-white/5">
         <div className="container mx-auto flex items-center justify-between">
           {/* Logo */}
-          <SiteHomeLink aria-label="ACA Hydraulic — главная">
+          <SiteHomeLink aria-label={tr("ACA Hydraulic — главная")}>
             <div className="flex items-center gap-3 cursor-pointer">
               <div className="flex gap-[3px] h-[28px]">
                 <div className="w-[10px] h-full bg-[#FFC000]"></div>
@@ -41,12 +43,12 @@ export default function Contacts() {
 
           {/* Desktop Navigation */}
           <nav className="hidden xl:flex items-center gap-6">
-            <Link href="/" className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">Главная</Link>
-            <Link href="/services" className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">Услуги</Link>
-            <Link href="/catalog" className="text-white/80 hover:text-[#FFC000] text-sm uppercase tracking-wider">Запчасти</Link>
-            <Link href="/about" className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">О компании</Link>
-            <Link href="/reviews" className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">Отзывы</Link>
-            <Link href="/contacts" className="text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors border-b border-[#FFC000]">Контакты</Link>
+            <Link href={localizedHref("/")} className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">{tr("Главная")}</Link>
+            <Link href={localizedHref("/services")} className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">{tr("Услуги")}</Link>
+            <Link href={localizedHref("/catalog")} className="text-white/80 hover:text-[#FFC000] text-sm uppercase tracking-wider">{tr("Запчасти")}</Link>
+            <Link href={localizedHref("/about")} className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">{tr("О компании")}</Link>
+            <Link href={localizedHref("/reviews")} className="text-white/80 hover:text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors">{tr("Отзывы")}</Link>
+            <Link href={localizedHref("/contacts")} className="text-[#FFC000] font-roboto text-sm uppercase tracking-wider transition-colors border-b border-[#FFC000]">{tr("Контакты")}</Link>
           </nav>
 
           {/* Phone Number & Mobile Menu */}
@@ -87,11 +89,10 @@ export default function Contacts() {
         
         <div className="container mx-auto px-4 relative z-10">
           <h1 className="font-bebas font-bold text-[42px] md:text-[72px] leading-[0.9] text-white mb-6 uppercase tracking-normal">
-            Наши <span className="text-[#FFC000]">Контакты</span>
+            {tr("Наши") + " "}<span className="text-[#FFC000]">{tr("Контакты")}</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl font-roboto">
-            Мы всегда на связи. Свяжитесь с нами любым удобным способом для консультации или вызова сервисной бригады.
-          </p>
+              {tr("Дилерский центр и офис в Астане. Подбор запчастей и организация ремонта. Выезд — по согласованию.")}</p>
         </div>
       </section>
 
@@ -103,7 +104,7 @@ export default function Contacts() {
             {/* Contact Details */}
             <div className="space-y-8">
               <div className="bg-[#1a1a1a] p-8 border border-white/10 rounded-sm">
-                <h2 className="font-bebas text-3xl text-white mb-8 uppercase">Контактная информация</h2>
+                <h2 className="font-bebas text-3xl text-white mb-8 uppercase">{tr("Контактная информация")}</h2>
                 
                 <div className="space-y-6">
                   <div className="flex items-start gap-4">
@@ -111,7 +112,7 @@ export default function Contacts() {
                       <Phone className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-bebas text-xl text-white mb-1">Телефон</h3>
+                      <h3 className="font-bebas text-xl text-white mb-1">{tr("Телефон")}</h3>
                       <a href="tel:+77714177925" className="text-gray-400 hover:text-[#FFC000] transition-colors block text-lg">+7 (771) 417-79-25</a>
                       
                     </div>
@@ -122,11 +123,10 @@ export default function Contacts() {
                       <MapPin className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-bebas text-xl text-white mb-1">Адрес</h3>
+                      <h3 className="font-bebas text-xl text-white mb-1">{tr("Адрес")}</h3>
                       <p className="text-gray-400">
-                        Республика Казахстан, г. Астана,<br />
-                        трасса Астана–Караганда, 81
-                      </p>
+                        {tr("Республика Казахстан, г. Астана,")}<br />
+                        {tr("трасса Астана–Караганда, 81")}</p>
                     </div>
                   </div>
 
@@ -145,25 +145,27 @@ export default function Contacts() {
                       <Clock className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-bebas text-xl text-white mb-1">Режим работы</h3>
-                      <p className="text-gray-400">Ежедневно, по договорённости</p>
-                      <p className="text-gray-400">Перед приездом согласуйте время по телефону.</p>
-                      <p className="text-[#FFC000] mt-1 font-bold">Аварийный выезд: по согласованию</p>
+                      <h3 className="font-bebas text-xl text-white mb-1">{tr("Режим работы")}</h3>
+                      <p className="text-gray-400">{tr("Ежедневно, по договорённости")}</p>
+                      <p className="text-gray-400">{tr("Перед приездом согласуйте время по телефону.")}</p>
+                      <p className="text-[#FFC000] mt-1 font-bold">{tr("Аварийный выезд: по согласованию")}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
+              <WeChatContact />
+
               {/* Legal Info */}
               <div className="bg-[#1a1a1a] p-8 border border-white/10 rounded-sm">
-                <h2 className="font-bebas text-3xl text-white mb-6 uppercase">Реквизиты</h2>
+                <h2 className="font-bebas text-3xl text-white mb-6 uppercase">{tr("Реквизиты")}</h2>
                 <MerchantDetails />
                 <div className="mt-5"><CommerceLinks /></div>
               </div>
 
               {/* Social Links */}
               <div className="grid grid-cols-2 gap-4">
-                <a href="https://wa.me/77714177925" target="_blank" rel="noopener noreferrer" className="col-span-1">
+                <a href={localizedHref("https://wa.me/77714177925")} target="_blank" rel="noopener noreferrer" className="col-span-1">
                   <Button className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bebas text-lg h-14 uppercase tracking-wide">
                     <MessageCircle className="w-5 h-5 mr-2" />
                     WhatsApp
@@ -180,15 +182,14 @@ export default function Contacts() {
                     <svg className="w-5 h-5 mr-2 group-hover:text-[#FF0050] transition-colors" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
                     </svg>
-                    Смотрите нас в TikTok
-                  </Button>
+                    {tr("Смотрите нас в TikTok")}</Button>
                 </a>
               </div>
             </div>
 
             {/* Map */}
             <div className="bg-[#1a1a1a] border border-white/10 rounded-sm overflow-hidden h-[500px] lg:h-auto relative">
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0%2C%20%D1%82%D1%80%D0%B0%D1%81%D1%81%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0-%D0%9A%D0%B0%D1%80%D0%B0%D0%B3%D0%B0%D0%BD%D0%B4%D0%B0%2C%2081" target="_blank" rel="noopener noreferrer" className="flex h-full min-h-[300px] flex-col items-center justify-center gap-4 p-8 text-center"><MapPin className="h-12 w-12 text-[#FFC000]" /><span className="text-2xl">Астана, трасса Астана–Караганда, 81</span><span className="text-[#FFC000] underline">Найти адрес в Google Картах</span></a>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0%2C%20%D1%82%D1%80%D0%B0%D1%81%D1%81%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0-%D0%9A%D0%B0%D1%80%D0%B0%D0%B3%D0%B0%D0%BD%D0%B4%D0%B0%2C%2081" target="_blank" rel="noopener noreferrer" className="flex h-full min-h-[300px] flex-col items-center justify-center gap-4 p-8 text-center"><MapPin className="h-12 w-12 text-[#FFC000]" /><span className="text-2xl">{tr("Астана, трасса Астана–Караганда, 81")}</span><span className="text-[#FFC000] underline">{tr("Найти адрес в Google Картах")}</span></a>
               {/* Map Overlay Gradient */}
               <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-transparent to-[#1a1a1a]/20"></div>
             </div>
@@ -198,8 +199,7 @@ export default function Contacts() {
               <a href="https://www.google.com/maps/search/?api=1&amp;query=%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0%2C%20%D1%82%D1%80%D0%B0%D1%81%D1%81%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0-%D0%9A%D0%B0%D1%80%D0%B0%D0%B3%D0%B0%D0%BD%D0%B4%D0%B0%2C%2081" target="_blank" rel="noopener noreferrer" className="block">
                 <Button className="w-full bg-[#1a1a1a] hover:bg-[#2a2a2a] text-white border border-white/20 font-bebas text-lg h-14 uppercase tracking-wide group transition-all">
                   <MapPin className="w-5 h-5 mr-2 text-[#FFC000] group-hover:scale-110 transition-transform" />
-                  Поиск адреса на карте
-                </Button>
+                  {tr("Поиск адреса на карте")}</Button>
               </a>
             </div>
 
@@ -212,10 +212,9 @@ export default function Contacts() {
         <a href="tel:+77714177925" className="flex-1">
           <Button className="w-full bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold uppercase h-12 rounded-[4px] text-[16px] shadow-[0_0_15px_rgba(255,192,0,0.3)] tracking-wide">
             <Phone className="w-4 h-4 mr-2 fill-current" />
-            Позвонить
-          </Button>
+            {tr("Позвонить")}</Button>
         </a>
-        <a href="https://wa.me/77714177925" target="_blank" rel="noopener noreferrer" className="flex-1">
+        <a href={localizedHref("https://wa.me/77714177925")} target="_blank" rel="noopener noreferrer" className="flex-1">
           <Button className="w-full bg-[#1a1a1a] hover:bg-[#2a2a2a] text-white border border-white/20 font-bebas font-bold uppercase h-12 rounded-[4px] text-[16px] tracking-wide">
             <MessageCircle className="w-5 h-5 mr-2 text-[#25D366]" />
             WhatsApp

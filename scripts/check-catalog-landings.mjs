@@ -23,7 +23,7 @@ const pages = [
 assert.equal(landingIndex.categories.length, catalogCategoryLandings.length, 'all configured catalogue categories need landing pages');
 assert.deepEqual(landingIndex.categories.map((item) => item.id), catalogCategoryLandings.map((item) => item.id), 'category landing list must match UI categories');
 assert.deepEqual(Object.keys(categorySeoContent).sort(), catalogCategoryLandings.map((item) => item.id).sort(), 'every category needs SEO selection content');
-assert(homeSource.includes('href={`/catalog/category/${item.id}`}'), 'home category cards must use direct landing-page links');
+assert(homeSource.includes('href={localizedHref(`/catalog/category/${item.id}`)}'), 'home category cards must use direct landing-page links through the locale-safe wrapper');
 assert(landingIndex.brands.length >= 10, 'brand landing coverage is unexpectedly small');
 assert(landingIndex.models.length >= 20, 'model landing coverage is unexpectedly small');
 assert(landingIndex.models.every((item) => item.count >= 8), 'thin model pages must not be indexed');

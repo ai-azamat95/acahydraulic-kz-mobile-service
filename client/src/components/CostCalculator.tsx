@@ -1,3 +1,4 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FloatingField, FloatingInput, FloatingTextarea } from "@/components/ui/floating-field";
@@ -252,22 +253,23 @@ export default function CostCalculator() {
 
   const whatsappText = [
     "Здравствуйте! Хочу заказать выездную диагностику ACA Hydraulic.",
-    `Номер обращения: ${contactIntentId}`,
+    tr("Номер обращения: {{0}}",{0:(contactIntentId)}),
     "",
-    `Техника: ${selectedEquipment}`,
-    `Марка: ${selection.brand || "не указана"}`,
-    `Модель: ${selection.model || "не указана"}`,
-    `Узел: ${selection.component || "не указан"}`,
-    `Симптомы: ${selectedSymptoms || "не указаны"}`,
-    selection.details ? `Описание: ${selection.details}` : "",
-    `Местонахождение: ${selection.city}${selection.locationDetails ? `, ${selection.locationDetails}` : ""}`,
+    tr("Техника: {{0}}",{0:tr(selectedEquipment)}),
+    tr("Марка: {{0}}",{0:selection.brand || tr("не указана")}),
+    tr("Модель: {{0}}",{0:selection.model || tr("не указана")}),
+    tr("Узел: {{0}}",{0:tr(selection.component || "не указан")}),
+    tr("Симптомы: {{0}}",{0:selection.symptoms.map(id=>tr(symptoms.find(item=>item.id===id)?.label||'')).filter(Boolean).join(', ') || tr("не указаны")}),
+    selection.details ? tr("Описание: {{0}}",{0:(selection.details)}) : "",
+    tr("Местонахождение: {{0}}{{1}}",{0:(selection.city),1:(selection.locationDetails ? `, ${selection.locationDetails}` : "")}),
     "Понимаю, что диагностика платная. Прошу согласовать полную стоимость до выезда.",
-    selection.name ? `Контактное лицо: ${selection.name}` : "",
-    selection.phone ? `Телефон: ${selection.phone}` : "",
+    selection.name ? tr("Контактное лицо: {{0}}",{0:(selection.name)}) : "",
+    selection.phone ? tr("Телефон: {{0}}",{0:(selection.phone)}) : "",
     "",
     "Могу отправить фото шильдика и видео работы техники.",
   ]
     .filter(Boolean)
+    .map(line=>tr(line))
     .join("\n");
 
   const openWhatsApp = () => {
@@ -290,12 +292,12 @@ export default function CostCalculator() {
               <FileText size={24} className="text-[#1F1F1F]" strokeWidth={2.5} />
             </div>
             <div>
-              <h3 className="font-bold text-lg md:text-2xl text-white tracking-tight">Согласовать выездную диагностику</h3>
-              <p className="text-sm text-gray-400">Заполните данные о технике — это займёт около минуты</p>
+              <h3 className="font-bold text-lg md:text-2xl text-white tracking-tight">{tr("Согласовать выездную диагностику")}</h3>
+              <p className="text-sm text-gray-400">{tr("Заполните данные о технике — это займёт около минуты")}</p>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[#FFB800] font-bold text-lg">Шаг {step} из {maxStep}</div>
+            <div className="text-[#FFB800] font-bold text-lg">{tr("Шаг") + " "}{tr(step)} {" " + tr("из") + " "}{tr(maxStep)}</div>
             <div className="w-24 md:w-36 h-2 bg-[#3A3A3A] rounded-full mt-2 overflow-hidden">
               <div
                 className="h-full bg-[#FFB800] transition-all duration-500 rounded-full"
@@ -306,16 +308,16 @@ export default function CostCalculator() {
         </div>
 
         <div className="mt-4 rounded-lg border border-[#FFB800]/35 bg-[#FFB800]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-white text-sm md:text-base font-medium">Выездная диагностика спецтехники</span>
-          <span className="text-[#FFB800] text-xl md:text-2xl font-extrabold">{DIAGNOSTIC_TERMS}</span>
+          <span className="text-white text-sm md:text-base font-medium">{tr("Выездная диагностика спецтехники")}</span>
+          <span className="text-[#FFB800] text-xl md:text-2xl font-extrabold">{tr(DIAGNOSTIC_TERMS)}</span>
         </div>
       </div>
 
       <div className="p-4 md:p-10 md:min-h-[520px] flex flex-col">
         {step === 1 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-            <h4 className="text-2xl text-white mb-2 font-semibold">Какая техника требует диагностики?</h4>
-            <p className="text-gray-400 mb-7">Выберите тип техники.</p>
+            <h4 className="text-2xl text-white mb-2 font-semibold">{tr("Какая техника требует диагностики?")}</h4>
+            <p className="text-gray-400 mb-7">{tr("Выберите тип техники.")}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
               {equipmentTypes.map((item) => (
                 <button
@@ -330,7 +332,7 @@ export default function CostCalculator() {
                 >
                   <img
                     src={item.image}
-                    alt={item.alt}
+                    alt={tr(item.alt)}
                     width={item.width ?? 768}
                     height={item.height ?? 512}
                     style={item.position ? { objectPosition: item.position } : undefined}
@@ -339,7 +341,7 @@ export default function CostCalculator() {
                     className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] md:aspect-[3/2]"
                   />
                   <span className="flex min-h-16 items-center justify-center px-2 py-3 text-center text-xs font-semibold leading-tight text-white sm:text-sm md:text-base">
-                    {item.label}
+                    {tr(item.label)}
                   </span>
                 </button>
               ))}
@@ -349,10 +351,10 @@ export default function CostCalculator() {
 
         {step === 2 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300 max-w-3xl mx-auto w-full">
-            <h4 className="text-2xl text-white mb-2 font-semibold">Марка и модель техники</h4>
-            <p className="text-gray-400 mb-7">Если модели нет в подсказках, просто введите её вручную.</p>
+            <h4 className="text-2xl text-white mb-2 font-semibold">{tr("Марка и модель техники")}</h4>
+            <p className="text-gray-400 mb-7">{tr("Если модели нет в подсказках, просто введите её вручную.")}</p>
 
-            <FloatingField id={fieldId("brand")} label="Марка *" alwaysFloat className="mb-5">
+            <FloatingField id={fieldId("brand")} label={tr("Марка *")} alwaysFloat className="mb-5">
             <select id={fieldId("brand")}
               value={selection.brand}
               onChange={(e) => {
@@ -361,40 +363,39 @@ export default function CostCalculator() {
               }}
               className="floating-field__control"
             >
-              <option value="">Выберите марку</option>
+              <option value="">{tr("Выберите марку")}</option>
               {brands.map((brand) => (
-                <option key={brand} value={brand}>{brand}</option>
+                <option key={brand} value={brand}>{tr(brand)}</option>
               ))}
             </select>
             </FloatingField>
 
-            <FloatingInput id={fieldId("model")} label="Модель *"
+            <FloatingInput id={fieldId("model")} label={tr("Модель *")}
               value={selection.model}
               onChange={(e) => update("model", e.target.value)}
               list="equipment-models"
-              placeholder="Например: SY365H, CAT 330, ZX330, PC300"
+              placeholder={tr("Например: SY365H, CAT 330, ZX330, PC300")}
             />
             <datalist id="equipment-models">
               {modelSuggestions.map((model) => <option key={model} value={model} />)}
             </datalist>
 
             <div className="mt-8 flex justify-between gap-3">
-              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">← Назад</Button>
+              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">{tr("← Назад")}</Button>
               <Button
                 onClick={goNext}
                 disabled={!selection.brand || !selection.model.trim()}
                 className="bg-[#FFB800] text-[#1F1F1F] hover:bg-[#FFC000] font-bold px-7"
               >
-                Продолжить →
-              </Button>
+                {tr("Продолжить →")}</Button>
             </div>
           </div>
         )}
 
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-            <h4 className="text-2xl text-white mb-2 font-semibold">Что происходит с техникой?</h4>
-            <p className="text-gray-400 mb-7">Можно выбрать несколько симптомов.</p>
+            <h4 className="text-2xl text-white mb-2 font-semibold">{tr("Что происходит с техникой?")}</h4>
+            <p className="text-gray-400 mb-7">{tr("Можно выбрать несколько симптомов.")}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-7">
               {symptoms.map((item) => {
@@ -411,67 +412,66 @@ export default function CostCalculator() {
                     <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 ${active ? "border-[#FFB800] bg-[#FFB800]" : "border-gray-500"}`}>
                       {active && <CheckCircle2 className="w-4 h-4 text-[#1F1F1F]" strokeWidth={3} />}
                     </div>
-                    <span className="text-white font-medium">{item.label}</span>
+                    <span className="text-white font-medium">{tr(item.label)}</span>
                   </button>
                 );
               })}
             </div>
 
-            <FloatingField id={fieldId("component")} label="Какой узел подозреваете?" alwaysFloat className="mb-5">
+            <FloatingField id={fieldId("component")} label={tr("Какой узел подозреваете?")} alwaysFloat className="mb-5">
             <select id={fieldId("component")}
               value={selection.component}
               onChange={(e) => update("component", e.target.value)}
               className="floating-field__control"
             >
-              <option value="">Выберите, если знаете</option>
-              {componentOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              <option value="">{tr("Выберите, если знаете")}</option>
+              {componentOptions.map((item) => <option key={item} value={item}>{tr(item)}</option>)}
             </select>
             </FloatingField>
 
-            <FloatingTextarea label="Коротко опишите неисправность"
+            <FloatingTextarea label={tr("Коротко опишите неисправность")}
               value={selection.details}
               onChange={(e) => update("details", e.target.value)}
-              placeholder="Например: после 40 минут работы теряет мощность, давление падает, стрела поднимается медленно..."
+              placeholder={tr("Например: после 40 минут работы теряет мощность, давление падает, стрела поднимается медленно...")}
               rows={3}
             />
 
             <div className="mt-7 flex justify-between gap-3">
-              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">← Назад</Button>
+              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">{tr("← Назад")}</Button>
               <Button
                 onClick={goNext}
                 disabled={selection.symptoms.length === 0}
                 className="bg-[#FFB800] text-[#1F1F1F] hover:bg-[#FFC000] font-bold px-7"
               >
-                Продолжить →
-              </Button>
+                {tr("Продолжить →")}</Button>
             </div>
           </div>
         )}
 
         {step === 4 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300 max-w-3xl mx-auto w-full">
-            <h4 className="text-2xl text-white mb-2 font-semibold">Где находится техника?</h4>
-            <p className="text-gray-400 mb-7">ACA Hydraulic выезжает на объекты по Казахстану.</p>
+            <h4 className="text-2xl text-white mb-2 font-semibold">{tr("Где находится техника?")}</h4>
+            <p className="text-gray-400 mb-7">{tr("ACA Hydraulic выезжает на объекты по Казахстану.")}</p>
 
-            <FloatingField id={fieldId("city")} label="Город / регион *" alwaysFloat className="mb-5">
+            <FloatingField id={fieldId("city")} label={tr("Город / регион *")} alwaysFloat className="mb-5">
             <select id={fieldId("city")}
               value={selection.city}
               onChange={(e) => update("city", e.target.value)}
               className="floating-field__control"
             >
-              <option value="">Выберите город</option>
-              {cities.map((city) => <option key={city} value={city}>{city}</option>)}
+              <option value="">{tr("Выберите город")}</option>
+              {cities.map((city) => <option key={city} value={city}>{tr(city)}</option>)}
             </select>
             </FloatingField>
 
-            <FloatingInput id={fieldId("locationDetails")} label="Объект / район / ближайший населённый пункт" alwaysFloat fieldClassName="floating-field--long"
+            <FloatingInput id={fieldId("locationDetails")} label={tr("Объект / район / ближайший населённый пункт")} alwaysFloat fieldClassName="floating-field--long"
               value={selection.locationDetails}
               onChange={(e) => update("locationDetails", e.target.value)}
-              placeholder="Например: карьер, 80 км от Караганды"
+              placeholder={tr("Например: карьер, 80 км от Караганды")}
             />
 
             <div className="mt-8 flex justify-between gap-3">
-              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">← Назад</Button>
+              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">{tr("← Назад")}</Button>
               <Button
                 onClick={() => {
                   track("calculator_price_gate_view", { city: selection.city, price_agreement_pending: true });
@@ -480,8 +480,7 @@ export default function CostCalculator() {
                 disabled={!selection.city}
                 className="bg-[#FFB800] text-[#1F1F1F] hover:bg-[#FFC000] font-bold px-7"
               >
-                Узнать условия →
-              </Button>
+                {tr("Узнать условия →")}</Button>
             </div>
           </div>
         )}
@@ -491,30 +490,29 @@ export default function CostCalculator() {
             <div className="w-20 h-20 bg-[#FFB800]/15 rounded-full flex items-center justify-center mx-auto mb-5 border-2 border-[#FFB800]/50">
               <CheckCircle2 className="w-10 h-10 text-[#FFB800]" strokeWidth={2.5} />
             </div>
-            <h4 className="text-2xl md:text-4xl font-bold text-white mb-3">Выездная диагностика спецтехники</h4>
-            <div className="text-2xl md:text-3xl font-extrabold text-[#FFB800] my-6">{DIAGNOSTIC_TERMS}</div>
+            <h4 className="text-2xl md:text-4xl font-bold text-white mb-3">{tr("Выездная диагностика спецтехники")}</h4>
+            <div className="text-2xl md:text-3xl font-extrabold text-[#FFB800] my-6">{tr(DIAGNOSTIC_TERMS)}</div>
 
             <div className="text-left bg-[#1F1F1F] border-2 border-[#3A3A3A] rounded-xl p-5 md:p-7 mb-6">
-              <p className="text-white font-semibold mb-4">Это не просто подключение сканера. В зависимости от неисправности проверяем:</p>
+              <p className="text-white font-semibold mb-4">{tr("Это не просто подключение сканера. В зависимости от неисправности проверяем:")}</p>
               <div className="grid md:grid-cols-2 gap-3 text-gray-300 text-sm md:text-base">
-                <div>✓ давление и работу гидросистемы под нагрузкой</div>
-                <div>✓ насосы, регуляторы и управляющее давление</div>
-                <div>✓ распределители, клапаны и утечки</div>
-                <div>✓ датчики, соленоиды и электропроводку</div>
-                <div>✓ фактические параметры неисправности</div>
-                <div>✓ причину отказа до замены дорогих узлов</div>
+                <div>{tr("✓ давление и работу гидросистемы под нагрузкой")}</div>
+                <div>{tr("✓ насосы, регуляторы и управляющее давление")}</div>
+                <div>{tr("✓ распределители, клапаны и утечки")}</div>
+                <div>{tr("✓ датчики, соленоиды и электропроводку")}</div>
+                <div>{tr("✓ фактические параметры неисправности")}</div>
+                <div>{tr("✓ причину отказа до замены дорогих узлов")}</div>
               </div>
               <p className="text-gray-400 text-sm mt-5 border-t border-white/10 pt-4">
-                Диагностика платная. Стоимость диагностики и выезда зависит от местонахождения и характера неисправности; согласуем её заранее. Ремонт, запчасти, доставка и дополнительные работы рассчитываются отдельно после диагностики.
-              </p>
+                {tr("Диагностика платная. Стоимость диагностики и выезда зависит от местонахождения и характера неисправности; согласуем её заранее. Ремонт, запчасти, доставка и дополнительные работы рассчитываются отдельно после диагностики.")}</p>
             </div>
 
             {budgetRejected && (
               <div className="mb-6 rounded-xl border border-orange-400/40 bg-orange-400/10 p-4 text-left flex gap-3">
                 <AlertTriangle className="text-orange-400 shrink-0 mt-0.5" size={22} />
                 <div>
-                  <div className="text-white font-semibold">Заявка на выезд не оформлена</div>
-                  <div className="text-gray-300 text-sm mt-1">Наш формат работы рассчитан на профессиональную выездную диагностику сложных неисправностей спецтехники.</div>
+                  <div className="text-white font-semibold">{tr("Заявка на выезд не оформлена")}</div>
+                  <div className="text-gray-300 text-sm mt-1">{tr("Наш формат работы рассчитан на профессиональную выездную диагностику сложных неисправностей спецтехники.")}</div>
                 </div>
               </div>
             )}
@@ -524,17 +522,15 @@ export default function CostCalculator() {
                 onClick={acceptBudget}
                 className="bg-[#FFB800] text-[#1F1F1F] hover:bg-[#FFC000] font-extrabold px-7 py-6 h-auto text-base md:text-lg"
               >
-                Условия понятны →
-              </Button>
+                {tr("Условия понятны →")}</Button>
               <Button
                 variant="outline"
                 onClick={rejectBudget}
                 className="border-2 border-[#3A3A3A] text-gray-300 hover:text-white hover:bg-[#3A3A3A] px-6 py-6 h-auto"
               >
-                Пока не подходит
-              </Button>
+                {tr("Пока не подходит")}</Button>
             </div>
-            <Button variant="ghost" onClick={goBack} className="mt-5 text-gray-500 hover:text-white hover:bg-[#3A3A3A]">← Изменить данные</Button>
+            <Button variant="ghost" onClick={goBack} className="mt-5 text-gray-500 hover:text-white hover:bg-[#3A3A3A]">{tr("← Изменить данные")}</Button>
           </div>
         )}
 
@@ -544,29 +540,29 @@ export default function CostCalculator() {
               <div className="w-16 h-16 bg-[#25D366]/15 rounded-full flex items-center justify-center mx-auto mb-4 border border-[#25D366]/40">
                 <MessageCircle className="w-8 h-8 text-[#25D366]" />
               </div>
-              <h4 className="text-2xl md:text-3xl font-bold text-white">Заявка подготовлена</h4>
-              <p className="text-gray-400 mt-2">Оставьте контакт и отправьте данные в WhatsApp. Там же можно приложить фото шильдика и видео работы техники.</p>
+              <h4 className="text-2xl md:text-3xl font-bold text-white">{tr("Заявка подготовлена")}</h4>
+              <p className="text-gray-400 mt-2">{tr("Оставьте контакт и отправьте данные в WhatsApp. Там же можно приложить фото шильдика и видео работы техники.")}</p>
             </div>
 
             <div className="bg-[#1F1F1F] rounded-xl border border-[#3A3A3A] p-5 mb-6 text-sm md:text-base">
               <div className="grid grid-cols-[120px_1fr] md:grid-cols-[160px_1fr] gap-y-3 gap-x-3">
-                <span className="text-gray-500">Техника</span><span className="text-white font-medium">{selectedEquipment}</span>
-                <span className="text-gray-500">Марка / модель</span><span className="text-white font-medium">{selection.brand} {selection.model}</span>
-                <span className="text-gray-500">Где находится</span><span className="text-white font-medium">{selection.city}{selection.locationDetails ? `, ${selection.locationDetails}` : ""}</span>
-                <span className="text-gray-500">Диагностика</span><span className="text-[#FFB800] font-bold">Платная. {DIAGNOSTIC_TERMS}</span>
+                <span className="text-gray-500">{tr("Техника")}</span><span className="text-white font-medium">{tr(selectedEquipment)}</span>
+                <span className="text-gray-500">{tr("Марка / модель")}</span><span className="text-white font-medium">{tr(selection.brand)} {tr(selection.model)}</span>
+                <span className="text-gray-500">{tr("Где находится")}</span><span className="text-white font-medium">{tr(selection.city)}{tr(selection.locationDetails ? `, ${selection.locationDetails}` : "")}</span>
+                <span className="text-gray-500">{tr("Диагностика")}</span><span className="text-[#FFB800] font-bold">{tr("Платная.") + " "}{tr(DIAGNOSTIC_TERMS)}</span>
               </div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4 mb-6">
               <div>
-                <FloatingInput id={fieldId("name")} label="Контактное лицо" autoComplete="name"
+                <FloatingInput id={fieldId("name")} label={tr("Контактное лицо")} autoComplete="name"
                   value={selection.name}
                   onChange={(e) => update("name", e.target.value)}
-                  placeholder="Ваше имя"
+                  placeholder={tr("Ваше имя")}
                 />
               </div>
               <div>
-                <FloatingInput id={fieldId("phone")} label="Телефон / WhatsApp *" type="tel" autoComplete="tel"
+                <FloatingInput id={fieldId("phone")} label={tr("Телефон / WhatsApp *")} type="tel" autoComplete="tel"
                   value={selection.phone}
                   onChange={(e) => update("phone", e.target.value)}
                   placeholder="+7 7__ ___ __ __"
@@ -576,7 +572,7 @@ export default function CostCalculator() {
             </div>
 
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
+              href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={openWhatsApp}
@@ -588,18 +584,16 @@ export default function CostCalculator() {
                 className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-extrabold py-6 h-auto text-base md:text-lg rounded-lg"
               >
                 <MessageCircle className="w-6 h-6 mr-3" />
-                Отправить заявку в WhatsApp
-              </Button>
+                {tr("Отправить заявку в WhatsApp")}</Button>
             </a>
 
-            <p className="text-xs text-gray-500 text-center mt-3">Кнопка откроет подготовленное сообщение в WhatsApp. Отправьте его, чтобы согласовать стоимость диагностики и выезда.</p>
+            <p className="text-xs text-gray-500 text-center mt-3">{tr("Кнопка откроет подготовленное сообщение в WhatsApp. Отправьте его, чтобы согласовать стоимость диагностики и выезда.")}</p>
 
             <div className="mt-7 flex flex-wrap justify-between gap-3">
-              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">← Назад</Button>
+              <Button variant="ghost" onClick={goBack} className="text-gray-400 hover:text-white hover:bg-[#3A3A3A]">{tr("← Назад")}</Button>
               <Button variant="outline" onClick={reset} className="border-[#3A3A3A] text-gray-300 hover:bg-[#3A3A3A] hover:text-white">
                 <RotateCcw className="w-4 h-4 mr-2" />
-                Начать заново
-              </Button>
+                {tr("Начать заново")}</Button>
             </div>
           </div>
         )}

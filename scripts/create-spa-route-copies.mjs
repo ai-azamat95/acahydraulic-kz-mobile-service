@@ -2,12 +2,15 @@ import catalogSections from "../shared/catalog-sections.json" with { type: "json
 import catalogContentRevisions from "../shared/catalog-content-revisions.json" with { type: "json" };
 import catPumpArticle from "../shared/cat-pump-repair-article.json" with { type: "json" };
 import fs from 'node:fs';
+import supplierContact from '../shared/supplier-contact.json' with { type: 'json' };
+import {mainLocales,mainPagePaths,mainLocaleHref,mainLocalePath,mainLocaleTags} from '../shared/main-locales.mjs';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { articles, articleForRoute, articleList, articleSchema, renderArticle } from './seo-article-content.mjs';
 import { compactSeoDescription, formatSeoTitle } from '../shared/seo-meta.mjs';
 import { buildBrandClient } from './build-brand-client.mjs';
+import { mainPageStyles } from './lib/main-page-styles.mjs';
 
 const outDir = path.resolve('dist/public');
 const indexPath = path.join(outDir, 'index.html');
@@ -40,7 +43,13 @@ if (!fs.existsSync(indexPath)) {
   throw new Error(`Missing ${indexPath}. Run build first.`);
 }
 
-const indexHtml = fs.readFileSync(indexPath, 'utf8');
+// Rebuilding from an already rendered home must remain idempotent. Each page
+// receives only the alternates supplied by its own renderer.
+const indexHtml = fs.readFileSync(indexPath, 'utf8')
+  .replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '')
+  .replace(/<link\b(?=[^>]*\bdata-main-page-css\b)[^>]*>\s*/gi, '');
+const manifestPath = path.join(outDir, '.vite/manifest.json');
+const pageManifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 let sitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
 if (sitemap) {
   // Keep known content revisions for these entries, not the legacy common date.
@@ -68,7 +77,8 @@ for (const route of ['payment', 'offer', 'sitemap']) {
 }
 if (sitemap) fs.writeFileSync(sitemapPath, sitemap);
 const locs = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+\/([^<]*)<\/loc>/g)].map((m) => m[1]);
-const routes = new Set(['404', 'privacy', 'terms', 'payment', 'offer', 'delivery-and-returns', 'cart', 'checkout']);
+const routes = new Set(['404', 'privacy', 'terms', 'payment', 'offer', 'delivery-and-returns', 'cart', 'checkout', ...Object.values(supplierContact.locales).map(item => item.path.replace(/^\/|\/$/g, ''))]);
+for(const locale of mainLocales.filter(item=>item!=='ru'))for(const page of mainPagePaths)routes.add(mainLocaleHref(page,locale).replace(/^\/|\/$/g,''));
 
 for (const raw of locs) {
   const route = raw.replace(/^\/+|\/+$/g, '');
@@ -455,10 +465,12 @@ function withRouteHead(html, route) {
   let out = html;
   const renderedArticle = renderStaticPage(route);
   if (renderedArticle) {
+    const pageCss = mainPageStyles(pageManifest, mainLocalePath(routePath).path, indexHtml)
+      .map(href => `<link data-main-page-css rel="stylesheet" href="${escapeAttr(href)}">`).join('\n');
     out = out.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
       .replace(/<meta(?=[^>]*\b(?:name|property)=["'](?:description|keywords|robots|language|author|og:[^"']+|twitter:[^"']+)["'])[^>]*>/gi, '')
       .replace(/<link(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, '')
-      .replace('</head>', `${renderedArticle.head.replace('<script ', '<script data-static-page-schema ')}\n</head>`);
+      .replace('</head>', `${pageCss}\n${renderedArticle.head.replace('<script ', '<script data-static-page-schema ')}\n</head>`);
     return replaceRootContent(out, renderedArticle.body).replace('</body>', `${renderedArticle.seed || ''}\n</body>`);
   }
   if (route === '404' || route === 'cart' || route === 'checkout') {
@@ -519,9 +531,27 @@ for (const route of routes) {
   // Keep the standalone Parker selection pages copied by Vite.
   if (/^parker(?:\/|$)/.test(route) && fs.existsSync(path.join(dir, 'index.html'))) continue;
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), withRouteHead(indexHtml, route));
+  let routeHtml = withRouteHead(indexHtml, route);
+  const mainLocale=mainLocalePath('/'+route);
+  if(mainPagePaths.includes(mainLocale.path))routeHtml=routeHtml.replace(/<html\b[^>]*>/,`<html lang="${mainLocaleTags[mainLocale.locale]}">`);
+  if(mainLocale.locale==='zh')routeHtml=routeHtml.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>/gi,'').replace(/<noscript>\s*<\/noscript>/g,'');
+  if (mainLocale.path === '/suppliers/') {
+    routeHtml = routeHtml.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>/gi, '').replace(/<noscript>\s*<\/noscript>/g, '');
+  }
+  fs.writeFileSync(path.join(dir, 'index.html'), routeHtml);
 }
 
 // GitHub Pages SPA fallback for unknown routes.
 fs.writeFileSync(path.join(outDir, '404.html'), withRouteHead(indexHtml, '404'));
 console.log(`Created ${routes.size} route copies from sitemap with SEO head metadata.`);
+
+// Direct supplier contacts have no account or form backend.
+fs.writeFileSync(path.join(outDir, "sitemap-suppliers.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.values(supplierContact.locales).map(item => `<url><loc>${baseUrl}${item.path}</loc></url>`).join("")}</urlset>`);
+
+const localizedMainPages=mainPagePaths.filter(page=>page!=='/suppliers/');
+fs.writeFileSync(path.join(outDir,'sitemap-main-locales.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${localizedMainPages.flatMap(page=>mainLocales.map(locale=>`<url><loc>${baseUrl}${mainLocaleHref(page,locale)}</loc>${mainLocales.map(other=>`<xhtml:link rel="alternate" hreflang="${mainLocaleTags[other]}" href="${baseUrl}${mainLocaleHref(page,other)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}${page}"/></url>`)).join('')}</urlset>`);
+const robotsPath=path.join(outDir,'robots.txt');
+if(fs.existsSync(robotsPath)){
+  const robots=fs.readFileSync(robotsPath,'utf8'),line=`Sitemap: ${baseUrl}/sitemap-main-locales.xml`;
+  if(!robots.includes(line))fs.writeFileSync(robotsPath,robots.trimEnd()+'\n'+line+'\n');
+}

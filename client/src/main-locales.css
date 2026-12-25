@@ -1,0 +1,61 @@
+.main-language-menu,.main-sections-menu{position:relative;color:inherit}
+.main-language-menu>summary,.main-sections-menu>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;white-space:nowrap}
+.main-language-menu>summary:after,.main-sections-menu>summary:after{content:'⌄';margin-left:5px}
+.main-language-menu>summary::-webkit-details-marker,.main-sections-menu>summary::-webkit-details-marker{display:none}
+.main-language-menu>summary:focus-visible,.main-sections-menu>summary:focus-visible{outline:2px solid #ffc000;outline-offset:2px}
+.main-language-popover{position:absolute;top:100%;right:0;z-index:100;width:230px;max-width:calc(100vw - 24px);padding:8px;border:1px solid #ffffff30;border-radius:5px;background:#171c22;color:#fff;box-shadow:0 12px 25px #0006}
+.main-sections-menu .main-language-popover{left:0;right:auto}
+.main-language-popover nav{display:grid;grid-template-columns:1fr;gap:2px}
+.main-language-popover a,.main-language-links>a{display:flex;align-items:center;min-height:44px;padding:8px 10px;color:inherit;text-decoration:none;font-size:13px}
+.main-language-popover a:hover,.main-language-popover a:focus-visible,.main-language-links a[aria-current=page]{background:#ffffff13;color:#ffc000}
+.main-language-popover .main-language-links{border-bottom:1px solid #ffffff25;padding-bottom:6px;margin-bottom:6px}
+.main-language-links{display:flex;flex-wrap:wrap;gap:4px}
+.home-header .main-language-menu{display:none}
+@media(min-width:768px){.home-header .main-language-menu{display:block}}
+@media(max-width:767px){.main-sections-menu>summary{font-size:11px;padding:4px 5px}.aca-quick-nav .main-language-popover a{justify-content:flex-start;font-size:13px!important;padding:8px 10px!important}.main-language-popover .main-language-links{display:grid}}
+html[lang=zh-CN] .font-bebas{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:0}
+.main-wechat-contact{padding:2rem;background:#1a1a1a;border:1px solid #ffffff1a;border-radius:2px;overflow-wrap:anywhere;color:#9ca3af}
+.main-wechat-contact h2{font-size:1.5rem;color:#fff;margin-bottom:1rem}
+.main-wechat-contact p{margin:.75rem 0;line-height:1.6}
+.main-wechat-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.main-wechat-actions>a,.main-wechat-actions>button,.main-wechat-contact summary{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .9rem;border:1px solid #ffffff30;border-radius:3px;color:#ffc000;cursor:pointer}
+.main-wechat-contact details img{display:block;width:100%;max-width:300px;height:auto;margin-top:1rem;background:white}
+.main-wechat-actions :focus-visible,.main-wechat-contact summary:focus-visible{outline:2px solid #ffc000;outline-offset:3px}
+.main-original-notice{margin:0;padding:1rem max(1rem,calc((100vw - 1200px)/2));background:#111;color:#aeb4bd;font-size:.8rem;line-height:1.6;border-top:1px solid #ffffff1a}
+@media(max-width:767px){.main-sections-menu .main-language-popover{left:50%;right:auto;transform:translateX(-50%)}}
+
+/* Approved existing navigation, without the local account preview entry. */
+.aca-quick-nav>div{display:flex;align-items:center;gap:20px}
+.aca-quick-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;color:inherit;text-decoration:none}
+.aca-quick-nav a:focus-visible,.main-supplier-links a:focus-visible{outline:2px solid #ffc000;outline-offset:2px}
+.aca-quick-nav__supplier{flex-direction:column;align-items:flex-start!important;line-height:1.1}
+.aca-quick-nav__supplier strong{color:#ffc000;font-size:12px}
+.aca-quick-nav__supplier small{font-size:10px;color:#d4d4d4;margin-top:3px}
+.aca-quick-nav a[href="/catalog/"]{color:#ffc000}
+.main-supplier-links{display:none;align-items:center;white-space:nowrap}
+.main-supplier-link{min-height:44px;display:flex;flex-direction:column;justify-content:center;border-inline:1px solid #ffffff30;padding-inline:16px;line-height:1.2;text-decoration:none}
+.main-supplier-link strong{color:#ffc000;font-size:13px}
+.main-supplier-link small{font-size:10px;color:#ddd}
+@media(min-width:1280px){.main-supplier-links{display:flex}.site-quick-nav-home{display:none!important}}
+@media(max-width:767px){.aca-quick-nav>div{display:grid!important;grid-template-columns:.85fr .85fr .8fr 1.35fr;gap:0!important;padding-inline:8px!important}.aca-quick-nav a{min-width:0;padding:4px 5px!important;font-size:11px!important;line-height:1.1}.site-quick-nav-home>div{grid-template-columns:1fr 1fr 1.25fr!important}.site-quick-nav-home .aca-quick-nav__home{display:none}.aca-quick-nav__supplier{border-left:1px solid #ffffff30}.aca-quick-nav__supplier strong{font-size:11px}.aca-quick-nav__supplier small{font-size:9px}}
+
+.supplier-page{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:#eee;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+.supplier-page *{box-sizing:border-box}
+.supplier-header{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:72px;border-bottom:1px solid #ffffff25}
+.supplier-header img{display:block;max-width:124px;height:32px}
+.supplier-header nav{display:flex;flex-wrap:wrap;gap:4px}
+.supplier-header nav a{display:flex;align-items:center;min-height:44px;padding:8px 10px;color:#ddd;font-size:13px;text-decoration:none}
+.supplier-header nav a[aria-current=page]{background:#ffc000;color:#111;border-radius:4px}
+.supplier-heading{padding:20px 0}
+.supplier-heading>p:first-child{color:#d9b65e;font-size:12px}
+.supplier-heading h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px}
+.supplier-heading>p:last-child{color:#ccc;font-size:15px;line-height:1.6;max-width:850px}
+.supplier-columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:18px}
+.supplier-columns>section{min-width:0}
+.supplier-direct{padding:2rem;background:#1a1a1a;border:1px solid #ffffff1a;border-radius:2px}
+.supplier-direct h2{font-size:1.5rem;margin-bottom:1rem}
+.supplier-direct p{color:#c0c7ce;line-height:1.6;margin:.75rem 0}
+.supplier-direct>a{display:flex;align-items:center;min-height:44px;margin:12px 0;padding:10px 14px;border:1px solid #ffffff30;border-radius:3px;color:#ffc000;text-decoration:none;overflow-wrap:anywhere}
+.supplier-direct .supplier-note{font-size:13px}
+.supplier-page :focus-visible{outline:2px solid #ffc000;outline-offset:3px}
+@media(max-width:767px){.supplier-page{padding:0 12px 28px}.supplier-header{gap:8px}.supplier-header img{max-width:104px;height:auto}.supplier-header nav{gap:0;justify-content:flex-end}.supplier-header nav a{font-size:11px;padding:8px 6px}.supplier-heading{padding:16px 0}.supplier-heading h1{font-size:25px}.supplier-columns{grid-template-columns:1fr;gap:12px}.supplier-direct,.supplier-columns .main-wechat-contact{padding:18px}}

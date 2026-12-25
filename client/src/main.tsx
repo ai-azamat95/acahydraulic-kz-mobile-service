@@ -12,6 +12,9 @@ import "./index.css";
 import "./brand-catalog.css";
 import "./components/aca-landing-visual.css";
 import "./home.css";
+import "./main-locales.css";
+import {initializeMainLocale} from './lib/mainLocale';
+import {mainLocalePath} from '@shared/main-locales.mjs';
 import "./i18n";
 
 installVitePreloadRecovery();
@@ -90,6 +93,8 @@ if (typeof window !== "undefined" && window.location.pathname === "/") {
   }
 }
 
+async function mountMainApp() {
+await initializeMainLocale(mainLocalePath(window.location.pathname).locale);
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
@@ -99,3 +104,11 @@ createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </trpc.Provider>
 );
+}
+void mountMainApp().catch(() => {
+  // Keep the already translated static document if its locale chunk failed.
+  const locale=mainLocalePath(window.location.pathname).locale;
+  const message={ru:'Не удалось загрузить интерактивные функции. Обновите страницу.',en:'Interactive features could not load. Reload this page.',kk:'Интерактивті мүмкіндіктер жүктелмеді. Бетті жаңартыңыз.',zh:'互动功能未能加载，请刷新页面。'}[locale];
+  const note=document.createElement('p');note.setAttribute('role','alert');note.textContent=message;
+  document.getElementById('root')?.prepend(note);
+});

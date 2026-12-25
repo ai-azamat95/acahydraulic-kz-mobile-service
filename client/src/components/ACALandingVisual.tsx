@@ -1,3 +1,4 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { useEffect, useRef, type ReactNode } from "react";
 import visuals from "@shared/aca-landing-visuals.json";
 import { publicAsset } from "@/lib/assets";
@@ -57,14 +58,14 @@ export default function ACALandingVisual({ variant, language = "ru", children }:
   return (
     <div className={`aca-landing-visual aca-landing-visual--${variant}`} data-aca-landing-visual={variant}>
       <img className="aca-landing-visual__photo" src={publicAsset(data.photo)} alt="" fetchPriority="high" decoding="async" />
-      <div className="aca-landing-visual__copy">{children}</div>
-      <small className="aca-landing-visual__credit">{wording.photo}: {language === "ru" ? data.credit : variant === "repair" ? "Hitachi 330 5G" : "SANY SY365H"}</small>
-      <a ref={link} href={data.caseHref} className="aca-landing-visual__case" aria-label={`${wording.caseLink}: ${data.caseTitle}`}>
+      <div className="aca-landing-visual__copy">{tr(children)}</div>
+      <small className="aca-landing-visual__credit">{tr(wording.photo)}: {tr(language === "ru" ? data.credit : variant === "repair" ? "Hitachi 330 5G" : "SANY SY365H")}</small>
+      <a ref={link} href={localizedHref(data.caseHref)} className="aca-landing-visual__case" aria-label={`${tr(wording.caseLink)}: ${tr(data.caseTitle)}`}>
         <span className="aca-landing-visual__media">
           <video ref={player} muted playsInline loop preload="none" poster={publicAsset(data.poster)} aria-hidden="true" />
           <span className="aca-landing-visual__play" aria-hidden="true">▶</span>
         </span>
-        <span className="aca-landing-visual__caption"><small>{wording.work}</small><strong>{data.caseTitle}</strong>{language === "ru" && <span>{data.caseDetail}</span>}</span>
+        <span className="aca-landing-visual__caption"><small>{tr(wording.work)}</small><strong>{tr(data.caseTitle)}</strong>{language === "ru" && <span>{tr(data.caseDetail)}</span>}</span>
       </a>
     </div>
   );

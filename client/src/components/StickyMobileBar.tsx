@@ -1,3 +1,4 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { Phone } from "lucide-react";
 import { useTikTokContact } from "@/hooks/useTikTokEvents";
 
@@ -14,12 +15,11 @@ export default function StickyMobileBar({ variant }: { variant?: "home" }) {
           className="flex-1 bg-black text-white flex items-center justify-center gap-2 py-4 font-bebas text-[16px] uppercase tracking-wide hover:bg-gray-900 transition-colors"
         >
           <Phone size={20} />
-          Позвонить
-        </a>
+          {tr("Позвонить")}</a>
         
         {/* WhatsApp Button */}
         <a 
-          href="https://wa.me/77714177925?text=Здравствуйте,%20нужен%20выездной%20ремонт%20гидравлики"
+          href={localizedHref("https://wa.me/77714177925?text=Здравствуйте,%20нужен%20выездной%20ремонт%20гидравлики")}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-1 bg-[#25D366] text-white flex items-center justify-center gap-2 py-4 font-bebas text-[16px] uppercase tracking-wide hover:bg-[#20BA5A] transition-colors"

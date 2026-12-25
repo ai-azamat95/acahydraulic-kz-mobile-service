@@ -1,11 +1,12 @@
+import {tr} from '@/lib/mainText';
 import geography from './geography.json';
 
 export function ServiceMap() {
   const astana = geography.cities[0];
   return <figure className="home-map">
     <svg viewBox="0 0 660 425" role="img" aria-labelledby="home-map-title home-map-desc">
-      <title id="home-map-title">Выезд из Астаны по Казахстану и в Бишкек</title>
-      <desc id="home-map-desc">Схематические направления выездов, не автомобильные маршруты. Бишкек находится в Кыргызстане.</desc>
+      <title id="home-map-title">{tr("Выезд из Астаны по Казахстану и в Бишкек")}</title>
+      <desc id="home-map-desc">{tr("Схематические направления выездов, не автомобильные маршруты. Бишкек находится в Кыргызстане.")}</desc>
       <defs><linearGradient id="map-metal" x2="0.3" y2="1"><stop stopColor="#343a3b"/><stop offset="1" stopColor="#14191d"/></linearGradient></defs>
       <g fill="url(#map-metal)" stroke="#756443" strokeWidth="1.2">{geography.kazakhstan.map((d,i)=><path d={d} key={i}/>)}</g>
       <g fill="#202527" stroke="#545654">{geography.kyrgyzstan.map((d,i)=><path d={d} key={i}/>)}</g>
@@ -13,10 +14,10 @@ export function ServiceMap() {
       {geography.cities.map((city,i)=><g key={city.name} data-city={city.name}>
         <circle cx={city.x} cy={city.y} r={i===0?5:2.8} fill="#b49b65"/>
         {i===0&&<circle cx={city.x} cy={city.y} r="11" fill="none" stroke="#a78a53"/>}
-        <text x={city.name === 'Усть-Каменогорск' ? 645 : city.name === 'Кокшетау' ? city.x-12 : city.x+city.dx} y={city.name === 'Кокшетау' ? city.y+12 : city.name === 'Караганда' ? city.y-5 : city.name === 'Бишкек' ? city.y+54 : city.y+city.dy} textAnchor={city.name === 'Усть-Каменогорск' || city.name === 'Кокшетау' ? 'end' : 'start'} className={i===0?'home-map-origin':''}>{city.name}</text>
+        <text x={city.name === 'Усть-Каменогорск' ? 645 : city.name === 'Кокшетау' ? city.x-12 : city.x+city.dx} y={city.name === 'Кокшетау' ? city.y+12 : city.name === 'Караганда' ? city.y-5 : city.name === 'Бишкек' ? city.y+54 : city.y+city.dy} textAnchor={city.name === 'Усть-Каменогорск' || city.name === 'Кокшетау' ? 'end' : 'start'} className={i===0?'home-map-origin':''}>{tr(city.name)}</text>
       </g>)}
     </svg>
-    <figcaption>Линии показывают направления выездов, не дорожные маршруты.</figcaption>
+    <figcaption>{tr("Линии показывают направления выездов, не дорожные маршруты.")}</figcaption>
   </figure>;
 }
 
@@ -30,7 +31,7 @@ const groups = [
 export function SupplyGlobe() {
   return <figure className="home-globe">
     <svg viewBox="0 0 600 540" role="img" aria-labelledby="globe-title">
-      <title id="globe-title">Направления поставок в Казахстан, вид на Евразию</title>
+      <title id="globe-title">{tr("Направления поставок в Казахстан, вид на Евразию")}</title>
       <defs>
         <radialGradient id="sphere" cx="35%" cy="27%" r="76%"><stop stopColor="#454b4d"/><stop offset=".55" stopColor="#242b2f"/><stop offset="1" stopColor="#080b0e"/></radialGradient>
         <radialGradient id="shade" cx="32%" cy="25%" r="78%"><stop stopColor="#b1b7b8" stopOpacity=".09"/><stop offset=".6" stopColor="#000" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".85"/></radialGradient>
@@ -52,10 +53,10 @@ export function SupplyGlobe() {
           <path d="M390 325 Q380 220 306 193"/>
         </g>
         <circle cx="306" cy="193" r="5" fill="#c19a48"/>
-        <text x="306" y="220" textAnchor="middle" fill="#ddd5c3" fontSize="20" stroke="#15191d" strokeWidth="3" paintOrder="stroke">Казахстан</text>
+        <text x="306" y="220" textAnchor="middle" fill="#ddd5c3" fontSize="20" stroke="#15191d" strokeWidth="3" paintOrder="stroke">{tr("Казахстан")}</text>
       </g>
     </svg>
-    <div className="supply-labels">{groups.map(([region,...brands],i)=><div className={`supply-label supply-${i}`} key={region}><strong>{region}</strong>{brands.map(line=><span key={line}>{line}</span>)}</div>)}</div>
-    <figcaption>Направления поставок и ассортимент, не страна производства каждой детали и не заявление об официальном дилерстве.</figcaption>
+    <div className="supply-labels">{groups.map(([region,...brands],i)=><div className={`supply-label supply-${i}`} key={region}><strong>{tr(region)}</strong>{brands.map(line=><span key={line}>{tr(line)}</span>)}</div>)}</div>
+    <figcaption>{tr("Направления поставок и ассортимент, не страна производства каждой детали и не заявление об официальном дилерстве.")}</figcaption>
   </figure>;
 }

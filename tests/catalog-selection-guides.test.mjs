@@ -89,7 +89,7 @@ test('React uses the same selection data as the static catalogue pages', () => {
   assert.ok(guide >= 0 && earlyPumpResults >= 0 && regularResults >= 0);
   assert.ok(earlyPumpResults < guide, 'the hydraulic pump category shows its results before the guide');
   assert.ok(guide < regularResults, 'other landings retain the guide before the results');
-  assert.match(ui, /const isPumpCategory = categoryLanding\?\.id === "hydraulic-pumps"/);
+  assert.match(ui, /const isPumpCategory = categoryLanding\?\.id === "hydraulic-pumps" \|\| \(translatedRoot&&category==='hydraulic-pumps'\)/);
   assert.ok(ui.includes('isLandingPage && selectionGuide'));
 });
 

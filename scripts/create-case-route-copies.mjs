@@ -22,7 +22,7 @@ if (!fs.existsSync(sitemapPath)) {
   process.exit(0);
 }
 
-const indexHtml = fs.readFileSync(indexPath, 'utf8');
+const indexHtml = fs.readFileSync(indexPath, 'utf8').replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '');
 const sitemap = fs.readFileSync(sitemapPath, 'utf8').replace(
   /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g,
   `<lastmod>${catalogContentRevisions.sitewideSeo.modifiedDate}</lastmod>`,

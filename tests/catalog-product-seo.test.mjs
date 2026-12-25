@@ -342,7 +342,7 @@ test('static product pages place optional price notes below the price as escaped
     const publicDir = path.join(root, 'dist/public');
     const catalogDir = path.join(publicDir, 'catalog-data');
     fs.mkdirSync(catalogDir, { recursive: true });
-    fs.writeFileSync(path.join(publicDir, 'index.html'), '<!doctype html><html><head><title>ACA</title></head><body><div id="root"></div></body></html>');
+    fs.writeFileSync(path.join(publicDir, 'index.html'), '<!doctype html><html><head><title>ACA</title><link rel="alternate" hrefLang="en" href="https://acahydraulic.kz/en/"><link rel="alternate" hreflang="x-default" href="https://acahydraulic.kz/"></head><body><div id="root"></div></body></html>');
     fs.writeFileSync(path.join(catalogDir, 'manifest.json'), JSON.stringify({ chunkCount: 1, importedAt: '2026-10-17T00:00:00Z' }));
     const note = 'Расчётная цена <уточнить> & "согласовать" \'до оплаты\'.';
     const escapedNote = 'Расчётная цена &lt;уточнить&gt; &amp; &quot;согласовать&quot; &#39;до оплаты&#39;.';
@@ -358,6 +358,7 @@ test('static product pages place optional price notes below the price as escaped
 
     for (const product of cases) {
       const html = fs.readFileSync(path.join(publicDir, 'catalog', product.handle, 'index.html'), 'utf8');
+      assert.doesNotMatch(html, /<link\b[^>]*hreflang=/i, 'untranslated product must not inherit main-page alternates');
       if (product.catalogPriceNote) {
         assert.match(html, /<p><strong>Цена [^<]+<\/strong><\/p>\s*<p data-catalog-price-note>/, product.handle);
         assert.ok(html.includes(`<p data-catalog-price-note>${escapedNote}</p>`), product.handle);

@@ -1,6 +1,7 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Pause, Play, X } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link } from "@/components/MainLink";
 import { publicAsset } from '@/lib/assets';
 import { COOKIE_CONSENT_EVENT, getStoredCookieConsent } from '@/lib/cookieConsent';
 import './home-case-carousel.css';
@@ -136,16 +137,16 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
   };
 
   return (
-    <aside className="home-case-carousel" aria-label="Наши работы">
+    <aside className="home-case-carousel" aria-label={tr("Наши работы")}>
       <div className="home-case-carousel-media">
         <div className="home-case-carousel-controls">
-          <button className="home-case-carousel-close" type="button" aria-label="Закрыть" onClick={onDismiss}>
+          <button className="home-case-carousel-close" type="button" aria-label={tr("Закрыть")} onClick={onDismiss}>
             <X aria-hidden="true" />
           </button>
           <button
             className="home-case-carousel-playback"
             type="button"
-            aria-label={wantsPlayback ? 'Пауза' : 'Воспроизвести'}
+            aria-label={tr(wantsPlayback ? 'Пауза' : 'Воспроизвести')}
             onClick={togglePlayback}
           >
             {wantsPlayback ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
@@ -168,16 +169,16 @@ function CasePlayer({ onDismiss }: { onDismiss: () => void }) {
         />
         <Link
           className="home-case-carousel-video-link"
-          href={clip.href}
-          aria-label={`Смотреть кейс: ${clip.title}`}
+          href={localizedHref(clip.href)}
+          aria-label={tr("Смотреть кейс: {{0}}",{0:(clip.title)})}
           onFocus={pause}
         />
       </div>
       <div className="home-case-carousel-caption">
-        <p><strong>{clip.title}</strong><span>{clip.detail}</span></p>
-        <Link href={clip.href} aria-label="Смотреть кейс" onFocus={pause} onPointerEnter={pause}>
-          <span className="home-case-carousel-link-full">Смотреть кейс</span>
-          <span className="home-case-carousel-link-short" aria-hidden="true">Кейс</span>
+        <p><strong>{tr(clip.title)}</strong><span>{tr(clip.detail)}</span></p>
+        <Link href={localizedHref(clip.href)} aria-label={tr("Смотреть кейс")} onFocus={pause} onPointerEnter={pause}>
+          <span className="home-case-carousel-link-full">{tr("Смотреть кейс")}</span>
+          <span className="home-case-carousel-link-short" aria-hidden="true">{tr("Кейс")}</span>
           <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>

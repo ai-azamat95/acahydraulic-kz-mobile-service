@@ -10,7 +10,7 @@ if (!fs.existsSync(indexPath)) {
   throw new Error(`Missing ${indexPath}. Run build first.`);
 }
 
-let html = fs.readFileSync(indexPath, 'utf8');
+let html = fs.readFileSync(indexPath, 'utf8').replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '');
 
 const title = 'ACA Industrial AI — Heavy Equipment Diagnostic Copilot';
 const description =

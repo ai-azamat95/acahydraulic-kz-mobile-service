@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
+import {CatalogMainBuildContext,readCatalogMainSeed} from '@/lib/catalogMainSeed';
 
 import "@/catalog-mobile.css";
 import "@/catalog-performance.css";
@@ -36,9 +37,11 @@ function versioned(url: string, importedAt?: string) {
 }
 
 export function useCatalogIndex(scopeCategory?: string) {
+  const contextSeed=useContext(CatalogMainBuildContext);
+  const [mainSeed]=useState(()=>contextSeed||readCatalogMainSeed());
   const [products, setProducts] = useState<CatalogIndexProduct[]>([]);
-  const [productCount, setProductCount] = useState(0);
-  const [categorySummary, setCategorySummary] = useState<CatalogCategorySummary>({});
+  const [productCount, setProductCount] = useState(mainSeed?.productCount||0);
+  const [categorySummary, setCategorySummary] = useState<CatalogCategorySummary>(mainSeed?.categorySummary||{});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -60,8 +63,8 @@ export function useCatalogIndex(scopeCategory?: string) {
         setError(false);
         setComplete(false);
         setProducts([]);
-        setProductCount(0);
-        setCategorySummary({});
+        setProductCount(mainSeed?.productCount||0);
+        setCategorySummary(mainSeed?.categorySummary||{});
 
         const manifest = await fetchJson<CatalogManifest>(
           "/catalog-data/manifest.json",
@@ -190,7 +193,7 @@ export function useCatalogIndex(scopeCategory?: string) {
     };
   }, [attempt, fullIndexRequested, scopeCategory]);
 
-  return { products, productCount, categorySummary, loading, error, complete, loadComplete, retry };
+  return { products, productCount, categorySummary, directorySeed:mainSeed?.directory, loading, error, complete, loadComplete, retry };
 }
 
 export function useCatalogProduct(handle: string) {

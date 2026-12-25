@@ -56,7 +56,7 @@ const xcmgRepairVideo = {
   uploadDate: xcmgRepair.video.uploadDate,
 };
 const sitemapVideos = [...cases, catalogCaseVideo, xcmgCaseVideo, huscoCaseVideo, xcmgRepairVideo];
-const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8').replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '');
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const videoSchema = item => {
   const url = `${base}/cases/${item.slug}/`;

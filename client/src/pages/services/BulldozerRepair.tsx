@@ -261,7 +261,7 @@ export default function BulldozerRepair() {
             </p>
             <Button 
               onClick={() => setIsFormOpen(true)}
-              className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-xl h-16 px-12 rounded uppercase tracking-wide"
+              className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-xl min-h-16 h-auto py-3 px-12 rounded uppercase tracking-wide max-w-full whitespace-normal leading-tight"
             >
               Заказать выезд инженера
             </Button>

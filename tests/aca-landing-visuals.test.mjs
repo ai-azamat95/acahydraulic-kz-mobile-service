@@ -20,7 +20,7 @@ test('landing background and case clips are local, linked and within their size 
 
 test('browser video is deferred and retains an accessible, direct case link', () => {
   const jsx = read('client/src/components/ACALandingVisual.tsx');
-  assert.match(jsx, /href=\{data.caseHref\}/);
+  assert.match(jsx, /href=\{localizedHref\(data.caseHref\)\}/);
   assert.match(jsx, /IntersectionObserver/);
   assert.match(jsx, /prefers-reduced-motion/);
   assert.match(jsx, /saveData/);

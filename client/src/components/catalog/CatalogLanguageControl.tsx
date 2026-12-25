@@ -1,6 +1,7 @@
+import {MainLanguageMenu} from '@/components/MainLanguageMenu';
 import type { CatalogLanguage } from "@/content/partsCatalog";
 
-export function CatalogLanguageControl({ language, onChange }: { language: CatalogLanguage; onChange: (language: CatalogLanguage) => void }) {
+function LegacyCatalogLanguageControl({ language, onChange }: { language: CatalogLanguage; onChange: (language: CatalogLanguage) => void }) {
   return (
     <>
       <label className="sm:hidden">
@@ -26,4 +27,8 @@ export function CatalogLanguageControl({ language, onChange }: { language: Catal
       </div>
     </>
   );
+}
+
+export function CatalogLanguageControl(props:{language?:CatalogLanguage;onChange?:(language:CatalogLanguage)=>void}={}){
+ return props.language&&props.onChange?<LegacyCatalogLanguageControl language={props.language} onChange={props.onChange}/>:<MainLanguageMenu/>;
 }

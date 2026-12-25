@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import {tr,localizedHref} from '@/lib/mainText';
+import { Link } from "@/components/MainLink";
 import { publicAsset } from "@/lib/assets";
 import { catalogSearchHref } from "@/lib/catalogLinks";
 import { pumpCasePath, pumpOptions } from "@/content/pumpCases";
@@ -43,23 +44,23 @@ export default function PumpSupplyOffers({ offers, language }: { offers: typeof 
   if (!offers.length) return null;
   const t = labels[language];
   return <section id="aca-supply-offers" aria-labelledby="aca-supply-title" className="mb-10 scroll-mt-24">
-    <h2 id="aca-supply-title" className="font-bebas text-3xl font-bold md:text-4xl">{t.title}</h2>
-    <p className="mt-3 max-w-3xl leading-relaxed text-gray-600">{t.intro}</p>
+    <h2 id="aca-supply-title" className="font-bebas text-3xl font-bold md:text-4xl">{tr(t.title)}</h2>
+    <p className="mt-3 max-w-3xl leading-relaxed text-gray-600">{tr(t.intro)}</p>
     <div className="mt-6 grid gap-4 md:grid-cols-3">
       {offers.map(offer => {
         const offerHref = offer.href || `${pumpCasePath}#${offer.caseAnchor}`;
         return <article key={offer.id} data-supply-offer={offer.id} className="flex min-w-0 flex-col rounded-lg border border-gray-200 bg-white text-gray-900 p-4 md:p-5">
-        <Link href={offerHref} aria-label={`${t.details}: ${offer.name}`} className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">
-          <img src={publicAsset(`media/pump-cases/${offer.image}`)} alt={offer.name} width={640} height={640} loading="lazy" className="h-48 w-full rounded bg-gray-100 object-contain" />
+        <Link href={localizedHref(offerHref)} aria-label={`${tr(t.details)}: ${tr(offer.name)}`} className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">
+          <img src={publicAsset(`media/pump-cases/${offer.image}`)} alt={tr(offer.name)} width={640} height={640} loading="lazy" className="h-48 w-full rounded bg-gray-100 object-contain" />
         </Link>
-        <h3 className="mt-4 break-words text-xl font-bold">{offer.name}</h3>
-        <p className="mt-2 text-2xl font-bold text-gray-900">{offer.price || t.quote}</p>
-        <p className="mt-1 text-xs text-gray-600">{offer.price ? t.unit : "SANY SY365H"}</p>
-        <p className="my-4 flex-1 text-sm leading-relaxed text-gray-600">{offer.status[language]}</p>
-        <Link href={offerHref} className="flex min-h-11 items-center justify-center rounded bg-[#FFC000] px-3 py-2 text-center text-sm font-bold text-black hover:bg-[#eab000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]">{t.details}</Link>
-        <Link href={catalogSearchHref(offer.query)} className="mt-2 inline-flex min-h-11 items-center text-sm text-[#8a6100] underline underline-offset-4">{t.find}</Link>
+        <h3 className="mt-4 break-words text-xl font-bold">{tr(offer.name)}</h3>
+        <p className="mt-2 text-2xl font-bold text-gray-900">{tr(offer.price || t.quote)}</p>
+        <p className="mt-1 text-xs text-gray-600">{tr(offer.price ? t.unit : "SANY SY365H")}</p>
+        <p className="my-4 flex-1 text-sm leading-relaxed text-gray-600">{tr(offer.status[language])}</p>
+        <Link href={localizedHref(offerHref)} className="flex min-h-11 items-center justify-center rounded bg-[#FFC000] px-3 py-2 text-center text-sm font-bold text-black hover:bg-[#eab000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]">{tr(t.details)}</Link>
+        <Link href={localizedHref(catalogSearchHref(offer.query))} className="mt-2 inline-flex min-h-11 items-center text-sm text-[#8a6100] underline underline-offset-4">{tr(t.find)}</Link>
       </article>})}
     </div>
-    <p className="mt-4 text-sm leading-relaxed text-gray-600">{t.note}</p>
+    <p className="mt-4 text-sm leading-relaxed text-gray-600">{tr(t.note)}</p>
   </section>;
 }

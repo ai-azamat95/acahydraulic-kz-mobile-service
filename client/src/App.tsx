@@ -11,6 +11,9 @@ import { CartDrawer } from "./components/cart/CartDrawer";
 import { CartProvider } from "./contexts/CartContext";
 import ServiceShowcase from "./components/ServiceShowcase";
 import SiteQuickNav from "./components/SiteQuickNav";
+import {mainBasePath} from '@/lib/mainText';
+import MainOriginalNotice from './components/MainOriginalNotice';
+const Suppliers = lazy(() => import("@/pages/Suppliers"));
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { lazy, Suspense } from "react";
 
@@ -110,13 +113,23 @@ function PageLoader() {
 function AppRoutes() {
   useTikTokPageView();
   const [location] = useLocation();
-  const isServiceDetail = /^\/services\/[^/]+\/?$/.test(location);
+  const isServiceDetail = /^\/services\/[^/]+\/?$/.test(mainBasePath(location));
   return (
     <div className={isServiceDetail ? "service-detail-page" : "contents"}>
     <Suspense fallback={<PageLoader />}>
       <Switch>
+        {['en','kk','zh'].flatMap(locale=>[
+          <Route key={`${locale}-home`} path={`/${locale}`} component={Home} />,
+          <Route key={`${locale}-services`} path={`/${locale}/services`} component={Services} />,
+          <Route key={`${locale}-catalog`} path={`/${locale}/catalog`} component={Catalog} />,
+          <Route key={`${locale}-cases`} path={`/${locale}/cases`} component={Cases} />,
+          <Route key={`${locale}-about`} path={`/${locale}/about`} component={About} />,
+          <Route key={`${locale}-contacts`} path={`/${locale}/contacts`} component={Contacts} />,
+          <Route key={`${locale}-mobile`} path={`/${locale}/services/mobile-repair`} component={MobileRepair} />,
+        ])}
         {Object.entries(legacyRedirects).map(([from, to]) => <Route key={from} path={from}><Redirect to={to} /></Route>)}
         <Route path={"/"} component={Home} />
+        {["/suppliers", "/en/suppliers", "/zh/suppliers", "/kk/suppliers"].map(path => <Route key={path} path={path} component={Suppliers} />)}
         <Route path="/privacy" component={Legal} />
         <Route path="/terms" component={Legal} />
         <Route path="/payment" component={CommercePolicy} />
@@ -199,7 +212,8 @@ function AppRoutes() {
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />
       </Switch>
-      <ServiceShowcase />
+      {mainBasePath(location) !== '/suppliers' && <ServiceShowcase />}
+      <MainOriginalNotice />
     </Suspense>
     </div>
   );
@@ -207,8 +221,9 @@ function AppRoutes() {
 
 function SiteContent() {
   const [location] = useLocation();
-  const onHome = location === "/";
-  const onCatalog = location === "/catalog" || location.startsWith("/catalog/") || (["/dana-spicer", "/parker"].includes(location.replace(/\/$/, "")));
+  const basePath=mainBasePath(location);
+  const onHome = basePath === "/";
+  const onCatalog = basePath === "/catalog" || basePath.startsWith("/catalog/") || (["/dana-spicer", "/parker"].includes(basePath));
 
   return <>
     {!onHome && <SiteQuickNav />}
