@@ -100,7 +100,10 @@ export async function checkCatalogMobileScroll(browser, origin, engineName) {
       assert.equal(await sitemapLink.isVisible(),true,`${engineName} ${width}: sitemap link must be visible in the sections menu`);
       await sitemapLink.click();
       await page.waitForURL(/\/sitemap\/?$/);
-      await page.goBack();
+      await page.waitForLoadState('networkidle');
+      await page.locator('h1').waitFor();
+      await page.goBack({waitUntil:'networkidle'});
+      await page.waitForURL(/\/catalog\/?(?:\?.*)?$/);
       await page.locator('.aca-catalog-header').waitFor();
       await page.evaluate(() => window.scrollTo(0, 0));
       const returned = await geometry();

@@ -260,8 +260,12 @@ export default function Catalog() {
   const routeCategory = partCategories.some((item) => item.id === params.categoryId) ? params.categoryId || "" : "";
   const routeBrand = catalogBrandLandings.find((item) => item.slug === params.brandSlug);
   const routeModel = params.modelSlug ? modelLandingFromSlug(params.modelSlug) : null;
-  const language:CatalogLanguage=currentMainLocale()==='en'?'en':currentMainLocale()==='kk'?'kz':'ru';
-  const translatedRoot=currentMainLocale()!=='ru'&&mainBasePath(location)==='/catalog';
+  const [legacyLanguage, setLegacyLanguage] = useState<CatalogLanguage>('ru');
+  const isMainCatalog = mainBasePath(location) === '/catalog';
+  const language:CatalogLanguage = isMainCatalog
+    ? currentMainLocale()==='en'?'en':currentMainLocale()==='kk'?'kz':'ru'
+    : legacyLanguage;
+  const translatedRoot=currentMainLocale()!=='ru'&&isMainCatalog;
   const [partQuery, setPartQuery] = useState(urlQuery);
   const [brand, setBrand] = useState(routeBrand?.name || "");
   const [machineModel, setMachineModel] = useState(routeModel?.label || "");
@@ -690,7 +694,7 @@ export default function Catalog() {
 
           <div className="flex items-center gap-2">
             <CartButton />
-          <CatalogLanguageControl />
+              {isMainCatalog ? <CatalogLanguageControl /> : <CatalogLanguageControl language={language} onChange={setLegacyLanguage} />}
           </div>
         </div>
       </header>

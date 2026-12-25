@@ -42,9 +42,21 @@ try{
    const scrolled=await page.evaluate(measure);assert(scrolled.header.bottom<0);assert(scrolled.nav.bottom<0);assert(!scrolled.overflow);assert.deepEqual(scrolled.bars,top.bars);
    await page.screenshot({path:`${output}/${engine}-${kind}-${width}-scroll.png`});
    await page.evaluate(()=>scrollTo(0,0));
-   const language=page.getByRole('combobox',{name:'Язык каталога'});
-   if(await language.isVisible()){await language.selectOption('en');await language.selectOption('ru');}
-   else{await page.getByRole('button',{name:'EN',exact:true}).click();await page.getByRole('button',{name:'RU',exact:true}).click();}
+          if(kind==='root'){
+            for(const [locale,expectedPath] of [['en','/en/catalog/'],['ru','/catalog/']]){
+              const menu=page.locator('.main-language-menu:visible').first();
+              await menu.locator('summary').click();
+              const link=menu.locator(`a[hreflang="${locale}"]`);
+              assert.equal(new URL(await link.getAttribute('href'),page.url()).pathname,expectedPath);
+              await Promise.all([page.waitForURL(url=>url.pathname===expectedPath),link.click()]);
+              await page.waitForLoadState('networkidle');
+              assert.equal(await page.locator('html').getAttribute('lang'),locale);
+            }
+          }else{
+            const language=page.getByRole('combobox',{name:'Язык каталога'});
+            if(await language.isVisible()){await language.selectOption('en');await language.selectOption('ru');}
+            else{await page.getByRole('button',{name:'EN',exact:true}).click();await page.getByRole('button',{name:'RU',exact:true}).click();}
+          }
    const refine=page.locator('.aca-refine-toggle');
    if(await refine.isVisible()){await refine.click();assert.equal(await refine.getAttribute('aria-expanded'),'true');await refine.click();}
     await page.locator('.site-quick-nav-catalog .aca-quick-nav__home[href="/"]').click();await page.locator('.home-header').waitFor();

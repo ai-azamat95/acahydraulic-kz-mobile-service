@@ -48,6 +48,7 @@ const expectedFuelCommonRailCount = catalogProducts.filter((product) => (product
 const expectedEngineRebuildKitCount = catalogProducts.filter((product) => (product.categories || [product.category]).includes('engine-rebuild-kits')).length;
 const expectedControllerCount = catalogProducts.filter((product) => (product.categories || [product.category]).includes('controllers')).length;
 const expectedMonitorCount = catalogProducts.filter((product) => (product.categories || [product.category]).includes('monitors')).length;
+const catalogUiLanguages = ['RU', 'KZ', 'EN', 'ZH'];
 const server = http.createServer((req,res) => {
   let file = path.join(root,decodeURIComponent(req.url.split('?')[0]));
   if(!file.startsWith(root + path.sep) && file !== root){res.writeHead(403).end();return;}
@@ -59,12 +60,22 @@ const server = http.createServer((req,res) => {
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 async function selectCatalogLanguage(page, language) {
-  const mobileSelect = page.getByRole('combobox', { name: 'Язык каталога' });
-  if (await mobileSelect.isVisible()) {
-    await mobileSelect.selectOption(language.toLowerCase());
-    return;
-  }
-  await page.getByRole('button', { name: language, exact: true }).click();
+  const locale = { RU: 'ru', KZ: 'kk', EN: 'en', ZH: 'zh-CN' }[language];
+  assert(locale, 'catalogue language must be supported');
+  const prefix = { RU: '', KZ: '/kk', EN: '/en', ZH: '/zh' }[language];
+  const expectedPath = prefix + '/catalog/';
+  const menu = page.locator('.main-language-menu:visible').first();
+  await menu.locator('summary').click();
+  const link = menu.locator(`a[hreflang="${locale}"]`);
+  assert(await link.isVisible(), 'language needs an accessible navigation link');
+  assert.equal(new URL(await link.getAttribute('href'), page.url()).pathname, expectedPath);
+  await Promise.all([
+    page.waitForURL(url => url.pathname === expectedPath),
+    link.click(),
+  ]);
+  await page.waitForLoadState('networkidle');
+  assert.equal(await page.locator('html').getAttribute('lang'), locale, 'language URL must control the document language');
+  await page.locator('.aca-category-card').first().waitFor();
 }
 async function acceptEssentialCookies(page) {
   const essentialCookiesButton = page.getByRole('button', { name: 'Только обязательные' });
@@ -92,7 +103,7 @@ try {
           (expected) => document.querySelector('.aca-category-card[href="/catalog/category/controllers"] .aca-category-count')?.textContent?.replace(/\s/g, '').includes(String(expected)),
           expectedControllerCount,
         );
-        for(const lang of ['RU','KZ','EN']){
+        for(const lang of catalogUiLanguages){
           await selectCatalogLanguage(page, lang);
           assert.equal(await page.locator('.aca-category-card:visible').count(),expectedCategoryCardCount);
           assert.equal(await page.locator('.aca-category-count:visible').count(),expectedCategoryCardCount);
@@ -348,7 +359,7 @@ try {
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'engine product must not overflow mobile viewport');
         }
         assert.deepEqual(errors,[],'runtime errors');
-        results.push({engine:engineName,width,languages:3,categoryLabels:'pass',bannerLayout:'pass',navigation:'pass'});
+        results.push({engine:engineName,width,languages:catalogUiLanguages.length,categoryLabels:'pass',bannerLayout:'pass',navigation:'pass'});
         console.log(JSON.stringify(results.at(-1)));
         await page.close();
       }
@@ -390,7 +401,13 @@ try {
       await journey.waitForLoadState('networkidle');
       await journey.reload({waitUntil:'networkidle'});
       assert.equal(await journey.locator('#catalog-search input').first().inputValue(),'K5V160DT','URL search survives reload');
-      await journey.locator('[data-catalog-back][href="/catalog?q=K5V160DT"]').click();
+      const catalogBack = journey.locator('[data-catalog-back]');
+      assert.equal(await catalogBack.count(), 1, 'category needs one return link to the catalogue');
+      const catalogBackUrl = new URL(await catalogBack.getAttribute('href'), origin);
+      assert.equal(catalogBackUrl.pathname, '/catalog/', 'return link must use the canonical catalogue path');
+      assert.equal(catalogBackUrl.searchParams.get('q'), 'K5V160DT', 'return link must preserve the pump query');
+      await catalogBack.click();
+      assert.equal(new URL(journey.url()).pathname, '/catalog/');
       assert.equal(new URL(journey.url()).searchParams.get('q'),'K5V160DT','category navigation preserves query');
       assert.equal(await journey.locator('#catalog-search input').first().inputValue(),'K5V160DT');
       await journey.locator('#catalog-search input').first().fill('HANDOK');
