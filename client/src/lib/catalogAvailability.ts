@@ -1,4 +1,5 @@
 import type { CatalogCopy, CatalogLanguage } from "@/content/partsCatalog";
+import {tr} from './mainText';
 
 type QuickSearchProduct = {
   ownerInventory?: {
@@ -18,8 +19,8 @@ export function catalogQuickSearchStatus(
   language: CatalogLanguage
 ) {
   if (product.ownerInventory?.availability === "in_stock") {
-    return `${copy.inStock} · ${copy.priceOnRequest}`;
+    return `${tr(copy.inStock)} · ${tr(copy.priceOnRequest)}`;
   }
 
-  return preorderStatus[language];
+  return tr(preorderStatus[language]);
 }

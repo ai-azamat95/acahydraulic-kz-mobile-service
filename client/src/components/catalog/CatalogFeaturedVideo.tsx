@@ -1,6 +1,7 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Pause, Play, SkipForward, X } from "lucide-react";
-import { Link } from "wouter";
+import { Link } from "@/components/MainLink";
 import type { CatalogLanguage } from "@/content/partsCatalog";
 import { publicAsset } from "@/lib/assets";
 import { COOKIE_CONSENT_EVENT, getStoredCookieConsent } from "@/lib/cookieConsent";
@@ -107,8 +108,8 @@ export default function CatalogFeaturedVideo({ language }: { language: CatalogLa
   };
 
   return (
-    <section ref={frameRef} className="aca-catalog-featured-video" aria-label={labels.label} data-clip={clip.id} data-dock-dismissed={dockDismissed}>
-      <Link href={clip.href} className="aca-catalog-featured-link" aria-label={`${labels.open}: ${clip[language]} · ${subject}`} onFocus={() => setIntent("pause")}>
+    <section ref={frameRef} className="aca-catalog-featured-video" aria-label={tr(labels.label)} data-clip={clip.id} data-dock-dismissed={dockDismissed}>
+      <Link href={localizedHref(clip.href)} className="aca-catalog-featured-link" aria-label={`${tr(labels.open)}: ${tr(clip[language])} · ${tr(subject)}`} onFocus={() => setIntent("pause")}>
         {showVideo ? (
           <video
             key={clip.id}
@@ -127,18 +128,18 @@ export default function CatalogFeaturedVideo({ language }: { language: CatalogLa
           <img src={poster} width={320} height={568} loading="lazy" decoding="async" alt="" />
         )}
         <span className="aca-catalog-featured-caption" aria-hidden="true">
-          <span className="aca-catalog-featured-subject">{subject}</span>
-          <span className="aca-catalog-featured-name">{clip[language]}<ArrowUpRight /></span>
+          <span className="aca-catalog-featured-subject">{tr(subject)}</span>
+          <span className="aca-catalog-featured-name">{tr(clip[language])}<ArrowUpRight /></span>
         </span>
       </Link>
       <div className="aca-catalog-featured-controls">
-        <button type="button" aria-label={wantsPlay ? labels.pause : labels.play} onClick={toggle}>
+        <button type="button" aria-label={tr(wantsPlay ? labels.pause : labels.play)} onClick={toggle}>
           {wantsPlay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </button>
-        <button type="button" aria-label={labels.next} onClick={next}>
+        <button type="button" aria-label={tr(labels.next)} onClick={next}>
           <SkipForward aria-hidden="true" />
         </button>
-        <button type="button" className="aca-catalog-featured-close" aria-label={labels.close} onClick={closeDock}>
+        <button type="button" className="aca-catalog-featured-close" aria-label={tr(labels.close)} onClick={closeDock}>
           <X aria-hidden="true" />
         </button>
       </div>

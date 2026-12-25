@@ -1,7 +1,19 @@
-import "../client/src/i18n";
+import i18n from "../client/src/i18n";
+import enMain from '../client/src/locales/en/main.json';
+import kkMain from '../client/src/locales/kk/main.json';
+import zhMain from '../client/src/locales/zh/main.json';
+import {bindMainLocale} from '../client/src/lib/mainLocale';
+import {mainLocalePath,mainLocaleTags,mainPagePaths} from '../shared/main-locales.mjs';
+import {tr} from '../client/src/lib/mainText';
+import Catalog from '../client/src/pages/Catalog';
+import {CatalogMainBuildContext} from '../client/src/lib/catalogMainSeed';
+import {getMainCatalogSeed} from './lib/main-catalog-seed.mjs';
+for(const [locale,resource] of Object.entries({en:enMain,kk:kkMain,zh:zhMain}))i18n.addResourceBundle(locale,'main',resource);
 import RegionPage from "../client/src/pages/RegionPage";
 import ServiceShowcase from "../client/src/components/ServiceShowcase";
 import SiteQuickNav from "../client/src/components/SiteQuickNav";
+import MainOriginalNotice from '../client/src/components/MainOriginalNotice';
+import Suppliers from "../client/src/pages/Suppliers";
 import Home from "../client/src/pages/Home";
 import Services from "../client/src/pages/Services";
 import About from "../client/src/pages/About";
@@ -79,6 +91,7 @@ import { getBrandStaticData } from "./lib/brand-static-data.mjs";
 
 const { HelmetProvider } = helmetPackage;
 const pages: Record<string, React.ComponentType> = {
+  "catalog": Catalog,
   "": Home,
   "services": Services,
   "about": About,
@@ -148,8 +161,16 @@ for (const engine of cumminsEngineFamilies) {
 
 // Use the actual page component, so the HTML read by crawlers matches the UI.
 export function renderStaticPage(requestedRoute: string, brandSlug?: string) {
-  const Page = brandSlug ? () => <BrandCatalog slug={brandSlug} /> : requestedRoute.startsWith("regions/") ? RegionPage : pages[requestedRoute];
+  const fullRequestedRoute=requestedRoute;
+  const {locale,path:basePath}=mainLocalePath('/'+requestedRoute);
+  requestedRoute=basePath==='/'?'':basePath.replace(/^\/|\/$/g,'');
+  const supplierPage = basePath === '/suppliers/';
+  const onHome = requestedRoute === "";
+  const inFlow = onHome || Boolean(brandSlug) || /^catalog(?:\/|$)/.test(requestedRoute);
+  const Page = supplierPage ? Suppliers : brandSlug ? () => <BrandCatalog slug={brandSlug} /> : requestedRoute.startsWith("regions/") ? RegionPage : pages[requestedRoute];
   if (!Page) return null;
+  const restoreLocale=bindMainLocale(locale);
+  try {
   const context: any = {};
   // Providers match the app. Rendering only reads the initial state; no event
   // handlers, effects, tracking calls or lead submissions run during the build.
@@ -158,19 +179,23 @@ export function renderStaticPage(requestedRoute: string, brandSlug?: string) {
   const activeBrand = brandCatalogs.find(brand => brand.slug === (brandSlug || embeddedBrand));
   const brandData = activeBrand ? getBrandStaticData() : undefined;
   const client = trpc.createClient({ links: [httpBatchLink({ url: "https://acahydraulic.kz/api/trpc", transformer: superjson })] });
+  const catalogSeed=requestedRoute==='catalog'?getMainCatalogSeed():null;
   const body = renderToString(
     <HelmetProvider context={context}>
       <trpc.Provider client={client} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
       <CartProvider>
       <BrandBuildContext.Provider value={brandData?.datasets || {}}>
-      <Router ssrPath={`/${requestedRoute}`}>
-        <SiteQuickNav />
-        <div className={brandSlug ? undefined : requestedRoute.startsWith("services/") ? "site-quick-nav-offset pt-12 service-detail-page" : "site-quick-nav-offset pt-12"}>
+      <CatalogMainBuildContext.Provider value={catalogSeed}>
+      <Router ssrPath={`/${fullRequestedRoute}`}>
+        {!onHome && <SiteQuickNav />}
+        <div className={inFlow ? undefined : requestedRoute.startsWith("services/") ? "site-quick-nav-offset pt-12 service-detail-page" : "site-quick-nav-offset pt-12"}>
           <Page />
-          {!brandSlug && <ServiceShowcase />}
+                  {!brandSlug && !supplierPage && <ServiceShowcase />}
+          <MainOriginalNotice />
         </div>
       </Router>
+      </CatalogMainBuildContext.Provider>
       </BrandBuildContext.Provider>
       </CartProvider>
       </QueryClientProvider>
@@ -179,23 +204,24 @@ export function renderStaticPage(requestedRoute: string, brandSlug?: string) {
   );
   const { helmet } = context;
   const scripts = helmet.script.toString();
-  const canonical = `https://acahydraulic.kz/${requestedRoute ? requestedRoute + "/" : ""}`;
+  const canonical = `https://acahydraulic.kz/${fullRequestedRoute ? fullRequestedRoute + "/" : ""}`;
   const webpageType = requestedRoute === "about" ? "AboutPage" : requestedRoute === "contacts" ? "ContactPage" : "WebPage";
   const webpage = brandSlug || scripts.includes(`"@type":"${webpageType}"`) ? "" : `<script type="application/ld+json" data-static-page-schema>${JSON.stringify({
     "@context": "https://schema.org", "@type": webpageType, "@id": `${canonical}#webpage`,
-    url: canonical, inLanguage: "ru-KZ", isPartOf: { "@id": "https://acahydraulic.kz/#website" },
+    url: canonical, inLanguage: mainPagePaths.includes(basePath)?mainLocaleTags[locale]:'ru-KZ', isPartOf: { "@id": "https://acahydraulic.kz/#website" },
     ...(webpageType === "AboutPage" || webpageType === "ContactPage" ? { mainEntity: { "@id": "https://acahydraulic.kz/#business" } } : {}),
   })}</script>`;
   queryClient.clear();
   return {
     body: body.includes("<main")
-      ? brandSlug ? body : body.replace("<main", '<main aria-label="Материал ACA Hydraulic"')
-      : `<main aria-label="Материал ACA Hydraulic">${body}</main>`,
+      ? brandSlug ? body : body.replace("<main", `<main aria-label="${tr('Материал ACA Hydraulic')}"`)
+      : `<main aria-label="${tr('Материал ACA Hydraulic')}">${body}</main>`,
     head: ["title", "meta", "link", "script"]
       .map(key => helmet[key].toString())
       .join("\n") + webpage,
-    seed: activeBrand && brandData ? `<script type="application/json" id="aca-brand-seed-${activeBrand.slug}">${JSON.stringify({ ...makeBrandSeed(activeBrand, brandData.byBrand[activeBrand.slug], brandData.indexes[activeBrand.slug], brandData.datasets[activeBrand.slug].related), ...(embeddedBrand ? { links: [] } : {}) }).replaceAll('<', '\\u003c')}</script>` : '',
+    seed: catalogSeed?`<script type="application/json" id="aca-main-catalog-seed">${JSON.stringify(catalogSeed).replaceAll('<','\\u003c')}</script>`:activeBrand && brandData ? `<script type="application/json" id="aca-brand-seed-${activeBrand.slug}">${JSON.stringify({ ...makeBrandSeed(activeBrand, brandData.byBrand[activeBrand.slug], brandData.indexes[activeBrand.slug], brandData.datasets[activeBrand.slug].related), ...(embeddedBrand ? { links: [] } : {}) }).replaceAll('<', '\\u003c')}</script>` : '',
   };
+  } finally {restoreLocale();}
 }
 
 export function renderStaticBrandPage(slug: string, pathname?: string) {

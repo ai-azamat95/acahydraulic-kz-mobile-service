@@ -3,6 +3,8 @@ import { Helmet } from "react-helmet-async";
 
 import { publicAsset } from "@/lib/assets";
 import { compactSeoDescription, formatSeoTitle } from "@shared/seo-meta.mjs";
+import {tr,mainHref,currentMainLocale} from '@/lib/mainText';
+import {mainLocalePath,mainLocaleAlternates,mainLocaleTags,mainPagePaths} from '@shared/main-locales.mjs';
 interface BreadcrumbItem {
   name: string;
   url: string;
@@ -21,6 +23,7 @@ interface ServiceSchemaProps {
 }
 
 interface SEOProps {
+  language?: string;
   title: string;
   description: string;
   keywords?: string;
@@ -56,6 +59,7 @@ function imageMimeType(imageUrl: string) {
 }
 
 export function SEO({
+  language,
   title,
   description,
   keywords,
@@ -73,10 +77,17 @@ export function SEO({
   modifiedDate,
   titleMaxLength = 68,
 }: SEOProps) {
-  const fullTitle = formatSeoTitle(title, SITE_NAME, titleMaxLength);
-  const metaDescription = compactSeoDescription(description);
+  const fullTitle = formatSeoTitle(tr(title), SITE_NAME, titleMaxLength);
+  const metaDescription = compactSeoDescription(tr(description));
   const [location] = useLocation();
-  const canonicalPath = canonical || location;
+  const sourceCanonical=canonical || location;
+  const ownPath=sourceCanonical.startsWith(BASE_URL)?new URL(sourceCanonical).pathname:sourceCanonical;
+  const pagePath=mainLocalePath(ownPath).path;
+  const mainPage=mainPagePaths.includes(pagePath);
+  const canonicalPath=mainPage?mainHref(ownPath):sourceCanonical;
+  const documentLanguage=language || (mainPage?mainLocaleTags[currentMainLocale()]:undefined);
+  const alternates=mainPage&&pagePath!=='/suppliers/'?mainLocaleAlternates(ownPath):[];
+  const translatedKeywords=keywords?tr(keywords):undefined;
   const rawCanonicalUrl = canonicalPath.startsWith("http")
     ? canonicalPath
     : `${BASE_URL}${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`;
@@ -89,16 +100,16 @@ export function SEO({
 
   // Use the same preferred URL format as canonical links and omit callers'
   // repeated home entries (the component supplies the home item itself).
-  const breadcrumbUrls = new Set([`${BASE_URL}/`]);
+  const breadcrumbUrls = new Set([`${BASE_URL}${mainPage?mainHref('/'):'/'}`]);
   const normalizedBreadcrumbs = (breadcrumbs ?? []).flatMap(item => {
     const url = new URL(item.url, BASE_URL);
     url.search = "";
     url.hash = "";
-    url.pathname = url.pathname.replace(/\/+$/, "") + "/";
+    url.pathname = mainPage?mainHref(url.pathname):url.pathname.replace(/\/+$/, "") + "/";
     const href = url.href;
     if (breadcrumbUrls.has(href)) return [];
     breadcrumbUrls.add(href);
-    return [{ name: item.name, url: href }];
+    return [{ name: tr(item.name), url: href }];
   });
 
   // ── Breadcrumb Schema ──────────────────────────────────────────────────────
@@ -111,8 +122,8 @@ export function SEO({
             {
               "@type": "ListItem",
               position: 1,
-              name: "Главная",
-              item: `${BASE_URL}/`,
+              name: tr("Главная"),
+              item: `${BASE_URL}${mainPage?mainHref('/'):'/'}`,
             },
             ...normalizedBreadcrumbs.map((item, index) => ({
               "@type": "ListItem",
@@ -132,10 +143,10 @@ export function SEO({
           "@type": "FAQPage",
           mainEntity: faq.map((item) => ({
             "@type": "Question",
-            name: item.question,
+            name: tr(item.question),
             acceptedAnswer: {
               "@type": "Answer",
-              text: item.answer,
+              text: tr(item.answer),
             },
           })),
         }
@@ -147,13 +158,13 @@ export function SEO({
         const serviceUrl = new URL(serviceSchema.serviceUrl, BASE_URL);
         serviceUrl.search = "";
         serviceUrl.hash = "";
-        serviceUrl.pathname = serviceUrl.pathname.replace(/\/+$/, "") + "/";
+        serviceUrl.pathname = mainPage?mainHref(serviceUrl.pathname):serviceUrl.pathname.replace(/\/+$/, "") + "/";
         return {
           "@context": "https://schema.org",
           "@type": "Service",
           "@id": `${serviceUrl.href}#service`,
-          name: serviceSchema.serviceName,
-          description: serviceSchema.serviceDescription,
+          name: tr(serviceSchema.serviceName),
+          description: tr(serviceSchema.serviceDescription),
           url: serviceUrl.href,
           provider: {
             "@id": BUSINESS_ID,
@@ -194,12 +205,14 @@ export function SEO({
         }
       : null;
 
+  const collection=schema as Record<string,unknown>|undefined;
+  const pageSchema=mainPage&&collection?.['@type']==='CollectionPage'?{...collection,name:tr(collection.name),description:tr(collection.description),about:tr(collection.about),inLanguage:documentLanguage,url:canonicalUrl}:schema;
   return (
-    <Helmet>
+    <Helmet htmlAttributes={documentLanguage ? {lang: documentLanguage} : undefined}>
       {/* ── Basic Meta ─────────────────────────────────────────────────── */}
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
-      {keywords && <meta name="keywords" content={keywords} />}
+      {translatedKeywords&&(currentMainLocale()==='ru'||translatedKeywords!==keywords)&&<meta name="keywords" content={translatedKeywords} />}
       <meta
         name="robots"
         content={
@@ -208,11 +221,13 @@ export function SEO({
             : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
         }
       />
-      <meta name="language" content="ru" />
+      <meta name="language" content={documentLanguage||'ru'} />
       <meta name="author" content={SITE_NAME} />
 
       {/* ── Canonical ──────────────────────────────────────────────────── */}
       <link rel="canonical" href={canonicalUrl} />
+      {alternates.map(item=><link key={item.lang} rel="alternate" hrefLang={item.lang} href={`${BASE_URL}${item.path}`} />)}
+      {alternates.length>0&&<link rel="alternate" hrefLang="x-default" href={`${BASE_URL}${mainLocalePath(ownPath).path}`} />}
 
       {/* ── Open Graph ─────────────────────────────────────────────────── */}
       <meta property="og:type" content={pageType === "article" ? "article" : "website"} />
@@ -223,9 +238,9 @@ export function SEO({
       <meta property="og:image:type" content={ogImageType} />
       {imageDimensions && <meta property="og:image:width" content={String(imageDimensions.width)} />}
       {imageDimensions && <meta property="og:image:height" content={String(imageDimensions.height)} />}
-      <meta property="og:image:alt" content={title} />
+      <meta property="og:image:alt" content={tr(title)} />
       <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:locale" content="ru_RU" />
+      <meta property="og:locale" content={documentLanguage?({ru:'ru_RU',kk:'kk_KZ',en:'en_US','zh-CN':'zh_CN'}[documentLanguage]||documentLanguage):'ru_RU'} />
       {publishedDate && pageType === "article" && (
         <meta property="article:published_time" content={publishedDate} />
       )}
@@ -240,8 +255,8 @@ export function SEO({
       <meta name="twitter:image" content={imageUrl} />
 
       {/* ── Custom Schema ──────────────────────────────────────────────── */}
-      {schema && (
-        <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      {pageSchema && (
+        <script type="application/ld+json">{JSON.stringify(pageSchema)}</script>
       )}
 
       {/* ── Service Schema ─────────────────────────────────────────────── */}

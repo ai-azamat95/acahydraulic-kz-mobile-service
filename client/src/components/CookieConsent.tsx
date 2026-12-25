@@ -1,3 +1,4 @@
+import {tr,localizedHref} from '@/lib/mainText';
 import {
   BarChart3,
   Cookie,
@@ -7,7 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link } from "@/components/MainLink";
 import {
   COOKIE_CONSENT_EVENT,
   getStoredCookieConsent,
@@ -39,14 +40,14 @@ function ConsentChoice({
         <Icon aria-hidden="true" className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-white">{label}</span>
+        <span className="block text-sm font-semibold text-white">{tr(label)}</span>
         <span className="mt-1 block text-xs leading-5 text-gray-400">
-          {description}
+          {tr(description)}
         </span>
       </span>
       <span className="relative mt-1 inline-flex shrink-0">
         <input
-          aria-label={label}
+          aria-label={tr(label)}
           checked={checked}
           className="peer sr-only"
           disabled={disabled}
@@ -119,7 +120,7 @@ export function CookieConsent() {
   if (!isOpen && preference) {
     return (
       <button
-        aria-label="Открыть настройки cookie"
+        aria-label={tr("Открыть настройки cookie")}
         className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-[70] inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 bg-[#171717] px-3 text-xs font-semibold text-gray-200 shadow-lg transition-colors hover:border-[#FFC000]/70 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] md:bottom-4"
         onClick={() => {
           setIsCustomizing(true);
@@ -128,7 +129,7 @@ export function CookieConsent() {
         type="button"
       >
         <Settings2 aria-hidden="true" className="h-4 w-4 text-[#FFC000]" />
-        <span className="hidden sm:inline">Настройки cookie</span>
+        <span className="hidden sm:inline">{tr("Настройки cookie")}</span>
       </button>
     );
   }
@@ -155,20 +156,16 @@ export function CookieConsent() {
               ref={titleRef}
               tabIndex={-1}
             >
-              Управление файлами cookie
-            </h2>
+              {tr("Управление файлами cookie")}</h2>
             <p
               className="mt-1 text-xs leading-5 text-gray-400 sm:text-sm"
               id="cookie-consent-description"
             >
-              Обязательные данные обеспечивают работу сайта. Аналитика помогает
-              улучшать страницы, а рекламные cookie — измерять эффективность
-              рекламы. Вы можете изменить выбор в любое время.
-            </p>
+              {tr("Обязательные данные обеспечивают работу сайта. Аналитика помогает улучшать страницы, а рекламные cookie — измерять эффективность рекламы. Вы можете изменить выбор в любое время.")}</p>
           </div>
           {preference ? (
             <button
-              aria-label="Закрыть настройки cookie"
+              aria-label={tr("Закрыть настройки cookie")}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-gray-400 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-[#FFC000]"
               onClick={() => setIsOpen(false)}
               type="button"
@@ -182,23 +179,23 @@ export function CookieConsent() {
           <div className="mt-4 rounded-md border border-white/10 bg-black/20 px-4">
             <ConsentChoice
               checked
-              description="Нужны для безопасности, сохранения вашего выбора и основных функций сайта."
+              description={tr("Нужны для безопасности, сохранения вашего выбора и основных функций сайта.")}
               disabled
               icon={ShieldCheck}
-              label="Обязательные"
+              label={tr("Обязательные")}
             />
             <ConsentChoice
               checked={analytics}
-              description="Google Analytics и Яндекс Метрика: посещения, страницы и действия без данных из сообщений WhatsApp."
+              description={tr("Google Analytics и Яндекс Метрика: посещения, страницы и действия без данных из сообщений WhatsApp.")}
               icon={BarChart3}
-              label="Аналитика"
+              label={tr("Аналитика")}
               onChange={setAnalytics}
             />
             <ConsentChoice
               checked={marketing}
-              description="Google Ads и TikTok: оценка рекламных кампаний и конверсий."
+              description={tr("Google Ads и TikTok: оценка рекламных кампаний и конверсий.")}
               icon={Megaphone}
-              label="Реклама"
+              label={tr("Реклама")}
               onChange={setMarketing}
             />
           </div>
@@ -211,16 +208,14 @@ export function CookieConsent() {
               onClick={() => commit({ analytics, marketing })}
               type="button"
             >
-              Сохранить выбор
-            </button>
+              {tr("Сохранить выбор")}</button>
           ) : (
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/25 bg-white/5 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
               onClick={() => setIsCustomizing(true)}
               type="button"
             >
-              Настроить
-            </button>
+              {tr("Настроить")}</button>
           )}
           {!isCustomizing ? (
             <>
@@ -229,23 +224,20 @@ export function CookieConsent() {
                 onClick={() => commit({ analytics: false, marketing: false })}
                 type="button"
               >
-                Только обязательные
-              </button>
+                {tr("Только обязательные")}</button>
               <button
                 className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#FFC000] px-5 text-sm font-bold text-black transition-colors hover:bg-[#ffd24d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
                 onClick={() => commit({ analytics: true, marketing: true })}
                 type="button"
               >
-                Принять все
-              </button>
+                {tr("Принять все")}</button>
             </>
           ) : null}
           <Link
             className="px-2 py-2 text-center text-xs text-gray-400 underline decoration-gray-600 underline-offset-4 hover:text-white sm:ml-auto"
-            href="/privacy"
+            href={localizedHref("/privacy")}
           >
-            Политика конфиденциальности
-          </Link>
+            {tr("Политика конфиденциальности")}</Link>
         </div>
       </div>
     </section>

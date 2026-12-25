@@ -17,9 +17,9 @@ const memberships = products.map(product => ({
 
 test('catalogue root links to every published brand and model, without adding pages', () => {
   const html = fs.readFileSync(`${dir}/catalog/index.html`, 'utf8');
-  const directory = html.match(/<section data-catalog-directory>[\s\S]*?<\/section>/)?.[0];
+  const directory = html.match(/<section\b(?=[^>]*\bdata-catalog-directory(?:="true")?(?:\s|>))[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(directory);
-  assert.equal((html.match(/<section data-catalog-directory>/g) || []).length, 1);
+  assert.equal((html.match(/<section\b(?=[^>]*\bdata-catalog-directory(?:="true")?(?:\s|>))[^>]*>/g) || []).length, 1);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.ok(html.includes('rel="canonical" href="https://acahydraulic.kz/catalog/"'));
   const expected = [...published.brands.map(brandCatalogPath), ...published.models.map(item => `/catalog/model/${item.slug}/`)].sort();

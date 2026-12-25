@@ -1,3 +1,5 @@
+import {tr,localizedHref,currentMainLocale,mainBasePath} from '@/lib/mainText';
+import {mainSearchHref,mainPagePaths,mainLocalePath} from '@shared/main-locales.mjs';
 import { mergeStock } from "@/lib/stockSearch";
 import ACALandingVisual from "@/components/ACALandingVisual";
 import { PaymentTrustFooter } from "@/components/PaymentTrust";
@@ -22,7 +24,8 @@ import { catalogBrandFilterHref, catalogCategoryParam, catalogSearchHref } from 
 import { catalogQuickSearchStatus } from "@/lib/catalogAvailability";
 import { catalogMatchesQuery } from "@/lib/catalogSearch";
 import { FormEvent, Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useParams, useSearch } from "wouter";
+import { useLocation, useParams, useSearch } from "wouter";
+import { Link } from "@/components/MainLink";
 import {
   ArrowLeft,
   Boxes,
@@ -142,7 +145,8 @@ function categoryThumbnail(source: string) {
 function categoryCountLabel(count: number, language: CatalogLanguage) {
   const locale = language === "kz" ? "kk-KZ" : language === "en" ? "en-US" : "ru-RU";
   const formattedCount = count.toLocaleString(locale);
-  if (language === "kz") return `${formattedCount} тауар`;
+  if(currentMainLocale()==='zh')return tr('{{0}} товаров',{0:formattedCount});
+  if (language === "kz") return tr("{{0}} тауар",{0:(formattedCount)});
   if (language === "en") return `${formattedCount} ${count === 1 ? "item" : "items"}`;
   const plural = new Intl.PluralRules("ru-RU").select(count);
   const noun = plural === "one" ? "товар" : plural === "few" ? "товара" : "товаров";
@@ -152,18 +156,18 @@ function categoryCountLabel(count: number, language: CatalogLanguage) {
 function visibleProductsLabel(start: number, shown: number, total: number, language: CatalogLanguage) {
   const range = total ? `${start + 1}–${start + shown}` : "0";
   const available = total.toLocaleString(language === "en" ? "en-US" : language === "kz" ? "kk-KZ" : "ru-RU");
-  if (language === "kz") return `${range} / ${available} тауар · бір бетте 10`;
+  if (language === "kz") return tr("{{0}} / {{1}} тауар · бір бетте 10",{0:(range),1:(available)});
   if (language === "en") return `${range} of ${available} products · 10 per page`;
-  return `${range} из ${available} товаров · по 10 на странице`;
+  return tr("{{0}} из {{1}} товаров · по 10 на странице",{0:(range),1:(available)});
 }
 
 function catalogProgressLabel(loaded: number, total: number, language: CatalogLanguage) {
   const locale = language === "kz" ? "kk-KZ" : language === "en" ? "en-US" : "ru-RU";
   const ready = loaded.toLocaleString(locale);
   const available = total.toLocaleString(locale);
-  if (language === "kz") return `${ready} / ${available} тауар жүктелді — қалғаны жүктелуде…`;
+  if (language === "kz") return tr("{{0}} / {{1}} тауар жүктелді — қалғаны жүктелуде…",{0:(ready),1:(available)});
   if (language === "en") return `Loaded ${ready} of ${available} products — loading the rest…`;
-  return `Загружено ${ready} из ${available} товаров — загружаем остальные…`;
+  return tr("Загружено {{0}} из {{1}} товаров — загружаем остальные…",{0:(ready),1:(available)});
 }
 
 type SearchMode = "part" | "oem" | "vin";
@@ -256,7 +260,8 @@ export default function Catalog() {
   const routeCategory = partCategories.some((item) => item.id === params.categoryId) ? params.categoryId || "" : "";
   const routeBrand = catalogBrandLandings.find((item) => item.slug === params.brandSlug);
   const routeModel = params.modelSlug ? modelLandingFromSlug(params.modelSlug) : null;
-  const [language, setLanguage] = useState<CatalogLanguage>("ru");
+  const language:CatalogLanguage=currentMainLocale()==='en'?'en':currentMainLocale()==='kk'?'kz':'ru';
+  const translatedRoot=currentMainLocale()!=='ru'&&mainBasePath(location)==='/catalog';
   const [partQuery, setPartQuery] = useState(urlQuery);
   const [brand, setBrand] = useState(routeBrand?.name || "");
   const [machineModel, setMachineModel] = useState(routeModel?.label || "");
@@ -281,7 +286,7 @@ export default function Catalog() {
   const trackedLandingRef = useRef("");
   const copy = catalogCopy[language];
   const ui = enhancementCopy[language];
-  const { products, productCount, categorySummary, loading, error, complete, loadComplete, retry } = useCatalogIndex(routeCategory || undefined);
+  const { products, productCount, categorySummary, directorySeed, loading, error, complete, loadComplete, retry } = useCatalogIndex(routeCategory || undefined);
   const deferredQuery = useDeferredValue(`${searchMode === "vin" ? "" : partQuery} ${machineModel}`.trim().toLowerCase());
   const activeSearchMode = ui.searchModes.find((item) => item.id === searchMode) || ui.searchModes[0];
 
@@ -331,6 +336,7 @@ export default function Catalog() {
   }, [categorySummary, products]);
 
   const brandStats = useMemo(() => {
+    if(!complete&&directorySeed)return new Map(Object.entries(directorySeed.brandCounts));
     const stats = new Map<string, number>();
     for (const product of products) {
       for (const slug of extractBrandSlugs(landingSearchText(product))) {
@@ -342,9 +348,10 @@ export default function Catalog() {
       stats.set(brand.slug, productsForBrand(products, stock, brand).length);
     }
     return stats;
-  }, [products]);
+  }, [products,complete,directorySeed]);
 
   const modelStats = useMemo(() => {
+    if(!complete&&directorySeed)return directorySeed.models;
     const stats = new Map<string, ReturnType<typeof extractModelLandings>[number] & { count: number }>();
     for (const product of products) {
       for (const model of extractModelLandings(landingSearchText(product))) {
@@ -353,7 +360,7 @@ export default function Catalog() {
       }
     }
     return Array.from(stats.values()).filter((item) => item.count >= 8).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  }, [products]);
+  }, [products,complete,directorySeed]);
 
   const navigationModels = useMemo(() => {
     if (!category && !routeBrand && !routeModel) return modelStats;
@@ -433,7 +440,7 @@ export default function Catalog() {
   // canonical context. On the general catalogue it still opens the existing
   // category results flow used by the filters.
   const landingCategoryId = routeCategory || (!routeBrand && !routeModel ? category : "");
-  const categoryLanding = catalogCategoryLandings.find((item) => item.id === landingCategoryId);
+  const categoryLanding = translatedRoot?undefined:catalogCategoryLandings.find((item) => item.id === landingCategoryId);
   const categorySeo = categorySeoContent(categoryLanding?.id);
   const parentLanding = catalogCategoryLandings.find(item => item.id === categoryLanding?.parentId);
   const childLandings = catalogCategoryLandings.filter(item => item.parentId === (parentLanding?.id || categoryLanding?.id) && item.parentId);
@@ -446,17 +453,17 @@ export default function Catalog() {
         ? `/catalog/model/${routeModel.slug}`
         : "/catalog";
   const landingTitle = categoryLanding?.title
-    || (routeBrand ? routeBrand.title || `Запчасти ${routeBrand.name} для спецтехники` : "")
-    || (routeModel ? routeModel.brand === "JCB" ? `Каталог ${routeModel.brand} ${routeModel.label}: запчасти и техника` : `Запчасти для ${routeModel.engine ? "двигателя" : "спецтехники"} ${routeModel.brand} ${routeModel.label}` : "")
+    || (routeBrand ? routeBrand.title || tr("Запчасти {{0}} для спецтехники",{0:(routeBrand.name)}) : "")
+    || (routeModel ? routeModel.brand === "JCB" ? tr("Каталог {{0}} {{1}}: запчасти и техника",{0:(routeModel.brand),1:(routeModel.label)}) : tr("Запчасти для {{0}} {{1}} {{2}}",{0:(routeModel.engine ? "двигателя" : "спецтехники"),1:(routeModel.brand),2:(routeModel.label)}) : "")
     || catalogHomeSeo.title;
   const landingDescription = categoryLanding?.description
-    || (routeBrand ? routeBrand.description || `Каталог запчастей ${routeBrand.name} для спецтехники. Подбор по OEM-номеру, модели и серийному номеру с проверкой совместимости до оплаты.` : "")
-    || (routeModel ? routeModel.brand === "JCB" ? `Техника и запчасти ${routeModel.brand} ${routeModel.label} в Казахстане. Подбор исполнения машины под задачу и деталей по OEM-номеру. Цена и срок по запросу.` : `Запчасти для ${routeModel.brand} ${routeModel.label}: поиск по OEM-номеру и узлу, проверка исполнения и совместимости, поставка по Казахстану.` : "")
+    || (routeBrand ? routeBrand.description || tr("Каталог запчастей {{0}} для спецтехники. Подбор по OEM-номеру, модели и серийному номеру с проверкой совместимости до оплаты.",{0:(routeBrand.name)}) : "")
+    || (routeModel ? routeModel.brand === "JCB" ? tr("Техника и запчасти {{0}} {{1}} в Казахстане. Подбор исполнения машины под задачу и деталей по OEM-номеру. Цена и срок по запросу.",{0:(routeModel.brand),1:(routeModel.label)}) : tr("Запчасти для {{0}} {{1}}: поиск по OEM-номеру и узлу, проверка исполнения и совместимости, поставка по Казахстану.",{0:(routeModel.brand),1:(routeModel.label)}) : "")
     || catalogHomeSeo.description;
   const isLandingPage = Boolean(categoryLanding || routeBrand || routeModel);
-  const showResults = isLandingPage || Boolean(urlQuery);
+  const showResults = isLandingPage || Boolean(urlQuery) || (translatedRoot && Boolean(category));
   const showBrandVisual = (routeBrand?.slug === "danfoss" || routeBrand?.slug === "rexroth") && !urlQuery && requestedPage === 1;
-  const showFeaturedVideo = /^\/catalog\/?$/.test(location) && !urlQuery && !searchCategory && requestedPage === 1;
+  const showFeaturedVideo = /^\/catalog\/?$/.test(mainBasePath(location)) && !urlQuery && !searchCategory && requestedPage === 1;
   const hasActiveProductFilters = Boolean(deferredQuery || brand || routeBrand || routeModel);
   const expectedResultCount = !complete && category && !hasActiveProductFilters
     ? Math.max(filteredProducts.length, categoryStats[category]?.count || 0)
@@ -493,14 +500,14 @@ export default function Catalog() {
     setFormError("");
     const categoryName = selectedCategory?.[language] || copy.allCategories;
     const lines = [
-      copy.whatsappIntro,
-      `${ui.searchType}: ${activeSearchMode.label}`,
-      `${copy.whatsappPart}: ${partQuery.trim() || "-"}`,
-      `${copy.whatsappBrand}: ${brand || "-"}`,
-      `${copy.whatsappModel}: ${machineModel.trim() || "-"}`,
-      `${copy.whatsappCategory}: ${categoryName}`,
-      `${ui.supplyType}: ${[deliveryChoice, supplyOption].filter(Boolean).join(", ") || "-"}`,
-      copy.whatsappPhoto,
+      tr(copy.whatsappIntro),
+      `${tr(ui.searchType)}: ${tr(activeSearchMode.label)}`,
+      `${tr(copy.whatsappPart)}: ${partQuery.trim() || "-"}`,
+      `${tr(copy.whatsappBrand)}: ${brand || "-"}`,
+      `${tr(copy.whatsappModel)}: ${machineModel.trim() || "-"}`,
+      `${tr(copy.whatsappCategory)}: ${tr(categoryName)}`,
+      `${tr(ui.supplyType)}: ${[deliveryChoice, supplyOption].filter(Boolean).map(label=>tr(label)).join(", ") || "-"}`,
+      tr(copy.whatsappPhoto),
     ];
     trackCatalogEvent("catalog_whatsapp_click", {
       catalog_source: "catalog_search",
@@ -546,7 +553,13 @@ export default function Catalog() {
     }
     const submittedText = `${partQuery} ${machineModel}`.trim();
     const brandLanding = catalogBrandLandings.find((item) => item.name === brand);
-    const destination = routeBrand
+    const rootFilter=new URLSearchParams();
+    if(submittedText)rootFilter.set('q',submittedText);
+    if(category)rootFilter.set('category',category);
+    const filterSearch=rootFilter.toString();
+    const destination = translatedRoot&&!brandLanding
+      ? `/catalog${filterSearch?'?'+filterSearch:''}`
+      : routeBrand
       ? catalogBrandFilterHref(routeBrand.slug, submittedText, category, urlSearch)
       : category
         ? catalogSearchHref(submittedText, category)
@@ -555,11 +568,16 @@ export default function Catalog() {
         : catalogSearchHref(submittedText);
     setPartQuery(submittedText);
     setMachineModel("");
-    navigate(destination);
+    const next=mainSearchHref(destination,currentMainLocale(),urlSearch);
+    if(currentMainLocale()!=='ru'&&!mainPagePaths.includes(mainLocalePath(next).path)){
+      window.location.assign(next);
+      return;
+    }
+    navigate(next);
     window.setTimeout(scrollToResults, 0);
   };
 
-  const isPumpCategory = categoryLanding?.id === "hydraulic-pumps";
+  const isPumpCategory = categoryLanding?.id === "hydraulic-pumps" || (translatedRoot&&category==='hydraulic-pumps');
   const catalogResults = showResults && (
     <div
       id="catalog-results"
@@ -575,16 +593,16 @@ export default function Catalog() {
       {!isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{!isPumpCategory && matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle}</h2>
-          {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{selectedCategory[language]}</p>}
+          <h2 tabIndex={-1} className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{tr(!isPumpCategory && matchingSupplyOffers.length ? pumpSupplyLabels[language].more : copy.resultsTitle)}</h2>
+          {selectedCategory && <p className="mt-1 text-sm font-medium text-[#795809]">{tr(selectedCategory[language])}</p>}
         </div>
         {!loading && !error && (
           <p className="aca-page-summary" role={isFullIndexLoading ? "status" : undefined}>
-            {isFullIndexLoading
+            {tr(isFullIndexLoading
               ? expectedResultCount > filteredProducts.length
                 ? catalogProgressLabel(filteredProducts.length, expectedResultCount, language)
                 : copy.loadingProducts
-              : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language)}
+              : visibleProductsLabel(pageStart, pageProducts.length, filteredProducts.length, language))}
           </p>
         )}
       </div>
@@ -600,7 +618,7 @@ export default function Catalog() {
         retry={retry}
         onNameplate={complete && !error && !filteredProducts.length && !matchingSupplyOffers.length && urlQuery.trim() && partQuery.trim() === urlQuery.trim() && deferredQuery === `${partQuery} ${machineModel}`.trim().toLowerCase() ? () => openWhatsApp() : undefined}
       />
-      {complete && !error && <CatalogPagination page={page} pages={pages} href={pageHref} language={language} />}
+      {complete && !error && <CatalogPagination page={page} pages={pages} href={localizedHref(pageHref)} language={language} />}
       {isPumpCategory && <PumpSupplyOffers offers={matchingSupplyOffers} language={language} />}
     </div>
   );
@@ -608,11 +626,11 @@ export default function Catalog() {
   return (
     <div className="min-h-[100dvh] bg-[#101010] text-white font-roboto" data-catalog-landing={isLandingPage ? "true" : undefined}>
       <SEO
-        title={landingTitle}
-        description={landingDescription}
+        title={tr(landingTitle)}
+        description={tr(landingDescription)}
         keywords="запчасти для спецтехники Казахстан, OEM запчасти, поиск по VIN, гидронасос купить, гидромотор, CAT, Komatsu, Hitachi"
         canonical={landingPath}
-        noIndex={Boolean(urlQuery || (params.categoryId && !categoryLanding) || (params.brandSlug && !routeBrand) || (params.modelSlug && !routeModel) || (complete && isLandingPage && filteredProducts.length === 0 && matchingSupplyOffers.length === 0))}
+        noIndex={Boolean(urlQuery || (translatedRoot&&searchCategory) || (params.categoryId && !categoryLanding) || (params.brandSlug && !routeBrand) || (params.modelSlug && !routeModel) || (complete && isLandingPage && filteredProducts.length === 0 && matchingSupplyOffers.length === 0))}
         schema={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
@@ -621,14 +639,23 @@ export default function Catalog() {
           url: `https://acahydraulic.kz${landingPath}/`,
           inLanguage: ["ru-KZ", "kk-KZ", "en"],
           about: "Запчасти для гидравлических систем и спецтехники",
-          mainEntity: {
+          mainEntity: showResults ? {
             "@type": "ItemList",
-            numberOfItems: filteredProducts.length,
+            // The first paint contains verified stock rows, not the full index.
+            numberOfItems: complete ? filteredProducts.length : pageProducts.length,
             itemListElement: pageProducts.map((product, index) => ({
               "@type": "ListItem",
               position: pageStart + index + 1,
               url: `https://acahydraulic.kz${product.stockPath || `/catalog/${product.handle}/`}`,
               name: catalogProductName(product, language),
+            })),
+          } : {
+            "@type":"ItemList",
+            name:tr(copy.categoriesTitle),
+            numberOfItems:catalogSections.length,
+            itemListElement:catalogSections.map((section,index)=>({
+              "@type":"ListItem",position:index+1,name:tr(section[language]),
+              url:`https://acahydraulic.kz${localizedHref(`/catalog/#section-${section.id}`)}`,
             })),
           },
         }}
@@ -651,11 +678,11 @@ export default function Catalog() {
             </span>
           </SiteHomeLink>
 
-          <nav className="aca-desktop-nav" aria-label={copy.pageTitle}>
-            <a href="#categories-title">{copy.categoriesTitle}</a>
-            <a href="#catalog-search">{language === "ru" ? "Подбор запчасти" : language === "kz" ? "Бөлшек іріктеу" : "Parts search"}</a>
+          <nav className="aca-desktop-nav" aria-label={tr(copy.pageTitle)}>
+            <a href="#categories-title">{tr(copy.categoriesTitle)}</a>
+            <a href="#catalog-search">{tr(language === "ru" ? "Подбор запчасти" : language === "kz" ? "Бөлшек іріктеу" : "Parts search")}</a>
             <a href="tel:+77714177925">+7 (771) 417-79-25</a>
-            <a className="aca-desktop-whatsapp" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+            <a className="aca-desktop-whatsapp" href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}`)} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               WhatsApp
             </a>
@@ -663,7 +690,7 @@ export default function Catalog() {
 
           <div className="flex items-center gap-2">
             <CartButton />
-            <CatalogLanguageControl language={language} onChange={setLanguage} />
+          <CatalogLanguageControl />
           </div>
         </div>
       </header>
@@ -673,14 +700,14 @@ export default function Catalog() {
           <div className="aca-catalog-hero-inner mx-auto max-w-[1600px] px-4 py-7 md:py-11">
             <SiteHomeLink className="mb-5 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#FFC000]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              {copy.backToService}
+              {tr(copy.backToService)}
             </SiteHomeLink>
 
             {showBrandVisual && <ACALandingVisual variant="pumps" language={language}>
-                    <h1>{landingTitle}</h1>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-200 md:text-base">{`${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}`}</p>
+                    <h1>{tr(landingTitle)}</h1>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-200 md:text-base">{`${tr(language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order.")} ${tr(landingDescription)}`}</p>
                     <a href="#catalog-search" className="mt-3 inline-flex min-h-11 items-center rounded bg-[#FFC000] px-4 text-sm font-bold text-black hover:bg-[#E6AC00]">
-                      {language === "ru" ? "Подобрать насос" : language === "kz" ? "Сорғыны іріктеу" : "Find a pump"}
+                      {tr(language === "ru" ? "Подобрать насос" : language === "kz" ? "Сорғыны іріктеу" : "Find a pump")}
                     </a>
                   </ACALandingVisual>}
 
@@ -693,9 +720,9 @@ export default function Catalog() {
                   {!showBrandVisual && (
                   <div className={`max-w-3xl${isLandingPage ? " aca-landing-heading" : ""}${showFeaturedVideo ? " aca-catalog-featured-intro" : ""}`}>
                     <h1 className="font-bebas text-4xl font-bold uppercase leading-tight tracking-wide md:text-6xl">
-                      {isLandingPage ? landingTitle : copy.pageTitle}
+                      {tr(isLandingPage ? landingTitle : copy.pageTitle)}
                     </h1>
-                  {!showFeaturedVideo && (<p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription}</p>)}
+                  {!showFeaturedVideo && (<p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{tr(isLandingPage ? `${language === "ru" ? "Поставка под заказ." : language === "kz" ? "Тапсырыс бойынша." : "Supplied to order."} ${landingDescription}` : copy.pageDescription)}</p>)}
                   </div>
                   )}
                   {showFeaturedVideo && <CatalogFeaturedVideo language={language} />}
@@ -703,8 +730,8 @@ export default function Catalog() {
             {showFeaturedVideo && (
               <nav className="aca-fast" aria-labelledby="popular-brands">
                 <div>
-                  <h2 id="popular-brands">{{ru:"Популярные бренды", kz:"Танымал брендтер", en:"Popular brands"}[language]}</h2>
-                  <a href="#catalog-brands">{{ru:"Все бренды", kz:"Барлығы", en:"All brands"}[language]} →</a>
+                  <h2 id="popular-brands">{tr({ru:"Популярные бренды", kz:"Танымал брендтер", en:"Popular brands"}[language])}</h2>
+                  <a href="#catalog-brands">{tr({ru:"Все бренды", kz:"Барлығы", en:"All brands"}[language])} →</a>
                 </div>
                 <div className="aca-makes">
                   {[
@@ -717,8 +744,8 @@ export default function Catalog() {
                     ["Eaton", "/catalog/brand/eaton", "eaton"],
                     ["Cummins", "/catalog/brand/cummins", "cummins"],
                   ].map(([name, href, logo]) => (
-                    <a key={name} href={href} data-make={name}>
-                      <img src={`/catalog-assets/brands/${logo}.webp`} alt={name === "Rexroth" ? "Bosch Rexroth" : name} />
+                    <a key={name} href={localizedHref(href)} data-make={name}>
+                      <img src={`/catalog-assets/brands/${logo}.webp`} alt={tr(name === "Rexroth" ? "Bosch Rexroth" : name)} />
                     </a>
                   ))}
                 </div>
@@ -726,7 +753,7 @@ export default function Catalog() {
             )}
                 {categoryLanding?.id === "gear-pumps" && <NshPumpSelection language={language} />}
 
-                <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={ui.searchType}>
+                <div className="aca-catalog-mode-switch mt-6 flex gap-2 overflow-x-auto pb-1" aria-label={tr(ui.searchType)}>
                   {ui.searchModes.map((item) => {
                     const active = searchMode === item.id;
                     return (
@@ -742,7 +769,7 @@ export default function Catalog() {
                           active ? "border-[#FFC000] bg-[#FFC000] text-black" : "border-white/15 bg-[#0e0e0e] text-gray-200 hover:border-white/35"
                         }`}
                       >
-                        {item.label}
+                        {tr(item.label)}
                       </button>
                     );
                   })}
@@ -750,13 +777,13 @@ export default function Catalog() {
 
                 <form id="catalog-search" onSubmit={searchCatalog} className="mt-3 rounded-xl border border-white/15 bg-[#0d0d0d] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.28)] md:p-5" noValidate>
                   <label className="grid gap-2 text-sm font-medium text-white">
-                    {activeSearchMode.label}
+                    {tr(activeSearchMode.label)}
                     <span className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#FFC000]" aria-hidden="true" />
                       <input
                         value={partQuery}
                         onChange={(event) => { setPartQuery(event.target.value); resetPage(); }}
-                        placeholder={activeSearchMode.placeholder}
+                        placeholder={tr(activeSearchMode.placeholder)}
                         inputMode="search"
                         className="min-h-14 w-full rounded-lg border border-white/20 bg-[#181818] py-3 pl-11 pr-3 text-base font-medium text-white placeholder:text-gray-500 focus:border-[#FFC000] focus:outline-none"
                       />
@@ -764,25 +791,25 @@ export default function Catalog() {
                   </label>
 
                   {searchMode !== "vin" && partQuery.trim().length >= 2 && deferredQuery === `${partQuery} ${machineModel}`.trim().toLowerCase() && (
-                    <section aria-label={language === "ru" ? "Быстрые результаты поиска" : "Quick search results"} className="mt-2 overflow-hidden rounded-lg border border-white/15 bg-[#181818]">
-                      {matchingSupplyOffers.map(offer => <Link key={offer.id} href={`${pumpCasePath}#${offer.caseAnchor}`} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
+                    <section aria-label={tr(language === "ru" ? "Быстрые результаты поиска" : "Quick search results")} className="mt-2 overflow-hidden rounded-lg border border-white/15 bg-[#181818]">
+                      {matchingSupplyOffers.map(offer => <Link key={offer.id} href={localizedHref(`${pumpCasePath}#${offer.caseAnchor}`)} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
                       <img src={`/media/pump-cases/${offer.image}`} alt="" width={44} height={44} className="h-11 w-11 rounded object-contain" />
-                      <span className="min-w-0"><span className="block text-sm text-white">{offer.name}</span><span className="mt-1 block text-xs text-[#FFC000]">{offer.price || pumpSupplyLabels[language].quote} · {pumpSupplyLabels[language].details}</span></span>
+                      <span className="min-w-0"><span className="block text-sm text-white">{tr(offer.name)}</span><span className="mt-1 block text-xs text-[#FFC000]">{tr(offer.price || pumpSupplyLabels[language].quote)} · {tr(pumpSupplyLabels[language].details)}</span></span>
                     </Link>)}
                     {filteredProducts.slice(0, 5).map((product) => product.stockPath ? (
-                      <a key={product.id} href={product.stockPath} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
+                      <a key={product.id} href={localizedHref(product.stockPath)} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 hover:bg-white/5">
                         {product.imageUrl && <img src={product.imageUrl} alt="" width={44} height={44} className="h-11 w-11 rounded object-contain" />}
-                        <span><span className="line-clamp-2 text-sm text-white">{product.title}</span>
-                          <span className="block text-xs text-[#FFC000]">{product.available ? catalogQuickSearchStatus(product, copy, language) : copy.checkAvailability}</span>
+                        <span><span className="line-clamp-2 text-sm text-white">{tr(product.title)}</span>
+                          <span className="block text-xs text-[#FFC000]">{tr(product.available ? catalogQuickSearchStatus(product, copy, language) : copy.checkAvailability)}</span>
                         </span>
                       </a>
                     ) : (
-                        <Link key={product.id} href={`/catalog/${product.handle}`} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 last:border-0 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">
+                        <Link key={product.id} href={localizedHref(`/catalog/${product.handle}`)} className="flex min-h-16 items-center gap-3 border-b border-white/10 p-3 last:border-0 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">
                           {product.imageUrl && <img src={product.imageUrl} alt="" width={44} height={44} loading="lazy" className="h-11 w-11 rounded bg-white object-contain" />}
-                          <span className="min-w-0"><span className="line-clamp-2 text-sm text-white">{catalogProductName(product, language)}</span><span className="mt-1 block text-xs text-[#FFC000]">{catalogQuickSearchStatus(product, copy, language)}</span></span>
+                          <span className="min-w-0"><span className="line-clamp-2 text-sm text-white">{tr(catalogProductName(product, language))}</span><span className="mt-1 block text-xs text-[#FFC000]">{tr(catalogQuickSearchStatus(product, copy, language))}</span></span>
                         </Link>
                       ))}
-                      {filteredProducts.length === 0 && matchingSupplyOffers.length === 0 && <p className="p-3 text-sm text-gray-400">{error ? copy.loadError : loading || !complete ? copy.loadingProducts : copy.noResults}</p>}
+                      {filteredProducts.length === 0 && matchingSupplyOffers.length === 0 && <p className="p-3 text-sm text-gray-400">{tr(error ? copy.loadError : loading || !complete ? copy.loadingProducts : copy.noResults)}</p>}
                     </section>
                   )}
 
@@ -793,13 +820,13 @@ export default function Catalog() {
                     aria-controls="catalog-refine-fields"
                     className="aca-refine-toggle mt-3 hidden min-h-11 w-full items-center justify-between rounded border border-gray-300 bg-white px-3 text-sm font-bold text-gray-800"
                   >
-                    <span className="inline-flex items-center gap-2"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />{language === "ru" ? "Уточнить поиск" : language === "kz" ? "Іздеуді нақтылау" : "Refine search"}</span>
-                    <span className="text-xs text-gray-500">{[brand, category, machineModel].filter(Boolean).length || ""}</span>
+                    <span className="inline-flex items-center gap-2"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />{tr(language === "ru" ? "Уточнить поиск" : language === "kz" ? "Іздеуді нақтылау" : "Refine search")}</span>
+                    <span className="text-xs text-gray-500">{tr([brand, category, machineModel].filter(Boolean).length || "")}</span>
                   </button>
 
                   <div id="catalog-refine-fields" className="aca-refine-fields mt-4 grid grid-cols-2 gap-3 md:grid-cols-3" data-open={filtersOpen ? "true" : "false"}>
                     <label className="grid gap-2 text-xs font-medium text-gray-300 md:text-sm">
-                      {copy.brandLabel}
+                      {tr(copy.brandLabel)}
                       <select
                         value={brand}
                         onChange={(event) => {
@@ -810,13 +837,13 @@ export default function Catalog() {
                         }}
                         className="min-h-11 min-w-0 rounded border border-white/20 bg-[#181818] px-2 text-sm text-white focus:border-[#FFC000] focus:outline-none"
                       >
-                        <option value="">{copy.brandPlaceholder}</option>
-                        {supportedBrands.map((item) => <option key={item}>{item}</option>)}
+                        <option value="">{tr(copy.brandPlaceholder)}</option>
+                        {supportedBrands.map((item) => <option key={item}>{tr(item)}</option>)}
                       </select>
                     </label>
 
                     <label className="grid gap-2 text-xs font-medium text-gray-300 md:text-sm">
-                      {copy.categoryLabel}
+                      {tr(copy.categoryLabel)}
                       <select
                         value={category}
                         onChange={(event) => {
@@ -832,29 +859,29 @@ export default function Catalog() {
                         }}
                         className="min-h-11 min-w-0 rounded border border-white/20 bg-[#181818] px-2 text-sm text-white focus:border-[#FFC000] focus:outline-none"
                       >
-                        <option value="">{copy.allCategories}</option>
-                        {catalogSections.map(section => <optgroup key={section.id} label={section[language]}>{section.categories.map(id => partCategories.find(item => item.id === id)!).map(item => <option key={item.id} value={item.id}>{item[language]}</option>)}</optgroup>)}
+                        <option value="">{tr(copy.allCategories)}</option>
+                        {catalogSections.map(section => <optgroup key={section.id} label={tr(section[language])}>{section.categories.map(id => partCategories.find(item => item.id === id)!).map(item => <option key={item.id} value={item.id}>{tr(item[language])}</option>)}</optgroup>)}
                       </select>
                     </label>
 
                     <label className="col-span-2 grid gap-2 text-xs font-medium text-gray-300 md:col-span-1 md:text-sm">
-                      {copy.modelLabel}
+                      {tr(copy.modelLabel)}
                       <input
                         value={machineModel}
                         onChange={(event) => { setMachineModel(event.target.value); resetPage(); }}
-                        placeholder={copy.modelPlaceholder}
+                        placeholder={tr(copy.modelPlaceholder)}
                         className="min-h-11 min-w-0 rounded border border-white/20 bg-[#181818] px-3 text-sm text-white placeholder:text-gray-500 focus:border-[#FFC000] focus:outline-none"
                       />
                     </label>
                   </div>
               {showFeaturedVideo && (
                 <fieldset className="aca-wishes">
-                  <legend>{{ru:"Пожелания для подбора в WhatsApp",kz:"WhatsApp арқылы таңдау",en:"Preferences for WhatsApp"}[language]}</legend>
+                  <legend>{tr({ru:"Пожелания для подбора в WhatsApp",kz:"WhatsApp арқылы таңдау",en:"Preferences for WhatsApp"}[language])}</legend>
                   <div>
                     {({ru:["В наличии","Под заказ","Оригинал","Аналоги"],kz:["Қоймада","Тапсырыс","Түпнұсқа","Балама"],en:["In stock","To order","Original","Alternatives"]}[language]).map((label, i) => {
                       const active = (i < 2 ? deliveryChoice : supplyOption) === label;
                       const select = i < 2 ? setDeliveryChoice : setSupplyOption;
-                      return <button key={label} type="button" aria-pressed={active} onClick={() => select(active ? "" : label)}>{label}</button>;
+                      return <button key={label} type="button" aria-pressed={active} onClick={() => select(active ? "" : label)}>{tr(label)}</button>;
                     })}
                   </div>
                 </fieldset>
@@ -865,7 +892,7 @@ export default function Catalog() {
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#FFC000] px-5 font-extrabold text-black transition-colors hover:bg-[#E6AC00] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
                     >
                       <Search className="h-5 w-5" aria-hidden="true" />
-                      {searchMode === "vin" ? ui.whatsappPick : ui.catalogSearch}
+                      {tr(searchMode === "vin" ? ui.whatsappPick : ui.catalogSearch)}
                     </button>
                     <button
                       type="button"
@@ -873,50 +900,50 @@ export default function Catalog() {
                       className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#FFC000]/50 bg-[#FFC000]/5 px-5 font-bold text-[#FFD24A] transition-colors hover:bg-[#FFC000]/10"
                     >
                       <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                      {ui.whatsappPick}
+                      {tr(ui.whatsappPick)}
                     </button>
                   </div>
 
-              {(!showFeaturedVideo || searchMode === "vin") && (<p className="mt-3 text-sm leading-relaxed text-gray-400">{searchMode === "vin" ? ui.vinNote : copy.helper}</p>)}
-                  {formError && <p className="mt-3 text-sm font-medium text-[#FFD24A]" role="alert">{formError}</p>}
+              {(!showFeaturedVideo || searchMode === "vin") && (<p className="mt-3 text-sm leading-relaxed text-gray-400">{tr(searchMode === "vin" ? ui.vinNote : copy.helper)}</p>)}
+                  {formError && <p className="mt-3 text-sm font-medium text-[#FFD24A]" role="alert">{tr(formError)}</p>}
                 </form>
               </div>
-              <aside className="aca-desktop-promo" aria-label={ui.promoTitle}>
+              <aside className="aca-desktop-promo" aria-label={tr(ui.promoTitle)}>
                 {showFeaturedVideo ? (
                   <div className="aca-catalog-entry-links">
-                    <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
+                    <a href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`)} target="_blank" rel="noopener noreferrer" aria-label={tr(ui.promos[0].text)}>
                       <Boxes aria-hidden="true" />
-                      <span><strong>{ui.promos[0].title}</strong><small>{ui.promos[0].eyebrow} · {ui.promos[0].badge}</small></span>
+                      <span><strong>{tr(ui.promos[0].title)}</strong><small>{tr(ui.promos[0].eyebrow)} · {tr(ui.promos[0].badge)}</small></span>
                       <ChevronRight aria-hidden="true" />
                     </a>
                     <a href="#catalog-delivery">
                       <Truck aria-hidden="true" />
-                      <span><strong>{copy.deliveryTitle}</strong></span>
+                      <span><strong>{tr(copy.deliveryTitle)}</strong></span>
                       <ChevronRight aria-hidden="true" />
                     </a>
                   </div>
                 ) : (
                   <>
-                    <a className="aca-desktop-banner" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
-                      <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={ui.promos[0].text} fetchPriority="high" />
+                    <a className="aca-desktop-banner" href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`)} target="_blank" rel="noopener noreferrer" aria-label={tr(ui.promos[0].text)}>
+                      <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={tr(ui.promos[0].text)} fetchPriority="high" />
                     </a>
-                    <a className="aca-desktop-banner" href="#catalog-delivery" aria-label={copy.deliveryTitle}>
-                      <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={copy.deliveryTitle} loading="eager" decoding="async" />
+                    <a className="aca-desktop-banner" href="#catalog-delivery" aria-label={tr(copy.deliveryTitle)}>
+                      <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={tr(copy.deliveryTitle)} loading="eager" decoding="async" />
                     </a>
                   </>
                 )}
-                <div className="aca-promo-proof" aria-label={language === "ru" ? "Преимущества каталога" : language === "kz" ? "Каталог артықшылықтары" : "Catalogue benefits"}>
+                <div className="aca-promo-proof" aria-label={tr(language === "ru" ? "Преимущества каталога" : language === "kz" ? "Каталог артықшылықтары" : "Catalogue benefits")}>
                   <div>
-                    <strong>{(productCount || products.length) > 0 ? (productCount || products.length).toLocaleString(language === "en" ? "en-US" : "ru-RU") : "10 000+"}</strong>
-                    <span>{language === "ru" ? "позиций в каталоге" : language === "kz" ? "каталогтағы позиция" : "catalogue items"}</span>
+                    <strong>{tr((productCount || products.length) > 0 ? (productCount || products.length).toLocaleString(language === "en" ? "en-US" : "ru-RU") : "10 000+")}</strong>
+                    <span>{tr(language === "ru" ? "позиций в каталоге" : language === "kz" ? "каталогтағы позиция" : "catalogue items")}</span>
                   </div>
                   <div>
                     <strong>OEM / VIN</strong>
-                    <span>{language === "ru" ? "проверка совместимости" : language === "kz" ? "сәйкестікті тексеру" : "fitment verification"}</span>
+                    <span>{tr(language === "ru" ? "проверка совместимости" : language === "kz" ? "сәйкестікті тексеру" : "fitment verification")}</span>
                   </div>
                   <div>
                     <strong>KZ</strong>
-                    <span>{language === "ru" ? "доставка по Казахстану" : language === "kz" ? "Қазақстанға жеткізу" : "delivery nationwide"}</span>
+                    <span>{tr(language === "ru" ? "доставка по Казахстану" : language === "kz" ? "Қазақстанға жеткізу" : "delivery nationwide")}</span>
                   </div>
                 </div>
                 {showFeaturedVideo && <DesktopCatalogMenu language={language} />}
@@ -926,12 +953,12 @@ export default function Catalog() {
             {!showFeaturedVideo && <div className="aca-supply-panel mt-6 rounded-xl border border-white/10 bg-[#0d0d0d] p-4 md:p-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold text-white md:text-lg">{ui.supplyTitle}</h2>
-                  <p className="mt-1 text-sm text-gray-400">{ui.supplyText}</p>
+                  <h2 className="text-base font-bold text-white md:text-lg">{tr(ui.supplyTitle)}</h2>
+                  <p className="mt-1 text-sm text-gray-400">{tr(ui.supplyText)}</p>
                 </div>
                 {supplyOption && (
                   <button type="button" onClick={() => setSupplyOption("")} className="text-xs font-semibold text-[#FFC000] hover:text-[#FFD24A]">
-                    {ui.showAll}
+                    {tr(ui.showAll)}
                   </button>
                 )}
               </div>
@@ -950,7 +977,7 @@ export default function Catalog() {
                       }`}
                     >
                       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      {item}
+                      {tr(item)}
                     </button>
                   );
                 })}
@@ -960,62 +987,62 @@ export default function Catalog() {
         </section>
 
         <section className="aca-catalog-content mx-auto max-w-[1600px] px-4 py-10 md:py-14" aria-labelledby="categories-title">
-          {isPumpCategory && catalogResults}
-          {!isLandingPage && catalogResults}
+            {isPumpCategory && catalogResults}
+            {!isLandingPage && catalogResults}
           <div className={`flex flex-wrap items-end justify-between gap-3${isPumpCategory ? " mt-12" : ""}`}>
             <div className={isPumpCategory ? "sr-only" : undefined}>
-              <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{isLandingPage ? landingTitle : copy.categoriesTitle}</h2>
+              <h2 id="categories-title" className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{tr(isLandingPage ? landingTitle : copy.categoriesTitle)}</h2>
               <p className="mt-2 max-w-2xl leading-relaxed text-gray-400">
-                {isLandingPage
+                {tr(isLandingPage
                   ? language === "ru"
                     ? "Товары раздела показаны ниже. Для другого узла вернитесь ко всем категориям."
                     : language === "kz"
                       ? "Бөлім тауарлары төменде көрсетілген. Басқа торап үшін барлық санаттарға оралыңыз."
                       : "Products in this section are shown below. Return to all categories to choose another section."
-                  : ui.categoriesHint}
+                  : ui.categoriesHint)}
               </p>
             </div>
             {isLandingPage ? (
               <Link
-                href={catalogSearchHref(partQuery)}
+                href={localizedHref(catalogSearchHref(partQuery))}
                 data-catalog-back
                 className="inline-flex min-h-11 items-center gap-2 rounded border border-gray-300 bg-white px-4 text-sm font-bold text-gray-800 hover:border-[#FFC000] hover:text-[#8a6100]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                {copy.categoriesTitle}
+                {tr(copy.categoriesTitle)}
               </Link>
             ) : (
-              matchingSupplyOffers.length > 0 && <button type="button" onClick={scrollToResults} className="min-h-11 text-sm font-bold text-[#8a6100] underline underline-offset-4">{pumpSupplyLabels[language].title}</button>
+              matchingSupplyOffers.length > 0 && <button type="button" onClick={scrollToResults} className="min-h-11 text-sm font-bold text-[#8a6100] underline underline-offset-4">{tr(pumpSupplyLabels[language].title)}</button>
             )}
           </div>
 
           {showFeaturedVideo && (
             <div id="transmission-brands" className="mb-4 flex scroll-mt-32 flex-wrap items-center gap-3">
-              <strong>{{ru:"Трансмиссия",kz:"Трансмиссия",en:"Transmission"}[language]}</strong>
-              <a className="rounded border px-3 py-3" href="/dana-spicer/">Dana Spicer</a>
-              <a className="rounded border px-3 py-3" href="/catalog/brand/carraro/">Carraro</a>
-              <a className="rounded border px-3 py-3" href="/catalog/category/final-drives">{{ru:"Редукторы хода",kz:"Жүріс редукторлары",en:"Final drives"}[language]}</a>
+              <strong>{tr({ru:"Трансмиссия",kz:"Трансмиссия",en:"Transmission"}[language])}</strong>
+              <a className="rounded border px-3 py-3" href={localizedHref("/dana-spicer/")}>Dana Spicer</a>
+              <a className="rounded border px-3 py-3" href={localizedHref("/catalog/brand/carraro/")}>Carraro</a>
+              <a className="rounded border px-3 py-3" href={localizedHref("/catalog/category/final-drives")}>{tr({ru:"Редукторы хода",kz:"Жүріс редукторлары",en:"Final drives"}[language])}</a>
             </div>
           )}
-          <nav className="aca-section-nav" aria-label={language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments"}>
-            <a href="/catalog/?q=Склад"><PackageCheck aria-hidden="true" />{{ru:"Склад запчастей",kz:"Қоймадағы бөлшектер",en:"Stock parts"}[language]}</a>
-          {!showFeaturedVideo && <><a href="/dana-spicer/">Dana Spicer</a>
-            <a href="/catalog/brand/carraro/">Carraro</a></>}
+          <nav className="aca-section-nav" aria-label={tr(language === "ru" ? "Разделы запчастей" : language === "kz" ? "Бөлшектер бөлімдері" : "Parts departments")}>
+            <a href={localizedHref("/catalog/?q=Склад")}><PackageCheck aria-hidden="true" />{tr({ru:"Склад запчастей",kz:"Қоймадағы бөлшектер",en:"Stock parts"}[language])}</a>
+          {!showFeaturedVideo && <><a href={localizedHref("/dana-spicer/")}>Dana Spicer</a>
+            <a href={localizedHref("/catalog/brand/carraro/")}>Carraro</a></>}
             {catalogSections.map(section => {
               const Icon = sectionIcons[section.id as keyof typeof sectionIcons];
-              return <a key={section.id} href={isLandingPage ? `/catalog/#section-${section.id}` : `#section-${section.id}`} aria-current={activeSection?.id === section.id ? "location" : undefined}><Icon aria-hidden="true" />{section[language]}</a>;
+              return <a key={section.id} href={localizedHref(isLandingPage ? `/catalog/#section-${section.id}` : `#section-${section.id}`)} aria-current={activeSection?.id === section.id ? "location" : undefined}><Icon aria-hidden="true" />{tr(section[language])}</a>;
             })}
           </nav>
-          {childLandings.length > 0 && <nav className="aca-section-nav" aria-label="Подразделы двигателя" data-engine-hierarchy>
-            {parentLanding && <Link href="/catalog/category/engine-fuel/">{partCategories.find(item => item.id === 'engine-fuel')?.[language]}</Link>}
-            {childLandings.map(child => <Link key={child.id} href={`/catalog/category/${child.id}/`} aria-current={child.id === categoryLanding?.id ? 'page' : undefined}>
-              {partCategories.find(item => item.id === child.id)?.[language] || child.title} · {categoryStats[child.id]?.count ?? 0}
+          {childLandings.length > 0 && <nav className="aca-section-nav" aria-label={tr("Подразделы двигателя")} data-engine-hierarchy>
+            {parentLanding && <Link href={localizedHref("/catalog/category/engine-fuel/")}>{tr(partCategories.find(item => item.id === 'engine-fuel')?.[language])}</Link>}
+            {childLandings.map(child => <Link key={child.id} href={localizedHref(`/catalog/category/${child.id}/`)} aria-current={child.id === categoryLanding?.id ? 'page' : undefined}>
+              {tr(partCategories.find(item => item.id === child.id)?.[language] || child.title)} · {tr(categoryStats[child.id]?.count ?? 0)}
             </Link>)}
           </nav>}
           {!isLandingPage && catalogSections.map(section => {
             const SectionIcon = sectionIcons[section.id as keyof typeof sectionIcons];
             return <section key={section.id} id={`section-${section.id}`} className="aca-category-section" aria-labelledby={`section-title-${section.id}`} data-catalog-section={section.id}>
-              <div className="aca-category-section-heading"><SectionIcon aria-hidden="true" /><div><h3 id={`section-title-${section.id}`}>{section[language]}</h3><p>{section.description[language]}</p></div></div>
+              <div className="aca-category-section-heading"><SectionIcon aria-hidden="true" /><div><h3 id={`section-title-${section.id}`}>{tr(section[language])}</h3><p>{tr(section.description[language])}</p></div></div>
               <div className="aca-category-grid">
             {section.categories.map(id => partCategories.find(item => item.id === id)!).map((item, index) => {
               const Icon = categoryIcons[item.id];
@@ -1025,7 +1052,7 @@ export default function Catalog() {
                 <Fragment key={item.id}>
                   {section.id === "engines" && index === 0 && (
                     <Link
-                      href="/parts/engines-complete/"
+                      href={localizedHref("/parts/engines-complete/")}
                       onClick={() => trackCatalogEvent("complete_engine_category_click", { source: "catalog-category-grid", language })}
                       className="aca-category-card aca-engine-category-card"
                       data-complete-engine-category
@@ -1033,7 +1060,7 @@ export default function Catalog() {
                       <span className="aca-category-media">
                         <img
                           src="/catalog-assets/complete-engine-category.webp"
-                          alt="Новый комплектный двигатель для спецтехники"
+                          alt={tr("Новый комплектный двигатель для спецтехники")}
                           width="640"
                           height="640"
                           loading="lazy"
@@ -1041,14 +1068,14 @@ export default function Catalog() {
                         <Cog className="aca-category-fallback" aria-hidden="true" />
                       </span>
                       <span className="aca-category-copy">
-                        <span className="aca-category-label">{completeEngineCategoryCopy[language].title}</span>
-                        <span className="aca-category-count">{completeEngineCategoryCopy[language].subtitle}</span>
+                        <span className="aca-category-label">{tr(completeEngineCategoryCopy[language].title)}</span>
+                        <span className="aca-category-count">{tr(completeEngineCategoryCopy[language].subtitle)}</span>
                       </span>
                       <ChevronRight className="aca-category-arrow" aria-hidden="true" />
                     </Link>
                   )}
                   <Link
-                    href={catalogSearchHref(partQuery, item.id)}
+                    href={localizedHref(catalogSearchHref(partQuery, item.id))}
                     className="aca-category-card"
                   >
                     <span className="aca-category-media">
@@ -1067,9 +1094,9 @@ export default function Catalog() {
                       )}
                     </span>
                     <span className="aca-category-copy">
-                      <span className="aca-category-label">{item[language]}</span>
+                      <span className="aca-category-label">{tr(item[language])}</span>
                       <span className="aca-category-count">
-                        {categoryCountLabel(stat?.count || 0, language)}
+                        {tr(categoryCountLabel(stat?.count || 0, language))}
                       </span>
                     </span>
                     <ChevronRight className="aca-category-arrow" aria-hidden="true" />
@@ -1081,76 +1108,76 @@ export default function Catalog() {
               </div>
             </section>;
           })}
-          {isLandingPage && activeSection && <nav className="aca-sibling-categories" aria-label={activeSection[language]}>
-            {activeSection.id === "engines" && <Link href="/parts/engines-complete/">{completeEngineCategoryCopy[language].title}</Link>}
-            {activeSection.categories.map(id => partCategories.find(item => item.id === id)!).map(item => <Link key={item.id} href={routeBrand ? catalogBrandFilterHref(routeBrand.slug, partQuery, item.id) : catalogSearchHref(partQuery, item.id)} aria-current={category === item.id ? "page" : undefined}>{item[language]}</Link>)}
+          {isLandingPage && activeSection && <nav className="aca-sibling-categories" aria-label={tr(activeSection[language])}>
+            {activeSection.id === "engines" && <Link href={localizedHref("/parts/engines-complete/")}>{tr(completeEngineCategoryCopy[language].title)}</Link>}
+            {activeSection.categories.map(id => partCategories.find(item => item.id === id)!).map(item => <Link key={item.id} href={localizedHref(routeBrand ? catalogBrandFilterHref(routeBrand.slug, partQuery, item.id) : catalogSearchHref(partQuery, item.id))} aria-current={category === item.id ? "page" : undefined}>{tr(item[language])}</Link>)}
           </nav>}
           {categoryLanding?.id === "hydraulic-pumps" && <PumpBrandNavigation source="hydraulic-pumps" className="mt-6" />}
           {routeBrand && <BrandPumpShowcase brandSlug={routeBrand.slug} activeCategory={category} />}
           {!isLandingPage && (
-            <aside className="aca-mobile-promos" aria-label={ui.promoTitle}>
-              <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`} target="_blank" rel="noopener noreferrer" aria-label={ui.promos[0].text}>
-                <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={ui.promos[0].text} loading="lazy" decoding="async" />
+            <aside className="aca-mobile-promos" aria-label={tr(ui.promoTitle)}>
+              <a href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ui.promos[0].text)}`)} target="_blank" rel="noopener noreferrer" aria-label={tr(ui.promos[0].text)}>
+                <img src="/catalog-assets/promo-first-order.jpg" width="900" height="300" alt={tr(ui.promos[0].text)} loading="lazy" decoding="async" />
               </a>
-              <a href="#catalog-delivery" aria-label={copy.deliveryTitle}>
-                <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={copy.deliveryTitle} loading="lazy" decoding="async" />
+              <a href="#catalog-delivery" aria-label={tr(copy.deliveryTitle)}>
+                <img src="/catalog-assets/promo-china-delivery.jpg" width="900" height="300" alt={tr(copy.deliveryTitle)} loading="lazy" decoding="async" />
               </a>
             </aside>
           )}
           {isLandingPage && selectionGuide && (
             <section className="mt-6 rounded-lg border border-gray-300 bg-white p-4 md:p-5" data-catalog-selection-guide>
-              <h2 className="text-lg font-bold text-[#17242b]">{selectionGuide.heading}</h2>
+              <h2 className="text-lg font-bold text-[#17242b]">{tr(selectionGuide.heading)}</h2>
               <details className="mt-2">
-                <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-[#795809] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">Проверка перед заказом и полезные ссылки</summary>
-                <p className="mt-3 max-w-5xl leading-relaxed text-gray-700">{selectionGuide.text}</p>
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-[#795809] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">{tr("Проверка перед заказом и полезные ссылки")}</summary>
+                <p className="mt-3 max-w-5xl leading-relaxed text-gray-700">{tr(selectionGuide.text)}</p>
                 {selectionGuide.sections?.map(({ title, text }) => (
                   <div key={title} className="mt-4 max-w-5xl">
-                    <h3 className="font-bold text-[#17242b]">{title}</h3>
-                    <p className="mt-2 leading-relaxed text-gray-700">{text}</p>
+                    <h3 className="font-bold text-[#17242b]">{tr(title)}</h3>
+                    <p className="mt-2 leading-relaxed text-gray-700">{tr(text)}</p>
                   </div>
                 ))}
-                <nav className="mt-4" aria-label="Подбор, диагностика и связанные запчасти">
+                <nav className="mt-4" aria-label={tr("Подбор, диагностика и связанные запчасти")}>
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {selectionGuide.links.map(({ href, label }) => (
-                      <li key={href}><Link href={href} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">{label}</Link></li>
+                      <li key={href}><Link href={localizedHref(href)} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFC000]">{tr(label)}</Link></li>
                     ))}
                   </ul>
                 </nav>
               </details>
             </section>
           )}
-          {isLandingPage && <>{!isPumpCategory && catalogResults}</>}
+            {isLandingPage && <>{!isPumpCategory && catalogResults}</>}
 
           {isLandingPage && (
-            <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label="О разделе каталога">
-              <h2 className="text-xl font-bold text-white">{landingTitle}</h2>
-              <p className="mt-3 max-w-5xl leading-relaxed text-gray-300">{categoryLanding?.intro || routeBrand?.intro || landingDescription}</p>
-              <p className="mt-3 max-w-5xl text-sm leading-relaxed text-gray-400">Цена, наличие и срок подтверждаются после проверки OEM-номера, модели, серийного номера и исполнения детали.</p>
+            <section className="aca-landing-intro mt-12 border-l-2 border-[#FFC000] bg-[#151515] p-5 md:p-7" aria-label={tr("О разделе каталога")}>
+              <h2 className="text-xl font-bold text-white">{tr(landingTitle)}</h2>
+              <p className="mt-3 max-w-5xl leading-relaxed text-gray-300">{tr(categoryLanding?.intro || routeBrand?.intro || landingDescription)}</p>
+              <p className="mt-3 max-w-5xl text-sm leading-relaxed text-gray-400">{tr("Цена, наличие и срок подтверждаются после проверки OEM-номера, модели, серийного номера и исполнения детали.")}</p>
               {categorySeo && (
                 <div className="mt-6 grid gap-5 border-t border-white/10 pt-5 lg:grid-cols-[1.1fr_0.9fr]">
                   <div>
-                    <h3 className="text-lg font-bold text-white">Как подобрать запчасть без ошибки</h3>
-                    <p className="mt-2 leading-relaxed text-gray-300">{categorySeo.selection}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-gray-400">Также ищут: {categorySeo.queries.join(" · ")}.</p>
+                    <h3 className="text-lg font-bold text-white">{tr("Как подобрать запчасть без ошибки")}</h3>
+                    <p className="mt-2 leading-relaxed text-gray-300">{tr(categorySeo.selection)}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-gray-400">{tr("Также ищут:") + " "}{tr(categorySeo.queries.join(" · "))}.</p>
                     {categoryLanding?.id === "hydraulic-pumps" && (
-                      <nav className="mt-4 grid gap-2 text-sm text-[#FFC000] underline" aria-label="Подтверждённые кейсы поставки насосов">
-                        <Link href="/cases/cat-432e-postavka-gidronasosa-267-2755/">CAT 432E: продажа насоса 267-2755</Link>
-                        <Link href="/cases/xcmg-xz200-ustanovka-gidronasosa-803001730/">XCMG XZ200: поставка и установка насоса 803001730</Link>
+                      <nav className="mt-4 grid gap-2 text-sm text-[#FFC000] underline" aria-label={tr("Подтверждённые кейсы поставки насосов")}>
+                        <Link href={localizedHref("/cases/cat-432e-postavka-gidronasosa-267-2755/")}>{tr("CAT 432E: продажа насоса 267-2755")}</Link>
+                        <Link href={localizedHref("/cases/xcmg-xz200-ustanovka-gidronasosa-803001730/")}>{tr("XCMG XZ200: поставка и установка насоса 803001730")}</Link>
                       </nav>
                     )}
                   </div>
-                  <div className="grid gap-2" aria-label="Частые вопросы по подбору">
+                  <div className="grid gap-2" aria-label={tr("Частые вопросы по подбору")}>
                     <details className="rounded border border-white/10 bg-[#0f0f0f] p-4">
-                      <summary className="cursor-pointer font-bold text-white">Какие данные нужны для подбора?</summary>
-                      <p className="mt-2 text-sm leading-relaxed text-gray-400">{categorySeo.selection}</p>
+                      <summary className="cursor-pointer font-bold text-white">{tr("Какие данные нужны для подбора?")}</summary>
+                      <p className="mt-2 text-sm leading-relaxed text-gray-400">{tr(categorySeo.selection)}</p>
                     </details>
                     <details className="rounded border border-white/10 bg-[#0f0f0f] p-4">
-                      <summary className="cursor-pointer font-bold text-white">Как подтверждается совместимость?</summary>
-                      <p className="mt-2 text-sm leading-relaxed text-gray-400">Сопоставляем OEM-номер, модель и серийный номер техники, исполнение и фотографии узла. Совпадение только по внешнему виду не считается подтверждением.</p>
+                      <summary className="cursor-pointer font-bold text-white">{tr("Как подтверждается совместимость?")}</summary>
+                      <p className="mt-2 text-sm leading-relaxed text-gray-400">{tr("Сопоставляем OEM-номер, модель и серийный номер техники, исполнение и фотографии узла. Совпадение только по внешнему виду не считается подтверждением.")}</p>
                     </details>
                     <details className="rounded border border-white/10 bg-[#0f0f0f] p-4">
-                      <summary className="cursor-pointer font-bold text-white">Когда будут известны цена и срок?</summary>
-                      <p className="mt-2 text-sm leading-relaxed text-gray-400">После проверки номера и комплектации уточняем доступный вариант поставки, актуальную цену и срок. До сверки эти данные не фиксируем.</p>
+                      <summary className="cursor-pointer font-bold text-white">{tr("Когда будут известны цена и срок?")}</summary>
+                      <p className="mt-2 text-sm leading-relaxed text-gray-400">{tr("После проверки номера и комплектации уточняем доступный вариант поставки, актуальную цену и срок. До сверки эти данные не фиксируем.")}</p>
                     </details>
                   </div>
                 </div>
@@ -1162,25 +1189,25 @@ export default function Catalog() {
         <section className="border-y border-white/10 bg-[#151515]">
           <div className="mx-auto grid max-w-[1600px] gap-10 px-4 py-12 md:grid-cols-[1.05fr_0.95fr] md:py-16">
           <div id="catalog-brands" className="scroll-mt-28">
-              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{copy.brandsTitle}</h2>
-              <p className="mt-3 max-w-xl leading-relaxed text-gray-400">{copy.brandsDescription}</p>
+              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide md:text-4xl">{tr(copy.brandsTitle)}</h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-gray-400">{tr(copy.brandsDescription)}</p>
               <div className="mt-7 flex flex-wrap gap-2">
                 {supportedBrands.map((item) => {
                   const landing = catalogBrandLandings.find((brandItem) => brandItem.name === item);
                   const count = landing ? brandStats.get(landing.slug) || 0 : 0;
                   if (complete && count === 0) {
-                    return <span key={item} className="min-h-10 rounded border border-white/10 bg-[#0e0e0e] px-4 py-2 text-sm font-semibold text-gray-500">{item} · по запросу</span>;
+                    return <span key={item} className="min-h-10 rounded border border-white/10 bg-[#0e0e0e] px-4 py-2 text-sm font-semibold text-gray-500">{tr(item)} {" " + tr("· по запросу")}</span>;
                   }
                   return (
                     <Link
                       key={item}
-                      href={routeBrand?.name === item || !landing ? catalogSearchHref(partQuery) : catalogBrandFilterHref(landing.slug, partQuery, '', urlSearch)}
+                      href={localizedHref(routeBrand?.name === item || !landing ? catalogSearchHref(partQuery) : catalogBrandFilterHref(landing.slug, partQuery, '', urlSearch))}
                       aria-current={routeBrand?.name === item ? "page" : undefined}
                       className={`min-h-10 rounded border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] ${
                         routeBrand?.name === item ? "border-[#FFC000] bg-[#FFC000] text-black" : "border-white/15 bg-[#0e0e0e] text-gray-200 hover:border-white/35"
                       }`}
                     >
-                      {item}{count ? ` · ${count}` : ""}
+                      {tr(item)}{tr(count ? ` · ${count}` : "")}
                     </Link>
                   );
                 })}
@@ -1188,12 +1215,12 @@ export default function Catalog() {
             </div>
 
             <div className="border-l-2 border-[#FFC000] bg-[#0e0e0e] p-6 md:p-8">
-              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide">{copy.processTitle}</h2>
+              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide">{tr(copy.processTitle)}</h2>
               <ol className="mt-6 grid gap-5">
                 {copy.process.map((item) => (
                   <li key={item} className="flex gap-3 text-sm leading-relaxed text-gray-300 md:text-base">
                     <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#FFC000]" aria-hidden="true" />
-                    {item}
+                    {tr(item)}
                   </li>
                 ))}
               </ol>
@@ -1201,18 +1228,18 @@ export default function Catalog() {
           </div>
         </section>
 
-        {complete && navigationModels.length > 0 && <CatalogDirectory
+        {(complete || directorySeed) && navigationModels.length > 0 && <CatalogDirectory
           home={!isLandingPage}
           models={navigationModels}
           brands={catalogBrandLandings.map(item => ({ ...item, count: brandStats.get(item.slug) || 0 })).filter(item => item.count > 0)}
         />}
 
           {!isLandingPage && <section className="mx-auto max-w-[1600px] border-t border-gray-200 bg-white px-4 py-10 text-[#111827]" aria-labelledby="catalog-sections-title">
-            <h2 id="catalog-sections-title" className="text-xl font-bold">Каталог запчастей по узлам</h2>
-            <p className="mt-3 max-w-4xl leading-relaxed text-gray-700">{catalogHomeSeo.selection}</p>
-            <a className="mt-4 inline-block font-semibold underline" href="/parker/">Parker Hannifin — насосы, гидромоторы и комплектующие</a>
-            <nav aria-label="Все разделы каталога" className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {catalogCategoryLandings.map(item => <Link key={item.id} href={`/catalog/category/${item.id}/`} className="flex min-h-11 items-center text-sm text-[#8a6100] underline underline-offset-4">{item.title}</Link>)}
+            <h2 id="catalog-sections-title" className="text-xl font-bold">{tr("Что нужно для точного подбора")}</h2>
+            <p className="mt-3 max-w-4xl leading-relaxed text-gray-700">{tr(catalogHomeSeo.selection)}</p>
+            <a className="mt-4 inline-block font-semibold underline" href={localizedHref("/parker/")}>{tr("Parker Hannifin — насосы, гидромоторы и комплектующие")}</a>
+            <nav aria-label={tr("Все разделы каталога")} className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogCategoryLandings.map(item => <Link key={item.id} href={localizedHref(`/catalog/category/${item.id}/`)} className="flex min-h-11 items-center text-sm text-[#8a6100] underline underline-offset-4">{tr(item.title)}</Link>)}
             </nav>
           </section>}
 
@@ -1220,22 +1247,22 @@ export default function Catalog() {
           <div className="grid gap-4 md:grid-cols-2">
             <article className="rounded border border-white/10 bg-[#151515] p-6">
               <Truck className="h-7 w-7 text-[#FFC000]" aria-hidden="true" />
-              <h2 className="mt-5 text-xl font-bold">{copy.deliveryTitle}</h2>
-              <p className="mt-3 leading-relaxed text-gray-400">{copy.deliveryText}</p>
-              <Link href="/delivery-and-returns/" className="mt-3 inline-flex min-h-11 items-center text-[#8a6100] underline">{language === "ru" ? "Доставка, оплата и возврат" : language === "kz" ? "Жеткізу, төлем және қайтару" : "Delivery, payment and returns"}</Link>
+              <h2 className="mt-5 text-xl font-bold">{tr(copy.deliveryTitle)}</h2>
+              <p className="mt-3 leading-relaxed text-gray-400">{tr(copy.deliveryText)}</p>
+              <Link href={localizedHref("/delivery-and-returns/")} className="mt-3 inline-flex min-h-11 items-center text-[#8a6100] underline">{tr(language === "ru" ? "Доставка, оплата и возврат" : language === "kz" ? "Жеткізу, төлем және қайтару" : "Delivery, payment and returns")}</Link>
             </article>
             <article className="rounded border border-white/10 bg-[#151515] p-6">
               <ShieldCheck className="h-7 w-7 text-[#FFC000]" aria-hidden="true" />
-              <h2 className="mt-5 text-xl font-bold">{copy.qualityTitle}</h2>
-              <p className="mt-3 leading-relaxed text-gray-400">{copy.qualityText}</p>
+              <h2 className="mt-5 text-xl font-bold">{tr(copy.qualityTitle)}</h2>
+              <p className="mt-3 leading-relaxed text-gray-400">{tr(copy.qualityText)}</p>
             </article>
           </div>
 
           <div className="mt-8 flex flex-col items-start justify-between gap-6 border border-[#FFC000]/45 bg-[#FFC000]/5 p-6 md:flex-row md:items-center md:p-8">
             <div>
-              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide">{copy.requestTitle}</h2>
-              <p className="mt-2 max-w-2xl leading-relaxed text-gray-300">{copy.requestDescription}</p>
-              <p className="mt-2 text-sm text-gray-500">{copy.requestNote}</p>
+              <h2 className="font-bebas text-3xl font-bold uppercase tracking-wide">{tr(copy.requestTitle)}</h2>
+              <p className="mt-2 max-w-2xl leading-relaxed text-gray-300">{tr(copy.requestDescription)}</p>
+              <p className="mt-2 text-sm text-gray-500">{tr(copy.requestNote)}</p>
             </div>
             <button
               type="button"
@@ -1243,17 +1270,17 @@ export default function Catalog() {
               className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded bg-[#FFC000] px-6 font-bold text-black hover:bg-[#E6AC00] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000]"
             >
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              {copy.requestButton}
+              {tr(copy.requestButton)}
             </button>
           </div>
         </section>
       </main>
 
-      <nav className="aca-mobile-nav" aria-label={copy.pageTitle}>
-        <a href="#categories-title"><Boxes aria-hidden="true" /><span>{copy.allCategories}</span></a>
-        <a href="#catalog-delivery"><Truck aria-hidden="true" /><span>{copy.deliveryTitle}</span></a>
-        <a className="aca-mobile-whatsapp" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /><span>WhatsApp</span></a>
-        <a href="tel:+77714177925"><Wrench aria-hidden="true" /><span>{language === "ru" ? "Поддержка" : language === "kz" ? "Қолдау" : "Support"}</span></a>
+      <nav className="aca-mobile-nav" aria-label={tr(copy.pageTitle)}>
+        <a href="#categories-title"><Boxes aria-hidden="true" /><span>{tr(copy.allCategories)}</span></a>
+        <a href="#catalog-delivery"><Truck aria-hidden="true" /><span>{tr(copy.deliveryTitle)}</span></a>
+        <a className="aca-mobile-whatsapp" href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}`)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /><span>WhatsApp</span></a>
+        <a href="tel:+77714177925"><Wrench aria-hidden="true" /><span>{tr(language === "ru" ? "Поддержка" : language === "kz" ? "Қолдау" : "Support")}</span></a>
       </nav>
 
       <footer className="border-t border-white/10 bg-[#090909]">
@@ -1261,11 +1288,11 @@ export default function Catalog() {
         <div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-8 text-sm text-gray-400 md:flex-row md:items-center md:justify-between">
           <div>
             <strong className="text-white">ACA Hydraulic</strong>
-            <p className="mt-1">Астана, трасса Астана-Караганда, 81</p>
+            <p className="mt-1">{tr("Астана, трасса Астана-Караганда, 81")}</p>
           </div>
           <div className="flex flex-wrap gap-4">
             <a href="tel:+77714177925" className="font-semibold text-[#FFC000] hover:text-[#FFD24A]">+7 (771) 417-79-25</a>
-            <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#FFC000] hover:text-[#FFD24A]">WhatsApp</a>
+            <a href={localizedHref(`https://wa.me/${WHATSAPP_NUMBER}`)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#FFC000] hover:text-[#FFD24A]">WhatsApp</a>
           </div>
         </div>
       </footer>

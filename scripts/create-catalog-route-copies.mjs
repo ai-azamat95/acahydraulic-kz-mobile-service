@@ -23,7 +23,8 @@ if (!fs.existsSync(indexPath) || !fs.existsSync(manifestPath)) {
   throw new Error('Build output or catalog data is missing. Run the catalog sync and build first.');
 }
 
-const indexHtml = fs.readFileSync(indexPath, 'utf8');
+// Template language links belong to the main page, not to an untranslated SKU.
+const indexHtml = fs.readFileSync(indexPath, 'utf8').replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const products = Array.from({ length: manifest.chunkCount }, (_, index) => {
   const file = path.join(catalogDir, `search-index-${String(index + 1).padStart(3, '0')}.json`);

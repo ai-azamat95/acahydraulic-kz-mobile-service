@@ -83,7 +83,7 @@ try {
       await page.screenshot({path:`${output}/menu-${width}.png`});
       await page.keyboard.press('Escape');await page.locator('[data-site-menu]').waitFor({state:'hidden'});
       await page.getByRole('button',{name:'Открыть меню',exact:true}).click();
-      await page.locator('[data-site-menu] a[href="/services"]').click();
+    await page.locator('[data-site-menu] a[href="/services/"]').click();
     }else{
       await page.locator('.home-desktop-nav a[href="/services/"]').click();
     }
@@ -91,17 +91,32 @@ try {
     await page.locator('.home-header').waitFor({state:'detached'});
     await page.locator('[data-site-menu]').waitFor({state:'hidden'});
     assert.equal(await page.locator('nav[aria-label="Быстрые переходы"]').count(),1, await page.locator('nav[aria-label="Быстрые переходы"]').evaluateAll(els=>els.map(el=>el.outerHTML).join('\n')));
-    await page.locator('nav[aria-label="Быстрые переходы"] a[href="/"]').click();
+    await page.locator('nav[aria-label="Быстрые переходы"] .aca-quick-nav__home[href="/"]').click();
     await page.locator('.home-header').waitFor();
     assert.equal(await page.locator('.site-quick-nav-home').count(),1);
     const catalogLink=width<768
-      ? page.locator('.site-quick-nav-home a[href="/catalog"]')
+    ? page.locator('.site-quick-nav-home > div > a[href="/catalog/"]')
       : page.locator('.home-desktop-nav a[href="/catalog/"]');
     await catalogLink.click();
     await page.waitForURL(/\/catalog\/?$/);
     await page.locator('.aca-catalog-header').waitFor();
-    await page.locator('nav[aria-label="Быстрые переходы"] a[href="/"]').click();
+    if(width<768){
+      const toggle=page.locator('.main-sections-menu > summary');await toggle.click();
+      const popup=await page.locator('.main-sections-menu .main-language-popover').boundingBox();
+      assert(popup.x>=0&&popup.x+popup.width<=width+1,'language choices must fit narrow screens');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await toggle.click();
+    }
+    await page.locator('nav[aria-label="Быстрые переходы"] .aca-quick-nav__home[href="/"]').click();
     await page.locator('.home-header').waitFor();
+    if(width<768){
+      await page.goto(origin+'/services/bulldozer-repair/',{waitUntil:'networkidle'});
+      const cta=page.getByRole('button',{name:'Заказать выезд инженера',exact:true});await cta.scrollIntoViewIfNeeded();
+      const box=await cta.boundingBox();assert(box.x>=0&&box.x+box.width<=width+1,'bulldozer CTA stays in the viewport');
+      assert(box.height>=44);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await cta.click();await page.getByRole('dialog').locator('form').waitFor();await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({state:'hidden'});
+    }
     assert.deepEqual(errors,[]);
     results.push({width,top,scrolled,anchorTop:anchor.y,menu:'pass',internalLinks:'pass',pageErrors:errors});
     await page.close();

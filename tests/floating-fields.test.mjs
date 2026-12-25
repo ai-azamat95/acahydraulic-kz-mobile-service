@@ -12,10 +12,10 @@ test("floating labels are real labels with stable per-instance IDs, not placehol
   assert.match(lead, /const formId = useId\(\)/);
   assert.match(
     lead,
-    /label="Телефон \*"[^\n]*autoComplete="tel"[^\n]*inputMode="tel"[^\n]*type="tel"[^\n]*required/
+    /label=\{tr\("Телефон \*"\)\}[^\n]*autoComplete="tel"[^\n]*inputMode="tel"[^\n]*type="tel"[^\n]*required/
   );
   assert.match(lead, /disabled=\{isSubmitting \|\| !budgetAccepted\}/);
-  assert.match(lead, /href="\/privacy\/"/);
+  assert.match(lead, /href=\{localizedHref\("\/privacy\/"\)\}/);
 });
 test("field styling is scoped, readable, keyboard visible and reduced-motion aware", () => {
   const css = read("client/src/components/ui/floating-field.css");
@@ -32,7 +32,7 @@ test("service calculator uses associated labels and a telephone keyboard without
   const calculator = read("client/src/components/CostCalculator.tsx");
   assert.match(
     calculator,
-    /label="Телефон \/ WhatsApp \*"[^\n]*type="tel"[^\n]*autoComplete="tel"/
+    /label=\{tr\("Телефон \/ WhatsApp \*"\)\}[^\n]*type="tel"[^\n]*autoComplete="tel"/
   );
   assert.equal((calculator.match(/<FloatingField /g) || []).length, 3);
   assert.equal((calculator.match(/<FloatingInput /g) || []).length, 4);

@@ -47,7 +47,7 @@ try{
    else{await page.getByRole('button',{name:'EN',exact:true}).click();await page.getByRole('button',{name:'RU',exact:true}).click();}
    const refine=page.locator('.aca-refine-toggle');
    if(await refine.isVisible()){await refine.click();assert.equal(await refine.getAttribute('aria-expanded'),'true');await refine.click();}
-   await page.locator('.site-quick-nav-catalog a[href="/"]').click();await page.locator('.home-header').waitFor();
+    await page.locator('.site-quick-nav-catalog .aca-quick-nav__home[href="/"]').click();await page.locator('.home-header').waitFor();
    assert.deepEqual(errors,[]);results.push({engine,kind,width,route:route||productPath,top,scrolled,language:true,refine:true,navigation:true});
    fs.writeFileSync(`${output}/results.json`,JSON.stringify({origin,results},null,2));await page.close();
   }

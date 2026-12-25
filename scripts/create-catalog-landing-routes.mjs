@@ -31,7 +31,8 @@ if (!fs.existsSync(indexPath) || !fs.existsSync(manifestPath)) {
   throw new Error('Build output or catalog data is missing. Run the catalog sync and build first.');
 }
 
-const indexHtml = fs.readFileSync(indexPath, 'utf8');
+// The Russian brand/category documents must not inherit home-page alternates.
+const indexHtml = fs.readFileSync(indexPath, 'utf8').replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\s*/gi, '');
 const brandRuntime = JSON.parse(fs.readFileSync(path.resolve('dist/brand-runtime.json'), 'utf8'));
 const mainModule = indexHtml.match(/<script\b[^>]*type="module"[^>]*src="[^"]+"[^>]*><\/script>/)?.[0];
 if (!mainModule) throw new Error('Application module entry missing');
@@ -274,7 +275,9 @@ ${groupCatalogModels(modelPages).map(group => `<details data-model-brand="${esca
 </section>`;
 const catalogHomeHtml = fs.readFileSync(catalogHomePath, 'utf8').replace(/<section data-catalog-directory>[\s\S]*?<\/section>/g, '');
 if (!catalogHomeHtml.includes('</main>')) throw new Error('Catalog home static content is missing. Run create-spa-route-copies first.');
-fs.writeFileSync(catalogHomePath, catalogHomeHtml.replace('</main>', `${directory}</main>`));
+// Main-page SSR already contains the same directory and small verified seed.
+// Keep its translated React structure instead of appending a second RU block.
+if(!catalogHomeHtml.includes('id="aca-main-catalog-seed"'))fs.writeFileSync(catalogHomePath, catalogHomeHtml.replace('</main>', `${directory}</main>`));
 
 const pages = [];
 for (const category of catalogCategoryLandings) {

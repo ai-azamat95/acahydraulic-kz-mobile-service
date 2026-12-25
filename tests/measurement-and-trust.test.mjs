@@ -27,7 +27,7 @@ test('service forms carry the same non-PII inquiry reference into WhatsApp and a
 test('the public seller and payment recipient are the acquiring legal entity and link to the offer', () => {
   for (const source of [home, footer]) {
     assert.match(source, /Продавец и получатель оплаты:/);
-    assert.match(source, /href="\/offer\/"/);
+    assert.match(source, /href=(?:"\/offer\/"|\{localizedHref\("\/offer\/"\)\})/);
     assert.match(source, /ТОО «ACA ГИДРАВЛИК СЕРВИС» · БИН 240540017992/);
   }
 });
