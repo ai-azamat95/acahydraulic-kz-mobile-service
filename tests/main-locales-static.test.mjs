@@ -42,6 +42,14 @@ test('each main route family has distinct localized social titles and descriptio
     }
   }
 });
+test('the existing Russian bulldozer Ads landing retains a full static document and its working-entry CTA',()=>{
+  const html=read('/services/bulldozer-repair/');
+  assert.equal((html.match(/<h1\b/g)||[]).length,1);
+  assert.deepEqual(canonical(html),['https://acahydraulic.kz/services/bulldozer-repair/']);
+  assert.match(html,/бульдозеров/);
+  assert.match(html,/<button\b[^>]*>[\s\S]*?Заказать выезд инженера[\s\S]*?<\/button>/);
+  assert(html.includes('href="tel:+77714177925"'));
+});
 test('main language sitemap has only the seven translated route families and uses real language links',()=>{
   const sitemap=fs.readFileSync('dist/public/sitemap-main-locales.xml','utf8');
   const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);

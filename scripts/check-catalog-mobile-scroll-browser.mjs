@@ -95,7 +95,10 @@ export async function checkCatalogMobileScroll(browser, origin, engineName) {
       await close.click();
       await drawer.waitFor({ state: 'hidden' });
 
-      await page.getByRole('link', { name: 'Разделы сайта', exact: true }).click();
+      await page.locator('.main-sections-menu > summary').click();
+      const sitemapLink=page.locator('.main-sections-menu a[href="/sitemap/"]');
+      assert.equal(await sitemapLink.isVisible(),true,`${engineName} ${width}: sitemap link must be visible in the sections menu`);
+      await sitemapLink.click();
       await page.waitForURL(/\/sitemap\/?$/);
       await page.goBack();
       await page.locator('.aca-catalog-header').waitFor();

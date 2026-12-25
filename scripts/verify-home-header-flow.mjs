@@ -110,8 +110,13 @@ try {
     await page.locator('nav[aria-label="Быстрые переходы"] .aca-quick-nav__home[href="/"]').click();
     await page.locator('.home-header').waitFor();
     if(width<768){
-      await page.goto(origin+'/services/bulldozer-repair/',{waitUntil:'networkidle'});
-      const cta=page.getByRole('button',{name:'Заказать выезд инженера',exact:true});await cta.scrollIntoViewIfNeeded();
+      // This job checks SPA navigation before its later static-route generation step.
+      await page.getByRole('button',{name:'Открыть меню',exact:true}).click();
+      await page.locator('[data-site-menu] a[href="/services/"]').click();await page.waitForURL(/\/services\/?$/);
+      await page.locator('a[href="/services/bulldozer-repair"], a[href="/services/bulldozer-repair/"]').first().click();
+      await page.waitForURL(/\/services\/bulldozer-repair\/?$/);
+      await page.getByRole('heading',{level:1,name:/бульдозер/i}).waitFor();
+      const cta=page.getByRole('button',{name:/^заказать выезд инженера$/i});await cta.scrollIntoViewIfNeeded();
       const box=await cta.boundingBox();assert(box.x>=0&&box.x+box.width<=width+1,'bulldozer CTA stays in the viewport');
       assert(box.height>=44);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await cta.click();await page.getByRole('dialog').locator('form').waitFor();await page.keyboard.press('Escape');
