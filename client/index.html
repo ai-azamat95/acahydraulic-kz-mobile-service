@@ -3,6 +3,27 @@
 
   <head>
     <meta charset="UTF-8" />
+  <script id="aca-main-language-query">
+    (function () {
+      var pages = ['/', '/services/', '/catalog/', '/cases/', '/about/', '/contacts/', '/services/mobile-repair/', '/suppliers/'];
+      function section(path) {
+        path = path.replace(/^\/(?:kk|en|zh)(?=\/|$)/, '') || '/';
+        return path.endsWith('/') ? path : path + '/';
+      }
+      document.addEventListener('click', function (event) {
+        var link = event.target && event.target.closest && event.target.closest('a[href][hreflang]');
+        if (!link || ['ru', 'kk', 'en', 'zh-CN'].indexOf(link.getAttribute('hreflang')) === -1) return;
+        try {
+          var current = new URL(location.href);
+          var next = new URL(link.getAttribute('href'), current);
+          if (next.origin !== current.origin || pages.indexOf(section(current.pathname)) === -1 || section(next.pathname) !== section(current.pathname)) return;
+          next.search = current.search;
+          next.hash = current.hash;
+          link.setAttribute('href', next.pathname + next.search + next.hash);
+        } catch (_) {}
+      }, true);
+    })();
+  </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5" />
