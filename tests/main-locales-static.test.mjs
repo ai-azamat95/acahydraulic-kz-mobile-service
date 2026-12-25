@@ -6,6 +6,20 @@ import {mainLocales,mainLocaleTags,mainPagePaths,mainLocaleHref} from '../shared
 const read=href=>fs.readFileSync(`dist/public${href}index.html`,'utf8');
 const canonical=html=>[...html.matchAll(/<link\b(?=[^>]*rel="canonical")(?=[^>]*href="([^"]+)")[^>]*>/g)].map(m=>m[1]);
 const alternatives=html=>[...html.matchAll(/<link\b(?=[^>]*rel="alternate")(?=[^>]*hrefLang="([^"]+)")(?=[^>]*href="([^"]+)")[^>]*>/g)].map(m=>[m[1],m[2]]);
+test('all 32 main documents have distinct SEO titles',()=>{
+  const seen=new Map();
+  for(const page of mainPagePaths)for(const locale of mainLocales){
+    const href=mainLocaleHref(page,locale);
+    const head=read(href).match(/<head\b[^>]*>([\s\S]*?)<\/head>/)?.[1];
+    assert(head,`${href} needs a document head`);
+    const titles=[...head.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/g)].map(match=>match[1].replace(/\s+/g,' ').trim().toLowerCase());
+    assert.equal(titles.length,1,href);
+    assert(titles[0],`${href} needs a non-empty title`);
+    assert(!seen.has(titles[0]),`${href} duplicates the title on ${seen.get(titles[0])}`);
+    seen.set(titles[0],href);
+  }
+  assert.equal(seen.size,32);
+});
 test('all 32 main documents have a readable single heading, self canonical and reciprocal language links',()=>{
   for(const page of mainPagePaths)for(const locale of mainLocales){
     const href=mainLocaleHref(page,locale),html=read(href);
