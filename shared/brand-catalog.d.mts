@@ -5,8 +5,11 @@ export type BrandCatalog = {
   aliases: string[];
   kind: string;
   title: string;
+  seoTitle?: string;
   description: string;
   intro: string;
+  heroAction?: string;
+  modifiedDate?: string;
   canonicalPath?: string;
   excludedStockSkus?: string[];
   overviews?: {

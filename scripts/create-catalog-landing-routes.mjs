@@ -95,6 +95,7 @@ function landingLastmod(page) {
     correctionDate,
     commercialDate,
     brandSearchDate,
+    page.type === 'brand' ? catalogBrandLandings.find(brand => brand.slug === page.slug)?.modifiedDate : undefined,
     page.type === 'category' && catalogContentRevisions.engineTaxonomy.categories.includes(page.slug) ? catalogContentRevisions.engineTaxonomy.modifiedDate : undefined,
     page.type === 'category' && page.slug === 'engine-fuel' ? catalogContentRevisions.turbochargerSeo.modifiedDate : undefined,
     page.type === 'brand' ? catalogContentRevisions.brandCatalogTemplate.modifiedDate : undefined,

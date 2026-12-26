@@ -88,14 +88,14 @@ function BrandPage({ brand }: { brand: (typeof brandCatalogs)[number] }) {
       <h1>{brand.title}</h1>
       <p className="aca-brand-intro">{brand.intro}</p>
       <a className="aca-brand-hero-action" href="#catalog-search">
-        Подобрать по артикулу
+        {brand.heroAction || "Подобрать по артикулу"}
       </a>
     </>
   );
   return (
     <div className="aca-brand-page">
       <SEO
-        title={brand.title}
+        title={brand.seoTitle || brand.title}
         description={brand.description}
         canonical={canonical}
         noIndex={Boolean(new URLSearchParams(search).get("q"))}
