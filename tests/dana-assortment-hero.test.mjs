@@ -22,7 +22,7 @@ test("Dana's static hero shows only the three published assortment photographs",
   const shaft = source.find(row => row[0] === "212.06.624.31");
   assert(shaft[3].photos.some(photo => photo[0] === "/stock-images/dana-212-06-624-31-joint.webp"));
   assert.doesNotMatch(hero, /<video\b|Hitachi|CAT 325C|aca-landing-visual__case|generated_images/);
-  assert.match(hero, /href="#catalog-search"[^>]*>Подобрать по артикулу<\/a>/);
+  assert.match(hero, /href="#catalog-search"[^>]*>Подобрать мост или КПП по шильдику<\/a>/);
   for (const [sku, image] of photos) {
     const row = source.find(row => row[0] === sku);
     assert(row[3].photos.some(photo => photo[0] === image));

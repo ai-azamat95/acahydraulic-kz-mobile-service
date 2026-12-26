@@ -26,6 +26,7 @@ export default function HomeFooter(){const {t}=useTranslation();return (<>      
                 <li><Link href={localizedHref("/catalog/category/pump-parts")} className="hover:text-[#FFC000] transition-colors">{tr("Запчасти гидронасосов")}</Link></li>
                 <li><Link href={localizedHref("/catalog/category/fuel-pumps")} className="hover:text-[#FFC000] transition-colors">{tr("Топливные насосы")}</Link></li>
                 <li><Link href={localizedHref("/catalog/category/fuel-common-rails")} className="hover:text-[#FFC000] transition-colors">{tr("Рампы Common Rail")}</Link></li>
+                <li><Link href={localizedHref("/dana-spicer/")} className="hover:text-[#FFC000] transition-colors">{tr("Мосты и запчасти Dana Spicer")}</Link></li>
               </ul>
             </div>
 

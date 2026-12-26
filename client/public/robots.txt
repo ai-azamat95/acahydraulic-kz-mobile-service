@@ -16,3 +16,4 @@ Sitemap: https://acahydraulic.kz/sitemap-catalog-landings.xml
 Sitemap: https://acahydraulic.kz/sitemap-videos.xml
 Sitemap: https://acahydraulic.kz/sitemap-stock.xml
 Sitemap: https://acahydraulic.kz/sitemap-parker.xml
+Sitemap: https://acahydraulic.kz/sitemap-suppliers.xml
