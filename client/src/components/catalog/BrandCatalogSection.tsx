@@ -44,6 +44,10 @@ import {
 } from "@/lib/catalogAnalytics";
 import type { CatalogIndexProduct } from "@/types/catalog";
 import { CatalogPagination } from "./CatalogPagination";
+import {
+  usesTransmissionInquiry,
+  transmissionInquiryMessage,
+} from "@shared/transmission-inquiry.mjs";
 
 const money = (value: number) =>
   `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value)} ₸`;
@@ -414,13 +418,18 @@ function BrandProducts({
       )}
       <div className="aca-brand-help">
         <p>
-          Не нашли нужное исполнение? Пришлите фото шильдика и номер детали.
-          Совместимость, цену и срок подтвердим перед заказом.
+          {usesTransmissionInquiry(brand.slug)
+            ? "Не нашли нужную деталь? Пришлите фото шильдика моста или КПП, модель техники и город. Совместимость, цену и срок подтвердим перед заказом."
+            : "Не нашли нужное исполнение? Пришлите фото шильдика и номер детали. Совместимость, цену и срок подтвердим перед заказом."}
         </p>
         <a
           data-aca-contact-event="catalog_whatsapp_click"
           data-aca-contact-source={`brand_${brand.slug}`}
-          href={`https://wa.me/77714177925?text=${encodeURIComponent(`Здравствуйте! Нужен подбор ${brand.name}. Артикул / модель: . Страница: https://acahydraulic.kz${brandCatalogPath(brand)}`)}`}
+          href={`https://wa.me/77714177925?text=${encodeURIComponent(
+            usesTransmissionInquiry(brand.slug)
+              ? transmissionInquiryMessage(brand.name, brandCatalogPath(brand), query)
+              : `Здравствуйте! Нужен подбор ${brand.name}. Артикул / модель: . Страница: https://acahydraulic.kz${brandCatalogPath(brand)}`
+          )}`}
           target="_blank"
           rel="noopener noreferrer"
         >
