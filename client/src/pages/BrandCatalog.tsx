@@ -16,6 +16,10 @@ import { CartButton } from "@/components/cart/CartButton";
 import SiteHomeLink from "@/components/SiteHomeLink";
 import BrandCatalogSection from "@/components/catalog/BrandCatalogSection";
 import { useBrandCatalog } from "@/lib/brandCatalog";
+import {
+  usesTransmissionInquiry,
+  transmissionInquiryMessage,
+} from "@shared/transmission-inquiry.mjs";
 
 export default function BrandCatalog({ slug }: { slug?: string }) {
   const params = useParams<{ brandSlug: string }>();
@@ -45,13 +49,15 @@ function BrandPage({ brand }: { brand: (typeof brandCatalogs)[number] }) {
   const data = useBrandCatalog(brand);
   const canonical = brandCatalogPath(brand);
   const query = new URLSearchParams(search).get("q")?.trim();
-  const contactMessage = [
-    `Здравствуйте! Нужен подбор ${brand.name}.`,
-    query ? `Артикул / модель: ${query}` : "",
-    `Страница: https://acahydraulic.kz${canonical}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const contactMessage = usesTransmissionInquiry(brand.slug)
+    ? transmissionInquiryMessage(brand.name, canonical, query)
+    : [
+        `Здравствуйте! Нужен подбор ${brand.name}.`,
+        query ? `Артикул / модель: ${query}` : "",
+        `Страница: https://acahydraulic.kz${canonical}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
   const selected = selectBrandProducts(data.products, brand, search);
   const page = Math.min(
     catalogPage(search),

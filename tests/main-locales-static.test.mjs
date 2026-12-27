@@ -101,6 +101,7 @@ test('translations preserve interpolation arguments and do not republish the old
   for(const locale of mainLocales.filter(l=>l!=='ru')){const html=read(mainLocaleHref('/about/',locale));
     assert(!/Собственная мастерская|Оборудование для хромирования|Стенды для испытаний насосов/.test(html));
   }
-  // Keep the independent RU About review separate from this language package.
-  assert(read('/about/').includes('Собственная мастерская'));
+  assert(!/Собственная мастерская|Оборудование для хромирования|Стенды для испытаний насосов/.test(read('/about/')));
+  assert(read('/about/').includes('Дилерский центр и организация ремонта'));
+  assert(read('/about/').includes('Согласование проверки агрегата'));
 });

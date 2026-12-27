@@ -1,13 +1,10 @@
-import {tr,localizedHref,currentMainLocale} from '@/lib/mainText';
+import { tr, localizedHref } from '@/lib/mainText';
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Phone, CheckCircle2, MapPin, Users, Wrench, FileText, Truck, ShieldCheck, Award, Target } from "lucide-react";
 import { Link } from "@/components/MainLink";
 
 export default function About() {
-  // The separate RU About correction remains a distinct, unmerged review.
-  // New translations use only the confirmed office/repair-coordination copy.
-  const foreignLanguage=currentMainLocale()!=='ru';
   return (
     <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
       <SEO
@@ -37,7 +34,7 @@ export default function About() {
               <span className="text-[#FFC000]">{tr("Инженерный подход")}</span>
             </h1>
             <p className="text-lg md:text-xl text-gray-300 leading-relaxed">
-              {tr("Специализированный сервисный центр по восстановлению гидравлических систем промышленной и дорожно-строительной техники. Работаем с крупными подрядчиками, горнодобывающими и строительными компаниями по всему Казахстану.")}</p>
+              {tr("ACA Hydraulic занимается диагностикой, ремонтом гидравлики и подбором запчастей для промышленной и дорожно-строительной техники. Дилерский центр и офис находятся в Астане; выезды по Казахстану согласуем с заказчиками.")}</p>
           </div>
         </div>
       </section>
@@ -138,7 +135,7 @@ export default function About() {
               <MapPin className="w-10 h-10 text-[#FFC000] mb-4" />
               <h3 className="font-bebas text-2xl mb-3">{tr("Выездные бригады")}</h3>
               <p className="text-gray-400 mb-4">
-                {tr("Мобильные сервисные бригады выезжают на объекты в любой точке Казахстана. Ремонт на месте без транспортировки техники.")}</p>
+                {tr("Выезжаем на объекты по Казахстану по согласованию. Возможность ремонта на месте определяем после диагностики; если агрегат нужно снять, заранее согласуем логистику.")}</p>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#FFC000] flex-shrink-0" />
@@ -157,19 +154,19 @@ export default function About() {
 
             <div className="bg-[#1a1a1a] p-8 border border-white/5 rounded">
               <Truck className="w-10 h-10 text-[#FFC000] mb-4" />
-              <h3 className="font-bebas text-2xl mb-3">{tr(foreignLanguage?"Дилерский центр и организация ремонта":"Сервисный центр")}</h3>
+              <h3 className="font-bebas text-2xl mb-3">{tr("Дилерский центр и организация ремонта")}</h3>
               <p className="text-gray-400 mb-4">
-                {tr(foreignLanguage?"Дилерский центр и офис в Астане. Выезжаем на объекты по согласованию. Если агрегат нужно снять, заранее согласуем место ремонта, способ проверки и логистику.":"Собственная мастерская с профессиональным оборудованием для капитального ремонта гидрокомпонентов.")}</p>
+                {tr("Дилерский центр и офис в Астане. Выезжаем на объекты по согласованию. Если агрегат нужно снять, заранее согласуем место ремонта, способ проверки и логистику.")}</p>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#FFC000] flex-shrink-0" />
-                  {tr(foreignLanguage?"Подбор запчастей":"Стенды для испытаний насосов")}</li>
+                  {tr("Подбор запчастей")}</li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#FFC000] flex-shrink-0" />
-                  {tr(foreignLanguage?"Согласование места ремонта":"Оборудование для хромирования")}</li>
+                  {tr("Согласование места ремонта")}</li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#FFC000] flex-shrink-0" />
-                  {tr(foreignLanguage?"Согласование проверки агрегата":"Склад запасных частей")}</li>
+                  {tr("Согласование проверки агрегата")}</li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-[#FFC000] flex-shrink-0" />
                   {tr("Логистика по Казахстану")}</li>
@@ -225,13 +222,13 @@ export default function About() {
             <div className="bg-[#1a1a1a] p-6 border border-white/5 rounded hover:border-[#FFC000]/30 transition-colors">
               <Wrench className="w-10 h-10 text-[#FFC000] mb-4" />
               <h3 className="font-bebas text-xl mb-2">{tr("Ремонт гидрокомпонентов")}</h3>
-              <p className="text-gray-400 text-sm">{tr("Насосы, моторы, распределители, гидроцилиндры. Капитальный ремонт с восстановлением заводских параметров.")}</p>
+              <p className="text-gray-400 text-sm">{tr("Насосы, гидромоторы, распределители и гидроцилиндры. Объём ремонта и способ проверки результата согласуем после диагностики.")}</p>
             </div>
 
             <div className="bg-[#1a1a1a] p-6 border border-white/5 rounded hover:border-[#FFC000]/30 transition-colors">
               <Truck className="w-10 h-10 text-[#FFC000] mb-4" />
               <h3 className="font-bebas text-xl mb-2">{tr("Выездной сервис по согласованию")}</h3>
-              <p className="text-gray-400 text-sm">{tr("Срочный выезд на объекты. Ремонт на месте. Минимизация простоев критически важного оборудования.")}</p>
+              <p className="text-gray-400 text-sm">{tr("Согласуем выезд с учётом местонахождения техники и симптомов. После диагностики определяем, возможен ли ремонт на объекте.")}</p>
             </div>
 
             <div className="bg-[#1a1a1a] p-6 border border-white/5 rounded hover:border-[#FFC000]/30 transition-colors">

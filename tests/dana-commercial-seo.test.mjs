@@ -18,7 +18,7 @@ test('Dana commercial copy keeps one canonical and qualifies availability rather
   }
   assert.match(dana.intro, /Цену, срок и наличие подтвердим по запросу/);
   assert.doesNotMatch(dana.intro, /все.{0,20}в наличии|наш склад|официальный дилер|гарантирован.{0,15}совместим/i);
-  assert.equal(dana.heroAction, 'Подобрать мост или КПП по шильдику');
+  assert.equal(dana.heroAction, 'Найти по номеру с шильдика');
 });
 
 test('Dana static metadata, first-screen CTA and schema use the commercial configuration', () => {
