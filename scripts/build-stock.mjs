@@ -42,7 +42,7 @@ function render(path,title,desc,body,preview){
 <link rel="canonical" href="${url}"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${origin}${preview || "/webdev-static-assets/og-image-20261024.jpg"}"><meta property="og:image:type" content="${preview ? 'image/webp' : 'image/jpeg'}">
-<link rel="stylesheet" href="/stock.css"></head><body>
+<link rel="stylesheet" href="/stock.css"><script src="/analytics-gate.js"></script></head><body>
 <header><a href="/"><b>ACA</b> HYDRAULIC</a><a href="tel:+77714177925">+7 771 417 79 25</a></header>
 <main><nav><a href="/catalog/">Каталог</a> · <a href="/dana-spicer/">Dana Spicer</a> · <a href="/stock/">Все позиции склада</a></nav>
 ${body}</main></body></html>`)
