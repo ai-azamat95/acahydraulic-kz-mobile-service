@@ -115,7 +115,7 @@ function BrandCard({
   const ProductLink = product.stockPath ? "a" : Link;
   return (
     <article
-      className="aca-brand-card"
+      className={"aca-brand-card" + (product.catalogImagePresentation === "full-width" ? " aca-brand-card--full-photo" : "")}
       data-brand-product={product.id}
       data-product-kind={kind}
     >

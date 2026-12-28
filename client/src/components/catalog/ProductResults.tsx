@@ -59,7 +59,7 @@ function ProductImage({ product, name }: { product: CatalogIndexProduct; name: s
   const showImage = Boolean(product.imageUrl) && !failed;
 
   return (
-    <div className="aca-product-media relative aspect-square w-full overflow-hidden bg-white">
+    <div className={"aca-product-media relative aspect-square w-full overflow-hidden bg-white" + (product.catalogImagePresentation === "full-width" ? " aca-full-width-tile-media" : "")}>
       {showImage ? (
         <img
           src={product.imageUrl || ""}
@@ -86,7 +86,7 @@ function ProductImage({ product, name }: { product: CatalogIndexProduct; name: s
 function PumpThumb({ product, language }: { product: CatalogIndexProduct; language: CatalogLanguage }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="aca-pump-thumb">
+    <div className={"aca-pump-thumb" + (product.catalogImagePresentation === "full-width" ? " aca-full-width-tile-media" : "")}>
       {product.imageUrl && !failed && !catalogProductImageIsPlaceholder(product) ? (
         <img src={product.imageUrl} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
       ) : (
@@ -101,7 +101,7 @@ function PumpResults({ products, copy, language, tilePumps }: Pick<ProductResult
     {products.map(product => {
       const info = pumpCatalogPresentation(product, language);
       const ids = Array.from(new Set([info.oem, product.sku].filter(Boolean)));
-      return <Link href={localizedHref(`/catalog/${product.handle}/`)} className="aca-pump-row" key={product.id} data-pump-result={product.id}>
+      return <Link href={localizedHref(`/catalog/${product.handle}/`)} className={"aca-pump-row" + (product.catalogImagePresentation === "full-width" ? " aca-full-width-tile" : "")} key={product.id} data-pump-result={product.id}>
         <PumpThumb product={product} language={language} />
         <div>
           <h3>{tr(info.title)}</h3>
@@ -168,7 +168,7 @@ export function ProductResults({ copy, language, products, activeCategory, tileP
           return (
             <article
               key={product.id}
-              className="aca-product-card group flex min-w-0 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#151515] shadow-[0_12px_35px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FFC000]/55 hover:shadow-[0_16px_45px_rgba(0,0,0,0.32)]"
+              className={"aca-product-card group flex min-w-0 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#151515] shadow-[0_12px_35px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FFC000]/55 hover:shadow-[0_16px_45px_rgba(0,0,0,0.32)]" + (product.catalogImagePresentation === "full-width" ? " aca-full-width-tile" : "")}
             >
               <Link href={localizedHref(`/catalog/${product.handle}`)} className="relative block" aria-label={tr(productName)}>
                 <ProductImage product={product} name={productName} />

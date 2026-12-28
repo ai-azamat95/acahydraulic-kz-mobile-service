@@ -122,3 +122,39 @@
   #catalog-top[data-pump-landing="true"] #catalog-results { margin-top: 10px; }
   #catalog-top[data-pump-landing="true"] .aca-catalog-hero-inner > a { color: #526174; }
 }
+
+/* Opt-in, product-specific photographs: edge-to-edge with no artificial frame.
+   The main image keeps its natural ratio, including close-up nameplates. */
+.aca-full-width-product-photo {
+  height:auto; aspect-ratio:auto; border:0; border-radius:0; box-shadow:none;
+  display:block; background:transparent; position:relative;
+}
+.aca-full-width-product-photo > img {
+  display:block; width:100%; height:auto; padding:0; object-fit:contain;
+}
+.aca-full-width-product-photo > button { border:0; border-radius:0; }
+.aca-full-width-tile-media { border:0; border-radius:0; padding:0; }
+.aca-full-width-tile-media img { padding:0; object-fit:contain; }
+.aca-product-card.aca-full-width-tile { border:0; box-shadow:none; }
+@media (min-width:1024px) {
+  .aca-pump-tiles .aca-pump-row.aca-full-width-tile { padding:0; border:0; }
+  .aca-pump-tiles .aca-full-width-tile .aca-pump-thumb { height:clamp(150px,15vw,220px); }
+  .aca-pump-tiles .aca-full-width-tile > div:not(.aca-pump-thumb) { padding-inline:10px; }
+  .aca-pump-tiles .aca-full-width-tile .aca-pump-row-price { padding:0 0 10px 10px; }
+}
+
+.aca-full-photo-page main article { min-width:0; overflow-wrap:anywhere; }
+.aca-full-photo-page main article :is(h2,h3,p,dd,dt) { overflow-wrap:anywhere; }
+.aca-full-photo-page .aca-pump-gallery button[aria-pressed="false"] { border:0; padding:0; }
+.aca-product-card.aca-full-width-tile { border-radius:0; }
+.aca-product-card .aca-full-width-tile-media {
+  height:auto; min-height:0; aspect-ratio:auto; background:transparent;
+}
+.aca-product-card .aca-full-width-tile-media img { height:auto; width:100%; }
+@media (min-width:1024px) {
+  .aca-pump-tiles .aca-pump-row.aca-full-width-tile { border-radius:0; }
+  .aca-pump-tiles .aca-full-width-tile .aca-pump-thumb {
+    height:auto; aspect-ratio:auto; background:transparent;
+  }
+  .aca-pump-tiles .aca-full-width-tile .aca-pump-thumb img { height:auto; width:100%; }
+}
