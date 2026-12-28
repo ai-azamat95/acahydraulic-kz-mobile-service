@@ -177,7 +177,9 @@ test("brand landing has one unified grid and retains every former featured pump 
       assert.ok(html.includes(`href="${pump.href}"`), pump.href);
     }
     assert.ok(html.includes('type=pumps'), slug);
-    const motors = publicIndex.filter(product => productBrandSlugs(product).includes(slug) && (product.categories || [product.category]).includes('hydraulic-motors'));
+    // The prepared production index includes owner overlays not committed in the import snapshot.
+    const builtIndex = JSON.parse(fs.readFileSync("dist/public/catalog-data/search-index.json", "utf8"));
+    const motors = builtIndex.filter(product => productBrandSlugs(product).includes(slug) && (product.categories || [product.category]).includes('hydraulic-motors'));
     assert.equal(html.includes('type=motors'), motors.length > 0, `${slug}: only populated filters`);
   }
 });

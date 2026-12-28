@@ -781,3 +781,14 @@ body:has(.aca-brand-page) button[aria-label="Открыть настройки c
     font-size: 20px;
   }
 }
+
+/* Owner-selected, unframed product images. Other imagery retains its labels. */
+.aca-brand-card--full-photo { border:0; }
+.aca-brand-card--full-photo .aca-brand-card__media { aspect-ratio:1/1; }
+.aca-brand-card--full-photo .aca-brand-card__media img { padding:0; object-fit:contain; }
+/* Retain original photo proportions instead of leaving white side gutters. */
+.aca-brand-card--full-photo { border-radius:0; }
+.aca-brand-card--full-photo .aca-brand-card__media {
+  aspect-ratio:auto; display:block; background:transparent;
+}
+.aca-brand-card--full-photo .aca-brand-card__media img { height:auto; width:100%; }

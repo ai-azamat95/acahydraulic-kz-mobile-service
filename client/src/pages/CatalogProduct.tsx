@@ -236,7 +236,8 @@ export default function CatalogProduct() {
 
   const pumpDisplay = isHydraulicPump ? pumpCatalogPresentation(product, language) : null;
   const imageAlt = product.ownerEvidence?.photoAlt || (imageIsCategoryPlaceholder ? `Иллюстрация категории ${categoryName}` : productSeo.name);
-  const photoLabel = product.ownerEvidence ? "Пример маркировки узла" : imageIsCategoryPlaceholder ? "Иллюстрация категории" : product.catalogImageLabel || "Фото из каталога";
+  const fullWidthPhoto = product.catalogImagePresentation === "full-width" && !imageIsCategoryPlaceholder;
+  const photoLabel = product.ownerEvidence ? "Пример маркировки узла" : imageIsCategoryPlaceholder ? "Иллюстрация категории" : product.catalogImageLabel ?? "Фото из каталога";
   const simpleAction = product.minPriceKzt === null
     ? language === "ru" ? "Узнать цену" : language === "kz" ? "Бағасын білу" : "Get price"
     : language === "ru" ? "Уточнить наличие" : language === "kz" ? "Бар-жоғын білу" : "Check availability";
@@ -271,7 +272,7 @@ export default function CatalogProduct() {
             );
 
   return (
-    <div className={isHydraulicPump ? "aca-pump-page min-h-[100dvh] font-roboto" : "min-h-[100dvh] bg-[#101010] pb-20 text-white font-roboto lg:pb-0"}>
+    <div className={(isHydraulicPump ? "aca-pump-page min-h-[100dvh] font-roboto" : "min-h-[100dvh] bg-[#101010] pb-20 text-white font-roboto lg:pb-0") + (fullWidthPhoto ? " aca-full-photo-page" : "")}>
       <SEO
         title={productSeo.title}
         titleMaxLength={75}
@@ -326,10 +327,10 @@ export default function CatalogProduct() {
           {pumpDisplay && <div className="aca-pump-identity">
             <h1>{pumpDisplay.title}</h1>
             {pumpDisplay.machine && <p>{pumpDisplay.machine}</p>}
-            <p>{copy.sku}: <strong>{pumpDisplay.oem ? `${pumpDisplay.oem} · ${mainSku}` : mainSku}</strong></p>
+            <p>{copy.sku}: <strong>{pumpDisplay.oem && pumpDisplay.oem !== mainSku ? `${pumpDisplay.oem} · ${mainSku}` : mainSku}</strong></p>
           </div>}
           <section aria-label={language === "ru" ? "Фото товара" : "Product photos"} className={isHydraulicPump ? "aca-pump-gallery" : commercialContactFirst ? "order-last min-w-0 lg:order-first" : "min-w-0"}>
-            <div className={isHydraulicPump ? "aca-pump-photo" : "relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.28)]"}>
+            <div className={(isHydraulicPump ? "aca-pump-photo" : "relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.28)]") + (fullWidthPhoto ? " aca-full-width-product-photo" : "")}>
               {selectedImage && !imageFailed && (!isHydraulicPump || !imageIsCategoryPlaceholder) ? (
                 <img
                   src={selectedImage}
@@ -357,7 +358,7 @@ export default function CatalogProduct() {
                   <ZoomIn className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
-              {!isHydraulicPump && selectedImage && !imageFailed && (
+              {!isHydraulicPump && selectedImage && !imageFailed && !fullWidthPhoto && (
                 <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
                   <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
                   {product.ownerEvidence ? "Пример маркировки узла" : imageIsCategoryPlaceholder ? "Иллюстрация категории" : product.catalogImageLabel || (product.catalogSupplement ? "Фото из каталога" : "Фото товара")}
@@ -365,7 +366,7 @@ export default function CatalogProduct() {
               )}
             </div>
 
-            {isHydraulicPump && selectedImage && !imageFailed && !imageIsCategoryPlaceholder && <p className="aca-pump-label">{photoLabel}</p>}
+            {isHydraulicPump && selectedImage && !imageFailed && !imageIsCategoryPlaceholder && photoLabel && <p className="aca-pump-label">{photoLabel}</p>}
             {(product.ownerEvidence || product.catalogImageCaption) && <p className="mt-3 text-sm leading-6 text-gray-400">{product.ownerEvidence?.photoCaption || product.catalogImageCaption}</p>}
 
             {gallery.length > 1 && (!isHydraulicPump || !imageIsCategoryPlaceholder) && (

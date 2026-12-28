@@ -14,6 +14,7 @@ export type CatalogIndexProduct = {
   catalogQualityNote?: string;
   catalogImageCaption?: string;
   catalogImageLabel?: string;
+  catalogImagePresentation?: "full-width";
   catalogVideos?: {
     src: string;
     poster: string;
