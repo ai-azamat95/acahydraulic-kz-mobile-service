@@ -894,9 +894,9 @@
     "id": "ACA-CAT-253-0618-ORIGINAL",
     "catalogSupplement": "owner-photographs",
     "handle": "cat-253-0618-original-fuel-injector",
-    "title": "CAT 253-0618 original fuel injector",
+    "title": "Оригинальная топливная форсунка CAT 253-0618",
     "catalogTitle": "Оригинальная топливная форсунка CAT 253-0618",
-    "fitment": "Применяемость уточняем по номеру форсунки и серийному номеру двигателя. Совпадение номера без проверки исполнения не подтверждает совместимость.",
+    "fitment": "Форсунка CAT 253-0618. Применяемость к конкретной машине подтверждается по серийному номеру техники.",
     "sku": "253-0618",
     "brand": "CAT",
     "model": "253-0618",
@@ -906,7 +906,7 @@
       "engine-fuel",
       "fuel-injectors"
     ],
-    "productType": "Топливная форсунка",
+    "productType": "Оригинальная топливная форсунка",
     "tags": [
       "CAT",
       "Caterpillar",
@@ -919,13 +919,14 @@
     "minPriceKzt": null,
     "maxPriceKzt": null,
     "catalogDescription": "Оригинальная топливная форсунка CAT 253-0618 (Fuel Injector Group). Оригинальность заявлена продавцом ACA Hydraulic. На фото — предлагаемая форсунка и упаковка с маркировкой 253-0618. Цена и наличие уточняются по запросу.",
-    "catalogQualityNote": "Оригинальная деталь CAT — по заявлению продавца. Независимая проверка подлинности экземпляра не проводилась. Документы, состояние и комплектность уточняются перед заказом.",
+    "catalogQualityNote": "Оригинальность заявлена продавцом. Оригинальная деталь CAT — по заявлению продавца. Независимая проверка подлинности экземпляра не проводилась. Документы, состояние и комплектность уточняются перед заказом.",
     "catalogSelection": "Для подбора пришлите номер старой форсунки, модель и серийный номер двигателя. Совместимость подтверждаем отдельно; фото упаковки не заменяет проверку применяемости.",
     "catalogPriceNote": "Цена по запросу. Наличие, комплектность и условия поставки уточняются перед заказом.",
-    "catalogImageLabel": "Фото товара от продавца",
+    "catalogImageLabel": "Фото детали и маркировки",
     "catalogImageCaption": "Форсунка и упаковка с маркировкой CAT 253-0618; фото предоставлено продавцом.",
-    "imageUrl": "/catalog-assets/cat-253-0618/01-main.webp",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-253-0618-injector.webp",
     "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-253-0618-injector.webp",
       "/catalog-assets/cat-253-0618/01-main.webp"
     ],
     "variants": [
@@ -940,7 +941,9 @@
           "Наличие и комплектация уточняются"
         ]
       }
-    ]
+    ],
+    "catalogModifiedOn": "2026-12-29",
+    "catalogImagePresentation": "full-width"
   },
   {
     "id": "ACA-CAT-123-0154",
@@ -2379,5 +2382,661 @@
     "catalogPriceNote": "Поставка под заказ. Наличие, комплектность и срок уточняются.",
     "catalogModifiedOn": "2026-12-28",
     "catalogQualityNote": "Полный номер и исполнение сверяем по шильдику. Подлинность, состояние, происхождение и комплектность подтверждаем по маркировке и документам до заказа."
+  },
+  {
+    "id": "9010359304354",
+    "handle": "fuel-injector-4964172-for-cummins-qsk-qsk38-qsk50-engine",
+    "title": "Fuel Injector 4964172 for Cummins QSK QSK38 QSK50 Engine",
+    "fitment": "Двигатели Cummins QSK38/QSK50. Применяемость подтверждается по ESN двигателя и номеру форсунки.",
+    "sku": "PYQ-00435-01",
+    "category": "engine-fuel",
+    "categories": [
+      "engine-fuel",
+      "fuel-injectors"
+    ],
+    "productType": "Топливная форсунка",
+    "tags": [
+      "Cummins Fuel Injector",
+      "Fuel Injector",
+      "Fuel Parts",
+      "4964172",
+      "F00BL0J013",
+      "QSK38",
+      "QSK50",
+      "Cummins"
+    ],
+    "available": true,
+    "minPriceKzt": 430800,
+    "maxPriceKzt": 430800,
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cummins-4964172-packaging.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cummins-4964172-packaging.webp"
+    ],
+    "variants": [
+      {
+        "id": "46971764211874",
+        "title": "",
+        "sku": "PYQ-00435-01",
+        "available": true,
+        "priceKzt": 430800,
+        "options": []
+      }
+    ],
+    "catalogTitle": "Топливная форсунка Cummins 4964172, QSK38/QSK50",
+    "brand": "Cummins",
+    "mpn": "4964172",
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Топливная форсунка Cummins 4964172 для подбора к двигателям QSK38 и QSK50. На фото упаковки с маркировкой Bosch F00BL0J013. Применяемость и состав поставки подтверждаем по ESN двигателя.",
+    "catalogSelection": "Пришлите ESN двигателя Cummins, полный номер снятой форсунки, фото маркировки, количество и город доставки. Сверим исполнение до заказа.",
+    "catalogImageLabel": "Фото упаковок Bosch F00BL0J013",
+    "catalogImagePresentation": "full-width"
+  },
+  {
+    "id": "8474958921890",
+    "handle": "4hk1-engine-assembly-for-isuzu-4hk1-engine-assembly4hk1-engine-assembly-for-isuzu",
+    "title": "4HK1 Diesel Engine Assembly for Isuzu",
+    "fitment": "Двигатель Isuzu 4HK1 в сборе. Исполнение и состав навесного оборудования проверяем по шильдику.",
+    "sku": "ACA-240830-01",
+    "category": "engine-fuel",
+    "categories": [
+      "engine-fuel"
+    ],
+    "productType": "Дизельный двигатель",
+    "tags": [
+      "Engine Assembly",
+      "Engine Parts",
+      "4HK1",
+      "Isuzu"
+    ],
+    "available": true,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-front.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-front.webp",
+      "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-side.webp",
+      "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-quarter.webp",
+      "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-top.webp"
+    ],
+    "variants": [
+      {
+        "id": "44869387649186",
+        "title": "",
+        "sku": "ACA-240830-01",
+        "available": true,
+        "priceKzt": null,
+        "options": []
+      }
+    ],
+    "catalogTitle": "Дизельный двигатель Isuzu 4HK1 в сборе",
+    "brand": "Isuzu",
+    "mpn": "4HK1",
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Дизельный двигатель Isuzu 4HK1 в сборе. В галерее четыре ракурса двигателя с навесными узлами. Состав поставки, систему управления и применяемость к конкретной машине согласуем отдельно.",
+    "catalogSelection": "Для подбора пришлите модель и серийный номер техники, номер двигателя, фото его шильдика и установленного навесного оборудования. Укажите нужную комплектацию и город доставки.",
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "4HK1"
+  },
+  {
+    "id": "7621846925474",
+    "handle": "oil-pressure-sensor-194-6725-for-caterpillar-cat-c15-mxs-bxs-nxs-c-15",
+    "title": "Датчик давления CAT 194-6725",
+    "fitment": "Датчик давления CAT 194-6725. Подбор по номеру, разъёму и месту установки.",
+    "sku": "E-105056-01",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Датчик давления",
+    "tags": [
+      "Caterpillar Aftermarket Parts",
+      "Electrical Parts",
+      "Sensor",
+      "194-6725",
+      "1946725",
+      "CAT"
+    ],
+    "available": true,
+    "minPriceKzt": 39900,
+    "maxPriceKzt": 39900,
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-194-6725-packaging.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-194-6725-packaging.webp"
+    ],
+    "variants": [
+      {
+        "id": "42501131436194",
+        "title": "",
+        "sku": "E-105056-01",
+        "available": true,
+        "priceKzt": 39900,
+        "options": []
+      }
+    ],
+    "catalogTitle": "Датчик давления CAT 194-6725",
+    "brand": "CAT",
+    "mpn": "194-6725",
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Датчик давления CAT 194-6725. На фото упаковка с номером детали. Разъём, проводку и применяемость сверяем с установленным датчиком и серийным номером техники.",
+    "catalogSelection": "Пришлите серийный номер техники, номер снятого датчика, фото разъёма и место установки. До заказа проверим исполнение, комплектацию и срок поставки.",
+    "catalogImageLabel": "Фото упаковки с маркировкой",
+    "catalogImagePresentation": "full-width"
+  },
+  {
+    "id": "7622855065762",
+    "handle": "194-6722-1946722-pressure-sensor-for-caterpillar-excavator-322c-325c-345b",
+    "title": "Датчик давления CAT 194-6722",
+    "fitment": "Датчик давления CAT 194-6722. Подбор по номеру, разъёму и месту установки.",
+    "sku": "E-105006-01",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Датчик давления",
+    "tags": [
+      "Caterpillar Aftermarket Parts",
+      "Electrical Parts",
+      "Sensor",
+      "194-6722",
+      "1946722",
+      "CAT"
+    ],
+    "available": true,
+    "minPriceKzt": 46650,
+    "maxPriceKzt": 46650,
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-194-6722-packaging.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-194-6722-packaging.webp"
+    ],
+    "variants": [
+      {
+        "id": "42503674527906",
+        "title": "",
+        "sku": "E-105006-01",
+        "available": true,
+        "priceKzt": 46650,
+        "options": []
+      }
+    ],
+    "catalogTitle": "Датчик давления CAT 194-6722",
+    "brand": "CAT",
+    "mpn": "194-6722",
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Датчик давления CAT 194-6722. На фото упаковка с номером детали. Разъём, проводку и применяемость сверяем с установленным датчиком и серийным номером техники.",
+    "catalogSelection": "Пришлите серийный номер техники, номер снятого датчика, фото разъёма и место установки. До заказа проверим исполнение, комплектацию и срок поставки.",
+    "catalogImageLabel": "Фото упаковки с маркировкой",
+    "catalogImagePresentation": "full-width"
+  },
+  {
+    "id": "8852473184418",
+    "handle": "hydraulic-motor-oms315-151f0506-oms315151f0506-for-danfoss",
+    "title": "Гидромотор OMS 315 151F0506, маркировка White",
+    "fitment": "OMS 315 / 151F0506. Маркировка White на фото; вал, фланец и порты сверяем перед заказом.",
+    "sku": "CME-HP01501",
+    "category": "hydraulic-motors",
+    "categories": [
+      "hydraulic-motors"
+    ],
+    "productType": "Гидромотор OMS 315 151F0506, маркировка",
+    "tags": [
+      "Hydraulic Motor",
+      "Hydraulic Parts",
+      "Danfoss",
+      "White",
+      "OMS 315",
+      "OMS315",
+      "151F0506"
+    ],
+    "available": true,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/oms315-151f0506-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/oms315-151f0506-nameplate.webp",
+      "/catalog-assets/owner-photo-batch-20261229/oms315-151f0506-packaging.webp"
+    ],
+    "variants": [
+      {
+        "id": "46349332873378",
+        "title": "",
+        "sku": "CME-HP01501",
+        "available": true,
+        "priceKzt": null,
+        "options": []
+      }
+    ],
+    "catalogTitle": "Гидромотор OMS 315 151F0506, маркировка White",
+    "brand": "White",
+    "mpn": "151F0506",
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Гидромотор OMS 315 с номером 151F0506. На фото шильдик White, упаковки с этим номером и отливка Danfoss на корпусе. Конкретное исполнение и комплектацию подтверждаем перед заказом.",
+    "catalogSelection": "Пришлите фото полного шильдика, вала, фланца и портов установленного гидромотора, модель техники и город доставки. Одного обозначения OMS 315 недостаточно для подтверждения применяемости.",
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "OMS 315"
+  },
+  {
+    "id": "ACA-CUMMINS-2881089",
+    "handle": "cummins-2881089-bosch-f00bj00009-fuel-injector",
+    "sku": "2881089",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CUMMINS-2881089-1",
+        "title": "2881089",
+        "sku": "2881089",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Топливная форсунка Cummins 2881089 / Bosch F00BJ00009",
+    "catalogTitle": "Топливная форсунка Cummins 2881089 / Bosch F00BJ00009",
+    "brand": "Cummins",
+    "mpn": "2881089",
+    "category": "fuel-injectors",
+    "categories": [
+      "engine-fuel",
+      "fuel-injectors"
+    ],
+    "productType": "Топливная форсунка",
+    "tags": [
+      "F00BJ00009",
+      "QSK60",
+      "2881089",
+      "Cummins"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Топливная форсунка с маркировками Cummins 2881089 и Bosch F00BJ00009 на корпусе. Подбор к двигателю QSK60 выполняем по ESN и номеру установленной форсунки.",
+    "catalogSelection": "Пришлите ESN двигателя, фото маркировки снятой форсунки, нужное количество и город доставки. Исполнение, комплектацию, цену и срок подтвердим до заказа.",
+    "fitment": "Маркировки 2881089 и F00BJ00009 на корпусе форсунки. Применяемость подтверждается по ESN двигателя.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cummins-2881089-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cummins-2881089-nameplate.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "2881089",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-CAT-187-7419",
+    "handle": "cat-187-7419-gear-pump",
+    "sku": "187-7419",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CAT-187-7419-1",
+        "title": "187-7419",
+        "sku": "187-7419",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Шестерёнчатый насос CAT 187-7419",
+    "catalogTitle": "Шестерёнчатый насос CAT 187-7419",
+    "brand": "CAT",
+    "mpn": "187-7419",
+    "category": "gear-pumps",
+    "categories": [
+      "hydraulic-pumps",
+      "gear-pumps"
+    ],
+    "productType": "Шестерёнчатый насос",
+    "tags": [
+      "1877419",
+      "187-7419",
+      "CAT"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Шестерёнчатый насос CAT 187-7419. В галерее показаны корпус, присоединения и упаковка; номер 187-7419 читается на табличке в видео осмотра. Параметры и применяемость подтверждаем по полному исполнению.",
+    "catalogSelection": "Пришлите серийный номер техники, фото шильдика снятого насоса, вала, фланца и портов. Перед заказом сверим исполнение, направление вращения и комплектацию.",
+    "fitment": "Шестерёнчатый насос 187-7419. Исполнение и присоединения проверяются по шильдику.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-nameplate.webp",
+      "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-body.webp",
+      "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-side.webp",
+      "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-packaging.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "187-7419",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом.",
+    "catalogVideos": [
+      {
+        "src": "/catalog-media/cat-187-7419/inspection.mp4",
+        "poster": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-video-poster.webp",
+        "caption": "Осмотр насоса CAT 187-7419 и его маркировки. Видео без звука. Применяемость и состав поставки подтверждаем перед заказом.",
+        "width": 480,
+        "height": 848
+      }
+    ]
+  },
+  {
+    "id": "ACA-CAT-245-4630",
+    "handle": "cat-245-4630-speed-sensor",
+    "sku": "245-4630",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CAT-245-4630-1",
+        "title": "245-4630",
+        "sku": "245-4630",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Датчик частоты вращения CAT 245-4630",
+    "catalogTitle": "Датчик частоты вращения CAT 245-4630",
+    "brand": "CAT",
+    "mpn": "245-4630",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Датчик частоты вращения",
+    "tags": [
+      "2454630",
+      "245-4630",
+      "CAT"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Датчик частоты вращения CAT 245-4630. На фото упаковка с маркировкой детали. Исполнение и подключение проверяем по снятому датчику и серийному номеру техники.",
+    "catalogSelection": "Пришлите номер и фото установленного датчика, разъёма, серийный номер техники и город доставки. Подтвердим применяемость, цену и срок поставки до оплаты.",
+    "fitment": "Датчик частоты вращения 245-4630. Номер подтверждён фото упаковки.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-245-4630-packaging.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-245-4630-packaging.webp"
+    ],
+    "catalogImageLabel": "Фото упаковки с маркировкой",
+    "catalogImagePresentation": "full-width",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-CAT-398-0940",
+    "handle": "cat-398-0940-switch",
+    "sku": "398-0940",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CAT-398-0940-1",
+        "title": "398-0940",
+        "sku": "398-0940",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Электромагнитный выключатель CAT 398-0940",
+    "catalogTitle": "Электромагнитный выключатель CAT 398-0940",
+    "brand": "CAT",
+    "mpn": "398-0940",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Электромагнитный выключатель",
+    "tags": [
+      "3980940",
+      "24V",
+      "398-0940",
+      "CAT"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Электромагнитный выключатель CAT 398-0940. На фото деталь с проводкой, разъёмом и упаковка с тем же номером; на корпусе указано 24V. Назначение в конкретной машине проверяем по серийному номеру.",
+    "catalogSelection": "Пришлите номер снятой детали, фото крепления, разъёма и проводки, серийный номер техники. Проверим исполнение и состав поставки до заказа.",
+    "fitment": "Выключатель 398-0940; маркировка 24V. Подключение и применяемость сверяем перед заказом.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/cat-398-0940-switch.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/cat-398-0940-switch.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-SG04E-304",
+    "handle": "sg04e-304-hydraulic-unit",
+    "sku": "SG04E-304",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-SG04E-304-1",
+        "title": "SG04E-304",
+        "sku": "SG04E-304",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Гидроузел SG04E-304 — подбор по шильдику",
+    "catalogTitle": "Гидроузел SG04E-304 — подбор по шильдику",
+    "mpn": "SG04E-304",
+    "category": "hydraulic-motors",
+    "categories": [
+      "hydraulic-motors"
+    ],
+    "productType": "Гидроузел SG04E-304 — подбор по шильдику",
+    "tags": [
+      "SG04E304",
+      "SG04E",
+      "1304015",
+      "SG04E-304"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Подбор гидроузла по маркировке SG04E-304. На фото шильдик с серийным номером 1304015. Полный вид, изготовителя, исполнение и комплектность предлагаемого узла подтверждаем перед заказом.",
+    "catalogSelection": "Пришлите читаемое фото полного шильдика, общий вид узла и присоединений, модель и серийный номер техники. Уточним требуемое исполнение и возможность поставки.",
+    "fitment": "Маркировка SG04E-304 на шильдике. Полный вид, изготовителя и комплектность требуется подтвердить.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/sg04e-304-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/sg04e-304-nameplate.webp"
+    ],
+    "catalogImageLabel": "Шильдик для идентификации SG04E-304",
+    "catalogImagePresentation": "full-width",
+    "model": "SG04E-304",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-DANFOSS-11166743",
+    "handle": "danfoss-11166743-pveo-32-s7-actuator",
+    "sku": "11166743",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-DANFOSS-11166743-1",
+        "title": "11166743",
+        "sku": "11166743",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Привод Danfoss 11166743 PVEO 32 S7",
+    "catalogTitle": "Привод Danfoss 11166743 PVEO 32 S7",
+    "brand": "Danfoss",
+    "mpn": "11166743",
+    "category": "control-valves",
+    "categories": [
+      "control-valves",
+      "electrical"
+    ],
+    "productType": "Электрогидравлический привод",
+    "tags": [
+      "PVEO 32",
+      "PVEO32",
+      "S7",
+      "24V",
+      "DIN",
+      "On/Off",
+      "11166743",
+      "Danfoss"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Электрогидравлический привод Danfoss 11166743 PVEO 32 S7: управление On/Off, питание 24 В, разъём DIN 43650-A/ISO4400. На фото узел и упаковка с номером 11166743. Комплектность конкретной поставки согласуем отдельно.",
+    "catalogSelection": "Пришлите номер привода и секции распределителя, фото шильдика, разъёма и монтажной поверхности. Проверим напряжение, исполнение и комплектность до заказа.",
+    "fitment": "PVEO 32 S7: питание 24V, разъём DIN, управление On/Off. Исполнение сверяем по номеру привода.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-main.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-main.webp",
+      "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-connector.webp",
+      "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-mount.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "PVEO 32 S7",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-CASAPPA-79930029",
+    "handle": "casappa-kp30-34-79930029-gear-pump",
+    "sku": "79930029",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CASAPPA-79930029-1",
+        "title": "79930029",
+        "sku": "79930029",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Шестерёнчатый насос Casappa KP30.34 79930029",
+    "catalogTitle": "Шестерёнчатый насос Casappa KP30.34 79930029",
+    "brand": "Casappa",
+    "mpn": "79930029",
+    "category": "gear-pumps",
+    "categories": [
+      "hydraulic-pumps",
+      "gear-pumps"
+    ],
+    "productType": "Шестерёнчатый насос",
+    "tags": [
+      "KP30.34",
+      "KP3034",
+      "79930029",
+      "Casappa"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Шестерёнчатый насос Casappa KP30.34 с номером 79930029 на шильдике. Подбираем отдельное исполнение по полной маркировке и присоединениям.",
+    "catalogSelection": "Пришлите фото полного шильдика, вала, фланца и портов, модель техники и город доставки. До заказа сверим полное исполнение, вращение и комплектацию.",
+    "fitment": "Шестерёнчатый насос KP30.34, код 79930029. Полное исполнение проверяется по шильдику.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/casappa-79930029-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/casappa-79930029-nameplate.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "KP30.34",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
+  },
+  {
+    "id": "ACA-CASAPPA-7993003H",
+    "handle": "casappa-kp30-34-7993003h-gear-pump",
+    "sku": "7993003H",
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "variants": [
+      {
+        "id": "ACA-CASAPPA-7993003H-1",
+        "title": "7993003H",
+        "sku": "7993003H",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Под заказ",
+          "Цена по запросу"
+        ]
+      }
+    ],
+    "title": "Шестерёнчатый насос Casappa KP30.34 7993003H",
+    "catalogTitle": "Шестерёнчатый насос Casappa KP30.34 7993003H",
+    "brand": "Casappa",
+    "mpn": "7993003H",
+    "category": "gear-pumps",
+    "categories": [
+      "hydraulic-pumps",
+      "gear-pumps"
+    ],
+    "productType": "Шестерёнчатый насос",
+    "tags": [
+      "KP30.34",
+      "KP3034",
+      "7993003H",
+      "Casappa"
+    ],
+    "catalogSupplement": "owner-photographs",
+    "catalogModifiedOn": "2026-12-29",
+    "catalogDescription": "Шестерёнчатый насос Casappa KP30.34 с номером 7993003H на шильдике. Подбираем отдельное исполнение по полной маркировке и присоединениям.",
+    "catalogSelection": "Пришлите фото полного шильдика, вала, фланца и портов, модель техники и город доставки. До заказа сверим полное исполнение, вращение и комплектацию.",
+    "fitment": "Шестерёнчатый насос KP30.34, код 7993003H. Полное исполнение проверяется по шильдику.",
+    "imageUrl": "/catalog-assets/owner-photo-batch-20261229/casappa-7993003h-nameplate.webp",
+    "gallery": [
+      "/catalog-assets/owner-photo-batch-20261229/casappa-7993003h-nameplate.webp"
+    ],
+    "catalogImageLabel": "Фото детали и маркировки",
+    "catalogImagePresentation": "full-width",
+    "model": "KP30.34",
+    "catalogPriceNote": "Под заказ. Цена, возможность и срок поставки подтверждаются до оплаты.",
+    "catalogQualityNote": "Маркировку, состояние и комплектность конкретной детали сверяем перед заказом."
   }
 ]

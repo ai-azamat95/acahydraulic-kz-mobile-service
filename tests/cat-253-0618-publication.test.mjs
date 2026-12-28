@@ -12,7 +12,9 @@ test('CAT 253-0618 owner original is distinct from the preserved aftermarket off
  assert(p.variants.every(v=>v.priceKzt===null && v.available===false));
  assert.match(p.catalogDescription,/Оригинальность заявлена продавцом/);
  assert.match(p.catalogQualityNote,/Независимая проверка подлинности экземпляра не проводилась/);
- assert.equal(p.gallery[0],p.imageUrl);assert.equal(p.gallery.length,1);
+ assert.equal(p.gallery[0],p.imageUrl);assert.equal(p.gallery.length,2);
+ assert.equal(p.imageUrl,'/catalog-assets/owner-photo-batch-20261229/cat-253-0618-injector.webp');
+ assert(p.gallery.includes('/catalog-assets/cat-253-0618/01-main.webp'));
  const bytes=fs.readFileSync('client/public'+p.imageUrl);assert.equal(bytes.toString('ascii',8,12),'WEBP');
  const source=read('client/public/catalog-data/search-index.json');
  assert.equal(source.filter(p=>p.handle===handle).length,1);
@@ -22,7 +24,7 @@ test('CAT 253-0618 owner original is distinct from the preserved aftermarket off
 });
 test('CAT original static route and category indexes publish exact PN and inquiry price',()=>{
  const html=fs.readFileSync(`dist/public/catalog/${handle}/index.html`,'utf8');
- for(const s of ['253-0618','Оригинальная топливная форсунка CAT','Цена по запросу','/catalog-assets/cat-253-0618/01-main.webp','Оригинальность заявлена продавцом'])assert(html.includes(s),s);
+ for(const s of ['253-0618','Оригинальная топливная форсунка CAT','Цена по запросу','/catalog-assets/owner-photo-batch-20261229/cat-253-0618-injector.webp','/catalog-assets/cat-253-0618/01-main.webp','Оригинальность заявлена продавцом'])assert(html.includes(s),s);
  assert(!html.includes('data-static-product-schema'));
  for(const c of ['engine-fuel','fuel-injectors'])assert.equal(read(`dist/public/catalog-data/category-indexes/${c}.json`).filter(p=>p.handle===handle).length,1);
 });
