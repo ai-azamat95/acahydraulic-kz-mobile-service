@@ -84,7 +84,7 @@ function runGate(options: GateOptions = {}) {
     URLSearchParams
   );
 
-  return { events, scripts, values, windowMock };
+  return { events, scripts, values, windowMock, documentMock };
 }
 
 describe("analytics consent and traffic gate", () => {
@@ -204,6 +204,7 @@ describe("analytics consent and traffic gate", () => {
     expect(scripts.map(script => script.id)).toEqual([
       "aca-google-tag",
       "aca-tiktok-pixel",
+      "aca-meta-pixel",
     ]);
     expect(windowMock.__ACA_ADS_CONFIGURED__).toBe(true);
     expect(windowMock.__ACA_TIKTOK_INITIALIZED__).toBe(true);
@@ -214,6 +215,62 @@ describe("analytics consent and traffic gate", () => {
     windowMock.gtag("event", "conversion", { send_to: "AW-test" });
     expect(windowMock.dataLayer).toHaveLength(queuedBeforeEvents + 1);
     expect(windowMock.dataLayer.at(-1)[1]).toBe("conversion");
+  });
+
+  it("initializes the requested Meta pixel and one basic PageView only after marketing consent", () => {
+    const { scripts, windowMock } = runGate();
+    const apply = () => windowMock.__ACA_APPLY_COOKIE_CONSENT__({
+      version: 1, analytics: false, marketing: true, updatedAt: Date.now(),
+    });
+    apply();
+    apply();
+
+    expect(scripts.filter(script => script.id === "aca-meta-pixel")).toEqual([
+      { id: "aca-meta-pixel", src: "https://connect.facebook.net/en_US/fbevents.js", async: true },
+    ]);
+    expect(windowMock._fbq).toBe(windowMock.fbq);
+    expect(windowMock.fbq.loaded).toBe(true);
+    expect(windowMock.fbq.version).toBe("2.0");
+    expect(windowMock.fbq.queue.map((args: IArguments) => Array.from(args))).toEqual([
+      ["consent", "grant"],
+      ["init", "1011962731635546"],
+      ["track", "PageView"],
+    ]);
+  });
+
+  it("does not create a Meta queue without permission, for internal traffic or automation", () => {
+    for (const options of [
+      {},
+      { consent: { analytics: false, marketing: false } },
+      { consent: { analytics: true, marketing: false } },
+      { consent: { analytics: true, marketing: true }, search: "?aca_internal=1" },
+      { consent: { analytics: true, marketing: true }, webdriver: true },
+    ]) {
+      const { scripts, windowMock } = runGate(options);
+      expect(windowMock.fbq).toBeUndefined();
+      expect(scripts.some(script => script.id === "aca-meta-pixel")).toBe(false);
+    }
+  });
+
+  it("revokes Meta consent before teardown and deletes its first-party cookies", () => {
+    const { windowMock, documentMock, events } = runGate({
+      consent: { analytics: false, marketing: true },
+    });
+    const deletions: string[] = [];
+    Object.defineProperty(documentMock, "cookie", {
+      get: () => "_fbp=synthetic; _fbc=synthetic; necessary=keep",
+      set: (value: string) => deletions.push(value),
+    });
+    const calls: unknown[][] = [];
+    windowMock.fbq.callMethod = (...args: unknown[]) => calls.push(args);
+    windowMock.__ACA_APPLY_COOKIE_CONSENT__({
+      version: 1, analytics: false, marketing: false, updatedAt: Date.now(),
+    });
+    expect(calls).toEqual([["consent", "revoke"]]);
+    expect(events.slice(-2).map(event => event.type)).toEqual(["aca:consent-reload", "reload"]);
+    expect(deletions.some(cookie => cookie.startsWith("_fbp=; Max-Age=0"))).toBe(true);
+    expect(deletions.some(cookie => cookie.startsWith("_fbc=; Max-Age=0"))).toBe(true);
+    expect(deletions.some(cookie => cookie.startsWith("necessary="))).toBe(false);
   });
 
   it("marks the current device as internal and never loads vendors", () => {

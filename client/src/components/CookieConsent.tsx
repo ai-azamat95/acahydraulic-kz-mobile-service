@@ -193,7 +193,7 @@ export function CookieConsent() {
             />
             <ConsentChoice
               checked={marketing}
-              description={tr("Google Ads и TikTok: оценка рекламных кампаний и конверсий.")}
+              description={tr("Google Ads, TikTok и Meta Pixel: оценка рекламных кампаний и конверсий.")}
               icon={Megaphone}
               label={tr("Реклама")}
               onChange={setMarketing}

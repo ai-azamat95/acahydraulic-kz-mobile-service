@@ -8,6 +8,7 @@
   var ADS_ID = "AW-17847190636";
   var YANDEX_ID = 109131701;
   var TIKTOK_ID = "D6M5H3JC77U9JTU04Q60";
+  var META_ID = "1011962731635546";
   var internal = false;
 
   try {
@@ -271,12 +272,33 @@
     }
   }
 
+  function loadMeta() {
+    if (!window.fbq) {
+      var fbq = (window.fbq = function () {
+        if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+        else fbq.queue.push(arguments);
+      });
+      if (!window._fbq) window._fbq = fbq;
+      fbq.push = fbq;
+      fbq.loaded = true;
+      fbq.version = "2.0";
+      fbq.queue = [];
+    }
+    appendScript("aca-meta-pixel", "https://connect.facebook.net/en_US/fbevents.js");
+    if (!window.__ACA_META_INITIALIZED__) {
+      window.fbq("consent", "grant");
+      window.fbq("init", META_ID);
+      window.fbq("track", "PageView");
+      window.__ACA_META_INITIALIZED__ = true;
+    }
+  }
+
   function clearTrackingCookies(consent) {
     if (!document.cookie) return;
     var knownPrefixes = [];
     if (!consent.analytics) knownPrefixes.push("_ga", "_ym_");
     if (!consent.marketing) {
-      knownPrefixes.push("_gcl_", "_ttp", "_tt_enable_cookie", "ttcsid");
+      knownPrefixes.push("_gcl_", "_ttp", "_tt_enable_cookie", "ttcsid", "_fbp", "_fbc");
     }
     var host = window.location.hostname || "";
     document.cookie.split(";").forEach(function (part) {
@@ -310,6 +332,9 @@
     if (!consent) return;
     var previous = window.__ACA_COOKIE_CONSENT__;
     window.__ACA_COOKIE_CONSENT__ = consent;
+    if (!consent.marketing && typeof window.fbq === "function") {
+      try { window.fbq("consent", "revoke"); } catch (_) {}
+    }
     // Google documents ga-disable as GA4's collection kill switch. Set it
     // before consent updates; denial alone permits enhanced cookieless hits.
     window["ga-disable-" + GA_ID] =
@@ -358,6 +383,7 @@
 
       if (consent.marketing) {
         loadTikTok();
+        loadMeta();
       } else if (window.ttq && window.ttq.revokeConsent) {
         window.ttq.revokeConsent();
       }
