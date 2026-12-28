@@ -2,7 +2,7 @@
 
 The owner requested the basic Meta Pixel installation on acahydraulic.kz.
 
-`client/index.html` loads `/analytics-gate.js` in the head. The same runtime is included in the head of standalone stock pages by `scripts/build-stock.mjs`; generated app/SEO pages inherit the shared head. With a valid marketing consent, it creates the standard `fbq` queue, loads Meta's asynchronous `fbevents.js` in the head, initializes pixel `1011962731635546` and queues one `PageView` per document. Repeated consent updates do not duplicate initialization or the initial page view.
+`client/index.html` loads `/analytics-gate.js` in the head. The same runtime is included in the head of standalone stock pages by `scripts/build-stock.mjs` and in eight existing static Parker detail pages; generated app/SEO pages inherit the shared head. With a valid marketing consent, it creates the standard `fbq` queue, loads Meta's asynchronous `fbevents.js` in the head, initializes pixel `1011962731635546` and queues one `PageView` per document. Repeated consent updates do not duplicate initialization or the initial page view. Domain-verification files, redirects and the OAuth callback are intentionally not tracked.
 
 No optional vendor loads before consent. Analytics-only, denied, expired/reset consent, internal traffic and automation do not load Meta. Withdrawal queues Meta's consent revocation before the existing CSP/reload teardown and clears `_fbp`/`_fbc` cookies. An unconditional `noscript` tracking image is omitted because it would bypass the existing consent policy. Cookie descriptions in RU/KK/EN/ZH and the privacy policy name the new vendor.
 

@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 test('the shared consent runtime is included in the head of the app and standalone stock pages', () => {
-  for (const path of ['client/index.html', 'scripts/build-stock.mjs']) {
+  const parker = ['components', 'control', 'coolers', 'electric', 'filters', 'motors', 'p1-pd', 'truck'];
+  for (const path of ['client/index.html', 'scripts/build-stock.mjs', ...parker.map(page => `client/public/parker/${page}/index.html`)]) {
     const source = fs.readFileSync(path, 'utf8');
     const head = source.match(/<head>[\s\S]*?<\/head>/)?.[0];
     assert.ok(head, `${path}: head exists`);
