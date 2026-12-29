@@ -7,6 +7,7 @@ import { checkSiteNavigation } from './check-site-navigation.mjs';
 import { checkCatalogPagination, checkPumpQuoteRows } from './check-catalog-pagination-browser.mjs';
 import { checkCatalogDirectory } from './check-catalog-directory-browser.mjs';
 import { checkCatalogMobileScroll } from './check-catalog-mobile-scroll-browser.mjs';
+import { checkRexrothCardLayout } from './check-rexroth-card-layout.mjs';
 
 async function checkProductFitment(page) {
   const fitment = page.locator('.aca-product-fitment-detail, .aca-pump-disclosure');
@@ -89,6 +90,7 @@ try {
   for(const [engineName,engine] of Object.entries(process.env.CATALOG_BROWSER_ENGINE === "chromium" ? {chromium} : {chromium,webkit})){
     const browser=await engine.launch();
     try{
+    results.push({ engine: engineName, ...await checkRexrothCardLayout(browser, origin, engineName) });
     await checkCatalogMobileScroll(browser, origin, engineName);
     await checkPumpQuoteRows(browser, origin, engineName);
       for(const width of [320,390,430,768,1024,1440,1920]){
