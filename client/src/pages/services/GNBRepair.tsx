@@ -1,15 +1,8 @@
-import { Button } from "@/components/ui/button";
 import { Phone, CheckCircle2, Wrench, AlertTriangle, Settings, Gauge, Droplet, Thermometer, Zap } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 
 export default function GNBRepair() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const requestUrl = "https://wa.me/77714177925?text=" + encodeURIComponent("Здравствуйте! Нужна диагностика установки ГНБ.\nМодель техники: ____\nГород / объект: ____\nНеисправность: ____\nФото шильдика приложу в чате.");
 
   return (
     <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
@@ -25,8 +18,7 @@ export default function GNBRepair() {
       {/* Hero Section */}
       <section className="relative py-16 md:py-24 border-b border-white/10 overflow-hidden">
         <div className="absolute inset-0 bg-[#1a1a1a]">
-           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/70 z-10"></div>
-           <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{backgroundImage: "url('https://private-us-east-1.manuscdn.com/sessionFile/qTqqkhQQWHtkSbR4kERHSj/sandbox/E5cf2giz0crfm3TbfcErdU-img-1_1771348825000_na1fn_YmctZ25iLWRyaWxsaW5n.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvcVRxcWtoUVFXSHRrU2JSNGtFUkhTai9zYW5kYm94L0U1Y2YyZ2l6MGNyZm0zVGJmY0VyZFUtaW1nLTFfMTc3MTM0ODgyNTAwMF9uYTFmbl9ZbWN0WjI1aUxXUnlhV3hzYVc1bi5qcGc~eC1vc3MtcHJvY2Vzcz1pbWFnZS9yZXNpemUsd18xOTIwLGhfMTkyMC9mb3JtYXQsd2VicC9xdWFsaXR5LHFfODAiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTg3NjE2MDB9fX1dfQ__&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=awYgpXKI274BBNxuwmNU4k3rnEprMNFtzI0wSyrQfA4dfRV2xGtepl3tkMcRag58nf8ewe1TRGA5uICmpIqfqV8U4qEIrJz5EpXWVnq-2tK-Jmjp-cOxQDu~-ztKZsJLrcI1wOQbmIgD8ecDermkBiuJ~6zUPQjRpiQrwQiHpt5edTvZLxhp755JCTpXOoETwVmApkx4~gD0rkmLi8BYyopbTZ4oyJskcaqv3BO77l1EkWn-kUh0dR06JhpedL1SywtMNpXI4Tiyn8RFd42eej9NCaoi2efnJIBx0aTQBwwvKfni0YBx-2LmBkFgtFsbGIztN0JFanGOvKjJiyMBjA__')"}}></div>
+           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-[#151515] to-[#292929] z-10"></div>
         </div>
 
         <div className="container mx-auto px-4 relative z-20">
@@ -35,7 +27,7 @@ export default function GNBRepair() {
               <Settings size={14} />
               Специализированный сервис
             </div>
-            <h1 className="font-bebas font-bold text-4xl md:text-6xl leading-[0.95] mb-6 uppercase">
+            <h1 className="font-bebas font-bold text-3xl sm:text-4xl md:text-6xl leading-[1.02] mb-6 uppercase [overflow-wrap:anywhere]">
               Профессиональный ремонт установок <br/>
               <span className="text-[#FFC000]">горизонтально-направленного бурения</span>
             </h1>
@@ -44,12 +36,7 @@ export default function GNBRepair() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button 
-                onClick={() => setIsFormOpen(true)}
-                className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-14 px-8 rounded uppercase tracking-wide"
-              >
-                Получить техническую консультацию
-              </Button>
+              <a href={requestUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-full max-w-full items-center justify-center rounded bg-[#FFC000] px-5 py-3 text-center font-bebas text-lg font-bold uppercase tracking-wide text-black hover:bg-[#E6AC00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] sm:w-auto sm:px-8">Запросить диагностику в WhatsApp</a>
               <a href="tel:+77714177925" className="flex items-center justify-center gap-3 px-8 h-14 border border-white/20 rounded hover:bg-white/5 transition-colors">
                 <Phone className="text-[#FFC000]" />
                 <span className="font-bebas text-lg tracking-wide">+7 (771) 417-79-25</span>
@@ -239,47 +226,12 @@ export default function GNBRepair() {
               Нужна диагностика <span className="text-[#FFC000]">ГНБ установки?</span>
             </h2>
             <p className="text-gray-300 text-lg mb-8">
-              Оставьте заявку — инженер свяжется с вами в течение 30 минут для уточнения деталей
+              Укажите модель установки, город или объект и неисправность. Фото шильдика можно приложить в открывшемся чате.
             </p>
-            <Button 
-              onClick={() => setIsFormOpen(true)}
-              className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg min-h-14 h-auto w-full max-w-full whitespace-normal px-5 py-3 text-center rounded uppercase tracking-wide sm:w-auto sm:px-12"
-            >
-              Оставить заявку на диагностику
-            </Button>
+            <a href={requestUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-full max-w-full items-center justify-center rounded bg-[#FFC000] px-5 py-3 text-center font-bebas text-lg font-bold uppercase tracking-wide text-black hover:bg-[#E6AC00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] sm:w-auto sm:px-8">Запросить диагностику в WhatsApp</a>
           </div>
         </div>
       </section>
-
-      {/* Request Form Dialog */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="bg-[#1a1a1a] border border-white/10 text-white max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-bebas text-2xl text-[#FFC000]">Заявка на диагностику ГНБ</DialogTitle>
-          </DialogHeader>
-          <form className="space-y-4">
-            <div>
-              <Label htmlFor="name" className="text-gray-300">Ваше имя</Label>
-              <Input id="name" placeholder="Иван" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="phone" className="text-gray-300">Телефон</Label>
-              <Input id="phone" type="tel" placeholder="+7 (___) ___-__-__" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="equipment" className="text-gray-300">Марка ГНБ установки</Label>
-              <Input id="equipment" placeholder="Vermeer D24x40" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="problem" className="text-gray-300">Описание проблемы</Label>
-              <Textarea id="problem" placeholder="Опишите неисправность..." className="bg-[#111] border-white/10 text-white" rows={3} />
-            </div>
-            <Button type="submit" className="w-full bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas text-lg h-12">
-              Отправить заявку
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
