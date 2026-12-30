@@ -29,28 +29,35 @@ const categoryCorrections = applyCatalogCategoryCorrections(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, correctEngineTaxonomy);
 const productVideos = applyCatalogCategoryCorrections(catalogDir, attachCatalogProductVideos);
 
-// Owner decision: quote only for the OMS 315 public card. Apply after all
-// catalogue overlays and before category indexes are generated from the index.
-const quoteOnly = {
-  id: '8852473184418',
-  handle: 'hydraulic-motor-oms315-151f0506-oms315151f0506-for-danfoss',
-  sku: 'CME-HP01501',
-};
-const quoteOnlyFiles = fs.readdirSync(catalogDir)
-  .filter(file => /^(products-\d+|search-index(?:-\d+)?)\.json$/.test(file));
-for (const file of quoteOnlyFiles) {
-  const filePath = path.join(catalogDir, file);
-  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  const product = rows.find(row => String(row.id) === quoteOnly.id || row.handle === quoteOnly.handle);
-  if (!product) continue;
-  assert.equal(String(product.id), quoteOnly.id, 'Quote-only OMS 315 must keep its product ID');
-  assert.equal(product.handle, quoteOnly.handle, 'Quote-only OMS 315 must keep its handle');
-  assert.equal(product.sku, quoteOnly.sku, 'Quote-only OMS 315 must keep its SKU');
-  product.minPriceKzt = null;
-  product.maxPriceKzt = null;
-  for (const variant of product.variants ?? []) variant.priceKzt = null;
-  fs.writeFileSync(filePath, JSON.stringify(rows));
-}
+// Owner-approved public quote-only cards. Preserve source/internal prices and
+// apply after overlays, before category indexes. The existing snapshot updater
+// also hashes the effective public data, invalidating previously priced caches.
+const quoteOnlyProducts = [
+  {
+    id: '8852473184418',
+    handle: 'hydraulic-motor-oms315-151f0506-oms315151f0506-for-danfoss',
+    sku: 'CME-HP01501',
+  },
+  {
+    id: '7101005103266',
+    handle: '236-0962-10r-7224-diesel-fuel-injectors-for-c-9-engine',
+    sku: 'PYQ-00005-03',
+  },
+];
+const quoteOnlyPrices = applyCatalogCategoryCorrections(catalogDir, product => {
+  const quoteOnly = quoteOnlyProducts.find(item => String(product.id) === item.id || product.handle === item.handle);
+  if (!quoteOnly) return product;
+  assert.equal(String(product.id), quoteOnly.id, 'Quote-only product must keep its ID');
+  assert.equal(product.handle, quoteOnly.handle, 'Quote-only product must keep its handle');
+  assert.equal(product.sku, quoteOnly.sku, 'Quote-only product must keep its SKU');
+  if (product.minPriceKzt === null && product.maxPriceKzt === null && (product.variants ?? []).every(variant => variant.priceKzt === null)) return product;
+  return {
+    ...product,
+    minPriceKzt: null,
+    maxPriceKzt: null,
+    ...(product.variants ? { variants: product.variants.map(variant => ({ ...variant, priceKzt: null })) } : {}),
+  };
+});
 const catalogImages = reconcileCatalogImageManifest(catalogDir);
 const preparedManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const categoryIndexes = createCategorySearchIndexes({
@@ -92,4 +99,4 @@ const publicManifest = {
 };
 
 fs.writeFileSync(manifestPath, JSON.stringify(publicManifest));
-console.log(JSON.stringify({ prepared: true, approvedPrices, ownerProducts, supplierProducts, categoryCorrections, productVideos, catalogImages, categoryIndexes: { categories: Object.keys(categoryIndexes.files).length, totalBytes: categoryIndexes.totalBytes }, removedPrivateFiles: privateFiles, manifestFields: Object.keys(publicManifest) }, null, 2));
+console.log(JSON.stringify({ prepared: true, approvedPrices, ownerProducts, supplierProducts, categoryCorrections, productVideos, quoteOnlyPrices, catalogImages, categoryIndexes: { categories: Object.keys(categoryIndexes.files).length, totalBytes: categoryIndexes.totalBytes }, removedPrivateFiles: privateFiles, manifestFields: Object.keys(publicManifest) }, null, 2));
