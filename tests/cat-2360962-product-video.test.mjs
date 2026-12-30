@@ -69,7 +69,7 @@ test('the supplied silent MP4 and poster are unchanged and do not add unsupporte
 });
 
 const htmlPath = new URL(`dist/public/catalog/${handle}/index.html`, root);
-test('static product video is user-controlled and retains the existing canonical and product schema', { skip: !fs.existsSync(htmlPath) }, () => {
+test('static product video is user-controlled and its schema follows the public price', { skip: !fs.existsSync(htmlPath) }, () => {
   const html = fs.readFileSync(htmlPath, 'utf8');
   const nodes = [...html.matchAll(/<video\b([^>]*)>([\s\S]*?)<\/video>/giu)];
   const matches = nodes.filter(node => node[2].includes(`src="${video().src}"`));
@@ -84,6 +84,7 @@ test('static product video is user-controlled and retains the existing canonical
   assert.equal(canonicalNodes.length, 1);
   assert(canonicalNodes[0][0].includes(`href="${canonical}"`));
   const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/giu)].map(match => JSON.parse(match[1]));
-  assert(schemas.some(item => item['@type'] === 'Product'), 'Existing product schema is retained');
+  const publicProduct = readJson('dist/public/catalog-data/products-006.json').find(item => String(item.id) === id);
+  assert.equal(schemas.filter(item => item['@type'] === 'Product').length, publicProduct.minPriceKzt === null ? 0 : 1, 'Quote-only cards must not retain the numeric Product offer');
   assert(!schemas.some(item => item['@type'] === 'VideoObject'), 'No original upload date is known');
 });
