@@ -1,14 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Phone, CheckCircle2, Wrench, HardHat, Settings, Gauge, Droplet, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 
 export default function BulldozerRepair() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const diagnosticsHref = `https://wa.me/77714177925?text=${encodeURIComponent([
+    "Здравствуйте! Нужна диагностика гидравлики бульдозера.",
+    "Модель техники: ____",
+    "Город / объект: ____",
+    "Неисправность: ____",
+    "Фото шильдика приложу в чате.",
+  ].join("\n"))}`;
 
   return (
     <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
@@ -44,10 +45,10 @@ export default function BulldozerRepair() {
             
             <div className="flex flex-col sm:flex-row gap-4">
               <Button 
-                onClick={() => setIsFormOpen(true)}
+                asChild
                 className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-14 px-8 rounded uppercase tracking-wide"
               >
-                Заказать диагностику
+                <a href={diagnosticsHref} target="_blank" rel="noopener noreferrer">Заказать диагностику</a>
               </Button>
               <a href="tel:+77714177925" className="flex items-center justify-center gap-3 px-8 h-14 border border-white/20 rounded hover:bg-white/5 transition-colors">
                 <Phone className="text-[#FFC000]" />
@@ -257,47 +258,18 @@ export default function BulldozerRepair() {
               Требуется ремонт <span className="text-[#FFC000]">бульдозера?</span>
             </h2>
             <p className="text-gray-300 text-lg mb-8">
-              Оставьте заявку — инженер выедет на объект для диагностики в течение 24 часов
+              Укажите модель бульдозера, город или объект и неисправность. Фото шильдика можно приложить в чате. Уточним возможность выезда и согласуем сроки диагностики.
             </p>
             <Button 
-              onClick={() => setIsFormOpen(true)}
+              asChild
               className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-xl min-h-16 h-auto py-3 px-12 rounded uppercase tracking-wide max-w-full whitespace-normal leading-tight"
             >
-              Заказать выезд инженера
+              <a href={diagnosticsHref} target="_blank" rel="noopener noreferrer">Заказать выезд инженера</a>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Request Form Dialog */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="bg-[#1a1a1a] border border-white/10 text-white max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-bebas text-2xl text-[#FFC000]">Заявка на ремонт бульдозера</DialogTitle>
-          </DialogHeader>
-          <form className="space-y-4">
-            <div>
-              <Label htmlFor="name" className="text-gray-300">Ваше имя</Label>
-              <Input id="name" placeholder="Иван" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="phone" className="text-gray-300">Телефон</Label>
-              <Input id="phone" type="tel" placeholder="+7 (___) ___-__-__" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="equipment" className="text-gray-300">Марка бульдозера</Label>
-              <Input id="equipment" placeholder="Caterpillar D8" className="bg-[#111] border-white/10 text-white" />
-            </div>
-            <div>
-              <Label htmlFor="problem" className="text-gray-300">Описание проблемы</Label>
-              <Textarea id="problem" placeholder="Опишите неисправность..." className="bg-[#111] border-white/10 text-white" rows={3} />
-            </div>
-            <Button type="submit" className="w-full bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas text-lg h-12">
-              Отправить заявку
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

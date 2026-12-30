@@ -113,6 +113,11 @@ function BrandCard({
         ? catalogCopy.ru.available
         : catalogCopy.ru.checkAvailability;
   const ProductLink = product.stockPath ? "a" : Link;
+  const rexroth = brand.slug === "rexroth";
+  const imageLabel = product.catalogImageLabel;
+  // Keep series/packaging labels honest. The actual-product caption remains on
+  // the detail page, without a redundant white strip in Rexroth's small cards.
+  const showImageLabel = imageLabel && !(rexroth && imageLabel === "Реальное фото товара");
   return (
     <article
       className={"aca-brand-card" + (product.catalogImagePresentation === "full-width" ? " aca-brand-card--full-photo" : "")}
@@ -127,6 +132,7 @@ function BrandCard({
         <div
           className="aca-brand-card__media"
           data-image-failed={failed || undefined}
+          data-image-kind={rexroth && imageLabel && /иллюстрация|схема/i.test(imageLabel) ? "illustration" : undefined}
         >
           {product.imageUrl &&
           !failed &&
@@ -143,8 +149,8 @@ function BrandCard({
           ) : (
             <span>Фото по запросу</span>
           )}
-          {product.catalogImageLabel && (
-            <small>{product.catalogImageLabel}</small>
+          {showImageLabel && (
+            <small>{imageLabel}</small>
           )}
         </div>
         <div className="aca-brand-card__text">

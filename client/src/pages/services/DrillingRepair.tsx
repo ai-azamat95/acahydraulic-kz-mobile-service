@@ -1,14 +1,8 @@
-import { Button } from "@/components/ui/button";
 import { Phone, CheckCircle2, Wrench, Settings } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 
 export default function DrillingRepair() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const requestUrl = "https://wa.me/77714177925?text=" + encodeURIComponent("Здравствуйте! Нужна диагностика вертикальной буровой установки.\nМодель техники: ____\nГород / объект: ____\nНеисправность: ____\nФото шильдика приложу в чате.");
 
   return (
     <div className="min-h-screen bg-[#111111] text-white font-roboto pt-20">
@@ -22,8 +16,7 @@ export default function DrillingRepair() {
 
       <section className="relative py-16 md:py-24 border-b border-white/10 overflow-hidden">
         <div className="absolute inset-0 bg-[#1a1a1a]">
-           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/70 z-10"></div>
-           <div className="absolute inset-0 opacity-40 bg-cover bg-center" style={{backgroundImage: "url('https://private-us-east-1.manuscdn.com/sessionFile/qTqqkhQQWHtkSbR4kERHSj/sandbox/vkcjPNV97q5EWdEZWcDPlN-img-3_1771350243000_na1fn_YmctdmVydGljYWwtZHJpbGxpbmc.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=FpFazxiRPXjg02kZkUyYryxrbzdFLFO75Vhc5Wmq6gXIc9O81wdg0u3nIu2tf470BpHJSGX65Rtk6-9uvwmAFkVMj8e1HN13yON1WnHRLpdOJJuZ7vJ8tBHFaCzqVgkYEvylhmf~HC0jkDu~kR7769MZTvWb95PpyCZMwaug~LTs3oVjwAzDbVJ7xml-jfV8bNlpcxhcRMq8Ce6KErJD3qt6JK3L3-aQe2hAVLZ9d7DcZJLG9tLuwUBc-cv8QWw4NC6WkG3yEWttBEjctsxplV~qhX3WnvDb7TnlAsTeHF4wzc9eueRKz3-fhG-zzat3kcjz-CaAE73jSWX5xwl2Yg__')"}}></div>
+           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-[#151515] to-[#292929] z-10"></div>
         </div>
 
         <div className="container mx-auto px-4 relative z-20">
@@ -32,7 +25,7 @@ export default function DrillingRepair() {
               <Settings size={14} />
               Специализированный сервис
             </div>
-            <h1 className="font-bebas font-bold text-4xl md:text-6xl leading-[0.95] mb-6 uppercase">
+            <h1 className="font-bebas font-bold text-3xl sm:text-4xl md:text-6xl leading-[1.02] mb-6 uppercase [overflow-wrap:anywhere]">
               Профессиональный ремонт <br/>
               <span className="text-[#FFC000]">буровых установок (вертикальных)</span>
             </h1>
@@ -41,18 +34,9 @@ export default function DrillingRepair() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button 
-                onClick={() => setIsFormOpen(true)}
-                className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-14 px-8 rounded uppercase tracking-wide"
-              >
-                Заказать диагностику
-              </Button>
-              <a href="tel:+77714177925">
-                <Button variant="outline" className="h-14 px-8 rounded font-bebas font-bold text-lg uppercase tracking-wide border-white/20 hover:border-[#FFC000] hover:text-[#FFC000]">
-                  <Phone className="mr-2" size={20} />
-                  +7 (771) 417-79-25
-                </Button>
-              </a>
+              <a href={requestUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-full max-w-full items-center justify-center rounded bg-[#FFC000] px-5 py-3 text-center font-bebas text-lg font-bold uppercase tracking-wide text-black hover:bg-[#E6AC00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] sm:w-auto sm:px-8">Запросить диагностику в WhatsApp</a>
+              <a href="tel:+77714177925" className="inline-flex min-h-14 items-center justify-center gap-2 rounded border border-white/20 px-5 py-3 font-bebas text-lg font-bold uppercase tracking-wide hover:border-[#FFC000] hover:text-[#FFC000]"><Phone className="mr-2" size={20} />
+                  +7 (771) 417-79-25</a>
             </div>
           </div>
         </div>
@@ -105,45 +89,12 @@ export default function DrillingRepair() {
           <h2 className="font-bebas font-bold text-3xl md:text-5xl uppercase mb-6">
             Готовы начать <span className="text-[#FFC000]">сотрудничество?</span>
           </h2>
+          <p className="mb-6 text-gray-300">Укажите модель установки, город или объект и неисправность. Фото шильдика можно приложить в открывшемся чате.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              onClick={() => setIsFormOpen(true)}
-              className="bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-14 px-8 rounded uppercase tracking-wide"
-            >
-              Заказать диагностику
-            </Button>
+            <a href={requestUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-full max-w-full items-center justify-center rounded bg-[#FFC000] px-5 py-3 text-center font-bebas text-lg font-bold uppercase tracking-wide text-black hover:bg-[#E6AC00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC000] sm:w-auto sm:px-8">Запросить диагностику в WhatsApp</a>
           </div>
         </div>
       </section>
-
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="bg-[#1a1a1a] text-white border-white/10">
-          <DialogHeader>
-            <DialogTitle className="font-bebas text-2xl uppercase">Заказать диагностику</DialogTitle>
-          </DialogHeader>
-          <form className="space-y-4">
-            <div>
-              <Label htmlFor="name">Ваше имя</Label>
-              <Input id="name" className="bg-[#111111] border-white/10" />
-            </div>
-            <div>
-              <Label htmlFor="phone">Телефон</Label>
-              <Input id="phone" type="tel" className="bg-[#111111] border-white/10" />
-            </div>
-            <div>
-              <Label htmlFor="equipment">Модель буровой установки</Label>
-              <Input id="equipment" className="bg-[#111111] border-white/10" />
-            </div>
-            <div>
-              <Label htmlFor="issue">Описание проблемы</Label>
-              <Textarea id="issue" className="bg-[#111111] border-white/10" rows={4} />
-            </div>
-            <Button type="submit" className="w-full bg-[#FFC000] hover:bg-[#E6AC00] text-black font-bebas font-bold text-lg h-12 uppercase">
-              Отправить заявку
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

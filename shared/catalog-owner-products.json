@@ -2384,6 +2384,114 @@
     "catalogQualityNote": "Полный номер и исполнение сверяем по шильдику. Подлинность, состояние, происхождение и комплектность подтверждаем по маркировке и документам до заказа."
   },
   {
+    "id": "ACA-CAT-430-9449",
+    "handle": "cat-430-9449-coolant-level-sensor",
+    "title": "Датчик уровня охлаждающей жидкости CAT 430-9449",
+    "catalogTitle": "Датчик уровня охлаждающей жидкости CAT 430-9449",
+    "fitment": "Подбор по модели и серийному номеру техники, маркировке снятого датчика и разъёму.",
+    "sku": "430-9449",
+    "brand": "Caterpillar",
+    "mpn": "430-9449",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Датчик уровня охлаждающей жидкости",
+    "tags": [
+      "Caterpillar",
+      "CAT",
+      "430-9449",
+      "4309449",
+      "Датчик уровня охлаждающей жидкости",
+      "Sensor",
+      "Electrical Parts",
+      "под заказ"
+    ],
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "catalogImageLabel": "",
+    "catalogImageCaption": "Фото изделия и упаковки с маркировкой 430-9449. Исполнение и комплектность сверяем до заказа.",
+    "imageUrl": "/catalog-assets/cat-430-9449/430-9449-sensor.webp",
+    "gallery": [
+      "/catalog-assets/cat-430-9449/430-9449-sensor.webp"
+    ],
+    "variants": [
+      {
+        "id": "ACA-CAT-430-9449-REQUEST",
+        "title": "430-9449",
+        "sku": "430-9449",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Цена по запросу",
+          "Наличие и исполнение уточняются"
+        ]
+      }
+    ],
+    "catalogSupplement": "provided-product-media",
+    "catalogDescription": "Датчик уровня охлаждающей жидкости CAT 430-9449. Подбор по серийному номеру техники. Цена и наличие по запросу, поставка в Казахстан.",
+    "catalogSelection": "Для подбора 430-9449 пришлите модель и серийный номер техники, номер двигателя, маркировку снятого датчика и фото разъёма и посадочного места. Укажите количество и город доставки. Исполнение и применяемость подтвердим до заказа.",
+    "catalogPriceNote": "Под заказ. Цену, наличие, срок и комплектность согласуем до заказа.",
+    "catalogModifiedOn": "2026-12-30",
+    "catalogQualityNote": "Подлинность, состояние и комплектность подтверждаем по маркировке и документам до заказа.",
+    "catalogImagePresentation": "full-width"
+  },
+  {
+    "id": "ACA-CAT-382-2001",
+    "handle": "cat-382-2001-water-in-fuel-sensor",
+    "title": "Датчик воды в топливе CAT 382-2001",
+    "catalogTitle": "Датчик воды в топливе CAT 382-2001",
+    "fitment": "Подбор по модели и серийному номеру техники, маркировке снятого датчика и разъёму.",
+    "sku": "382-2001",
+    "brand": "Caterpillar",
+    "mpn": "382-2001",
+    "category": "electrical",
+    "categories": [
+      "electrical"
+    ],
+    "productType": "Датчик воды в топливе",
+    "tags": [
+      "Caterpillar",
+      "CAT",
+      "382-2001",
+      "3822001",
+      "Датчик воды в топливе",
+      "Sensor",
+      "Electrical Parts",
+      "под заказ"
+    ],
+    "available": false,
+    "minPriceKzt": null,
+    "maxPriceKzt": null,
+    "catalogImageLabel": "",
+    "catalogImageCaption": "Фото изделия и упаковки с маркировкой 382-2001. Исполнение и комплектность сверяем до заказа.",
+    "imageUrl": "/catalog-assets/cat-382-2001/382-2001-sensor.webp",
+    "gallery": [
+      "/catalog-assets/cat-382-2001/382-2001-sensor.webp"
+    ],
+    "variants": [
+      {
+        "id": "ACA-CAT-382-2001-REQUEST",
+        "title": "382-2001",
+        "sku": "382-2001",
+        "available": false,
+        "priceKzt": null,
+        "options": [
+          "Цена по запросу",
+          "Наличие и исполнение уточняются"
+        ]
+      }
+    ],
+    "catalogSupplement": "provided-product-media",
+    "catalogDescription": "Датчик воды в топливе CAT 382-2001. Подбор по серийному номеру техники. Цена и наличие по запросу, поставка в Казахстан.",
+    "catalogSelection": "Для подбора 382-2001 пришлите модель и серийный номер техники, номер двигателя, маркировку снятого датчика и фото разъёма и посадочного места. Укажите количество и город доставки. Исполнение и применяемость подтвердим до заказа.",
+    "catalogPriceNote": "Под заказ. Цену, наличие, срок и комплектность согласуем до заказа.",
+    "catalogModifiedOn": "2026-12-30",
+    "catalogQualityNote": "Подлинность, состояние и комплектность подтверждаем по маркировке и документам до заказа.",
+    "catalogImagePresentation": "full-width"
+  },
+  {
     "id": "9010359304354",
     "handle": "fuel-injector-4964172-for-cummins-qsk-qsk38-qsk50-engine",
     "title": "Fuel Injector 4964172 for Cummins QSK QSK38 QSK50 Engine",

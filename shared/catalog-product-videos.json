@@ -1,0 +1,30 @@
+[
+  {
+    "id": "7101005103266",
+    "handle": "236-0962-10r-7224-diesel-fuel-injectors-for-c-9-engine",
+    "sku": "PYQ-00005-03",
+    "catalogVideos": [
+      {
+        "src": "/catalog-media/cat-236-0962/inspection.mp4",
+        "poster": "/catalog-assets/cat-236-0962/video-poster.webp",
+        "caption": "Видео изделия 236-0962 (пример исполнения)",
+        "width": 480,
+        "height": 676
+      }
+    ]
+  },
+  {
+    "id": "8070379667618",
+    "handle": "20r-8968-557-7633-fuel-injector-for-caterpillar-c9-engine-e330d-e340d-excavator",
+    "sku": "PYQ-00423-01",
+    "catalogVideos": [
+      {
+        "src": "/catalog-media/cat-557-7633/inspection.mp4",
+        "poster": "/catalog-assets/cat-557-7633/video-poster.webp",
+        "caption": "Видео изделия (пример исполнения, предоставленный поставщиком)",
+        "width": 480,
+        "height": 720
+      }
+    ]
+  }
+]
