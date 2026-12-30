@@ -12,8 +12,9 @@ test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
  const products = fs.readdirSync('client/public/catalog-data').filter(f => /^products-\d+\.json$/.test(f)).flatMap(f => read(`client/public/catalog-data/${f}`));
  const ids = new Set(products.map(p => p.id));
  const prepared = read('client/public/catalog-data/manifest.json').dataVersion?.endsWith('-oms315-quote-only');
- // The committed snapshot remains unchanged; prepared inputs add 22 order-only owner records outside the engine taxonomy.
- assert.equal(ids.size, (prepared ? 12318 : 12296) + additionalEngineOwners.length);
+ // The committed snapshot remains unchanged; preparation adds 24 order-only
+ // owner records outside the engine taxonomy, including two reviewed CAT sensors.
+ assert.equal(ids.size, (prepared ? 12320 : 12296) + additionalEngineOwners.length);
  assert.equal(mapping.length, 4010);
  assert.equal(new Set(mapping.map(r => r.id)).size, mapping.length);
  const assigned = {};

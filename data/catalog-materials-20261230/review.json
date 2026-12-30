@@ -1,0 +1,95 @@
+{
+  "reviewedOn": "2026-12-30",
+  "purpose": "Internal catalog material provenance; not a public product specification or inventory record.",
+  "authorization": "Owner confirmed use and inclusion of all three provided materials. Publication remains separate.",
+  "sources": [
+    {
+      "part": "430-9449",
+      "sourceFile": "IMG_5976.jpg",
+      "sha256": "4dfc16b2d548e792ee8b37165dc28cf862da39c994d7778e07c6b4f6cfa12041",
+      "officialUrl": "https://parts.cat.com/ru/catcorp/product/430-9449",
+      "typeProvidedInTask": "Coolant level sensor",
+      "visiblePartNumber": "430-9449",
+      "officialReadback": "Access denied (HTTP 403 and browser Access Denied); type supplied by owner task, not independently read from official page.",
+      "withheldSpecifications": [
+        "7.5–36 V DC",
+        "1/4-18 NPT"
+      ],
+      "crop": {
+        "x": 0,
+        "y": 410,
+        "width": 710,
+        "height": 562
+      }
+    },
+    {
+      "part": "382-2001",
+      "sourceFile": "IMG_5977.jpg",
+      "sha256": "09903142625d2f0fb6faa67ab0899110819a97d038167ee46072ba76223add70",
+      "officialUrl": "https://parts.cat.com/en/catcorp/product/382-2001",
+      "typeProvidedInTask": "Water in fuel sensor",
+      "visiblePartNumber": "382-2001",
+      "officialReadback": "HTTP 403 / browser protocol error. Type supplied by owner task, not independently read from official page.",
+      "crop": {
+        "x": 0,
+        "y": 224,
+        "width": 578,
+        "height": 850
+      }
+    },
+    {
+      "part": "557-7633",
+      "sourceFile": "ScreenRecording_12-29-2026 00-32-46_1.mp4",
+      "sha256": "8746ffbd69ca6f6b1af929c6f2d09da997c37956d107907e6f50ca2725395a33",
+      "officialUrl": "https://parts.cat.com/en/catcorp/product/557-7633",
+      "officialReadback": "HTTP 403 / browser protocol error. No additional technical specifications published.",
+      "existingId": "8070379667618",
+      "existingSku": "PYQ-00423-01",
+      "identification": "Part number occurs in supplier caption; no legible 557-7633 plate was verified on the item. Owner approved attaching this supplied example to the existing card.",
+      "unresolvedCrossReference": "Existing title says 20R-8064; existing canonical handle says 20R-8968. The task reports 20R-8968 as a CAT reman alternative. No title, price, availability, compatibility or URL correction is made here.",
+      "edit": {
+        "startSeconds": 0.2,
+        "durationSeconds": 8,
+        "crop": {
+          "x": 0,
+          "y": 102,
+          "width": 512,
+          "height": 768
+        },
+        "outputWidth": 480,
+        "outputHeight": 720,
+        "audioRemoved": true,
+        "originalUploadDateKnown": false
+      }
+    }
+  ],
+  "assets": [
+    {
+      "path": "/catalog-assets/cat-430-9449/430-9449-sensor.webp",
+      "bytes": 37484,
+      "sha256": "93c57e2db5a05b74799108879a897e9700159bce9d3cec824977005bc0e4d532"
+    },
+    {
+      "path": "/catalog-assets/cat-382-2001/382-2001-sensor.webp",
+      "bytes": 81298,
+      "sha256": "dea2ef505f4f819ca8afffff24a43fe9b14f35142ae24810a7d695b0fd933f57"
+    },
+    {
+      "path": "/catalog-media/cat-557-7633/inspection.mp4",
+      "bytes": 829227,
+      "sha256": "8bb8b0c17a5f52230069de39f82cdd5c66e8ca181ef4ade1bf1b32da4a28c8db"
+    },
+    {
+      "path": "/catalog-assets/cat-557-7633/video-poster.webp",
+      "bytes": 25008,
+      "sha256": "490017321f2cc2f70774b1ccc0f7989dffdcabc1e3ab7e3abbb843e9b4f5d21b"
+    }
+  ],
+  "notes": [
+    "Sources are unchanged and retained outside the repository. Only deterministic crops, encoding and audio removal were applied.",
+    "No generated detail, altered marking or removed watermark within the retained item area. Social interface was excluded by cropping.",
+    "No new origin, authenticity, inventory, lead-time, compatibility or warranty claims. Box country labels are not commercial provenance guarantees.",
+    "Sensor labels and the complete processed clip were visually reviewed.",
+    "No VideoObject uploadDate is supplied from processing metadata."
+  ]
+}
