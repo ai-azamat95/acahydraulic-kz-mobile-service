@@ -1,0 +1,442 @@
+{
+  "base": "e33708b6730b9c487ea9f111e56b47ca5cb501b9",
+  "date": "2026-12-29",
+  "products": [
+    {
+      "id": "9010359304354",
+      "action": "update",
+      "handle": "fuel-injector-4964172-for-cummins-qsk-qsk38-qsk50-engine",
+      "sku": "PYQ-00435-01",
+      "mpn": "4964172",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "8474958921890",
+      "action": "update",
+      "handle": "4hk1-engine-assembly-for-isuzu-4hk1-engine-assembly4hk1-engine-assembly-for-isuzu",
+      "sku": "ACA-240830-01",
+      "mpn": "4HK1",
+      "newPhotoCount": 4,
+      "galleryCount": 4
+    },
+    {
+      "id": "ACA-CAT-253-0618-ORIGINAL",
+      "action": "update",
+      "handle": "cat-253-0618-original-fuel-injector",
+      "sku": "253-0618",
+      "mpn": "253-0618",
+      "newPhotoCount": 1,
+      "galleryCount": 2
+    },
+    {
+      "id": "7621846925474",
+      "action": "update",
+      "handle": "oil-pressure-sensor-194-6725-for-caterpillar-cat-c15-mxs-bxs-nxs-c-15",
+      "sku": "E-105056-01",
+      "mpn": "194-6725",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "7622855065762",
+      "action": "update",
+      "handle": "194-6722-1946722-pressure-sensor-for-caterpillar-excavator-322c-325c-345b",
+      "sku": "E-105006-01",
+      "mpn": "194-6722",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "8852473184418",
+      "action": "update",
+      "handle": "hydraulic-motor-oms315-151f0506-oms315151f0506-for-danfoss",
+      "sku": "CME-HP01501",
+      "mpn": "151F0506",
+      "newPhotoCount": 2,
+      "galleryCount": 2
+    },
+    {
+      "id": "ACA-CUMMINS-2881089",
+      "action": "add",
+      "handle": "cummins-2881089-bosch-f00bj00009-fuel-injector",
+      "sku": "2881089",
+      "mpn": "2881089",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "ACA-CAT-187-7419",
+      "action": "add",
+      "handle": "cat-187-7419-gear-pump",
+      "sku": "187-7419",
+      "mpn": "187-7419",
+      "newPhotoCount": 4,
+      "galleryCount": 4
+    },
+    {
+      "id": "ACA-CAT-245-4630",
+      "action": "add",
+      "handle": "cat-245-4630-speed-sensor",
+      "sku": "245-4630",
+      "mpn": "245-4630",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "ACA-CAT-398-0940",
+      "action": "add",
+      "handle": "cat-398-0940-switch",
+      "sku": "398-0940",
+      "mpn": "398-0940",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "ACA-SG04E-304",
+      "action": "add",
+      "handle": "sg04e-304-hydraulic-unit",
+      "sku": "SG04E-304",
+      "mpn": "SG04E-304",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "ACA-DANFOSS-11166743",
+      "action": "add",
+      "handle": "danfoss-11166743-pveo-32-s7-actuator",
+      "sku": "11166743",
+      "mpn": "11166743",
+      "newPhotoCount": 3,
+      "galleryCount": 3
+    },
+    {
+      "id": "ACA-CASAPPA-79930029",
+      "action": "add",
+      "handle": "casappa-kp30-34-79930029-gear-pump",
+      "sku": "79930029",
+      "mpn": "79930029",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    },
+    {
+      "id": "ACA-CASAPPA-7993003H",
+      "action": "add",
+      "handle": "casappa-kp30-34-7993003h-gear-pump",
+      "sku": "7993003H",
+      "mpn": "7993003H",
+      "newPhotoCount": 1,
+      "galleryCount": 1
+    }
+  ],
+  "assets": [
+    {
+      "source": "cummins-IMG_5936.jpg",
+      "sourceSha256": "68ef83780ada189213b7a248790be273217ea6f04b64124b497efdc9494e9c15",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cummins-4964172-packaging.webp",
+      "sha256": "b0b32124019320e82738a11c82a74f6fe9d6555ed66d0285e56616ee9a38cd09",
+      "bytes": 127530,
+      "width": 648,
+      "height": 1400,
+      "productId": "9010359304354"
+    },
+    {
+      "source": "isuzu-209_1794118129.jpeg",
+      "sourceSha256": "5d3403565e6e79173dd7f64eba657acf76682903b7b420639e3b257bef873d7c",
+      "sourceWidth": 1280,
+      "sourceHeight": 1514,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-front.webp",
+      "sha256": "f5b5ca246f88be62e2aad6031942e2062dda3b68bb8d9162e3d9c512d103e22a",
+      "bytes": 203464,
+      "width": 1184,
+      "height": 1400,
+      "productId": "8474958921890"
+    },
+    {
+      "source": "isuzu-205_1794118127.jpeg",
+      "sourceSha256": "07797a5eab2a6a6ad7813788a8748fffde44658eb387c04acdffc286060998c6",
+      "sourceWidth": 1279,
+      "sourceHeight": 1438,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-side.webp",
+      "sha256": "ec3dc9f5ff12c55cebc15607de097e311ca5b723df814bb072efdb0af50fdfae",
+      "bytes": 197228,
+      "width": 1246,
+      "height": 1400,
+      "productId": "8474958921890"
+    },
+    {
+      "source": "isuzu-207_1794118128.jpeg",
+      "sourceSha256": "fc5f24670e76e3f524427384dbbd845df3efacd9e3a33a86cdbc2199b4ba50ff",
+      "sourceWidth": 1280,
+      "sourceHeight": 1457,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-quarter.webp",
+      "sha256": "3ba4c2adcb08365030dc24cdeed59c1c3975f8e6ac34db5f83681290520a6a40",
+      "bytes": 213114,
+      "width": 1230,
+      "height": 1400,
+      "productId": "8474958921890"
+    },
+    {
+      "source": "isuzu-208_1794118129.jpeg",
+      "sourceSha256": "986d921ea56ad5897b20263355514222fe84bc5b70023b51e77c807fa4f182fb",
+      "sourceWidth": 1279,
+      "sourceHeight": 1557,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/isuzu-4hk1-top.webp",
+      "sha256": "1206ef2b9d888fed50cdbbf248f1618469706f5e7af6196196df790ff07db5ba",
+      "bytes": 182688,
+      "width": 1151,
+      "height": 1400,
+      "productId": "8474958921890"
+    },
+    {
+      "source": "CAT-253-0618-282_1791163405.jpeg",
+      "sourceSha256": "4935a6373ad561b83a13c6386505d8f30068a3b9df44ef77f888e9d94f68f421",
+      "sourceWidth": 600,
+      "sourceHeight": 800,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-253-0618-injector.webp",
+      "sha256": "62fa2626499374ec876feaf2af58597098d1f985568fe08faa975aabdd7084e5",
+      "bytes": 29636,
+      "width": 600,
+      "height": 800,
+      "productId": "ACA-CAT-253-0618-ORIGINAL"
+    },
+    {
+      "source": "CAT-194-6725-194_1780881980.jpeg",
+      "sourceSha256": "089e68dfaa41cb22c53633e4a81303afef2cc2de75c60b3b699c430b2c0d662b",
+      "sourceWidth": 1276,
+      "sourceHeight": 1276,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-194-6725-packaging.webp",
+      "sha256": "a2d60393d2105897a129e77ed1d533f5966dea6f36f082965e4fb794c365fc7a",
+      "bytes": 100564,
+      "width": 1276,
+      "height": 1276,
+      "productId": "7621846925474"
+    },
+    {
+      "source": "CAT-194-6722-195_1780881981.jpeg",
+      "sourceSha256": "422c20e964041c9a1045dae1ef13a381918182e27820f50665545e9935499d81",
+      "sourceWidth": 1276,
+      "sourceHeight": 1276,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-194-6722-packaging.webp",
+      "sha256": "f4aef19d7de6b30b4ea285697e37140595f92cf920d15ba24bf93f86b1ea7310",
+      "bytes": 89568,
+      "width": 1276,
+      "height": 1276,
+      "productId": "7622855065762"
+    },
+    {
+      "source": "White-151F0506-311.jpeg",
+      "sourceSha256": "4850b20a634903c517c7dec723b6b5deda2f4413ec8b6e21638a3c02d0cb1197",
+      "sourceWidth": 1240,
+      "sourceHeight": 991,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/oms315-151f0506-nameplate.webp",
+      "sha256": "57d85320eb5fbf59ca9499fed6c0f2299b52c4b81c758da4d8d282ecdbf4ee7c",
+      "bytes": 48416,
+      "width": 1240,
+      "height": 991,
+      "productId": "8852473184418"
+    },
+    {
+      "source": "White-151F0506-312.jpeg",
+      "sourceSha256": "05b89f083b3e079d5ecb37fe3256bc9d69da33186f144b401056e7d83cb086ab",
+      "sourceWidth": 1227,
+      "sourceHeight": 721,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/oms315-151f0506-packaging.webp",
+      "sha256": "481f6ef6fafdca56eb11bf7ba27fcdb72b79ac3809562d410058d184a9708046",
+      "bytes": 45562,
+      "width": 1227,
+      "height": 721,
+      "productId": "8852473184418"
+    },
+    {
+      "source": "cummins-IMG_5937.jpg",
+      "sourceSha256": "00eea8ff0029bf3dc0a1e212fb5ac2ac1311dc6de6923dc4a06360859b3be0f4",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cummins-2881089-nameplate.webp",
+      "sha256": "4ddfd71ff06ed19bbc60d487671e13c22846f40863ad30b42b5b84af5a9af069",
+      "bytes": 75494,
+      "width": 648,
+      "height": 1400,
+      "productId": "ACA-CUMMINS-2881089"
+    },
+    {
+      "source": "previous-additional-IMG_5963.jpg",
+      "sourceSha256": "9c81db75764f28a60b0f0f47e2198443c6d5ab3ce950a9aafaf0d821f0a13ff9",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-nameplate.webp",
+      "sha256": "f8c45e8d2e8a1fea309e62988448b0ac3a16bc6fe980897fc1e74aed991d2b4a",
+      "bytes": 50222,
+      "width": 648,
+      "height": 1400,
+      "productId": "ACA-CAT-187-7419"
+    },
+    {
+      "source": "previous-additional-IMG_5962.jpg",
+      "sourceSha256": "2da29b00f1f300929756c6238ad98327ea265ad983b83a97eaecf39781c765a7",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-body.webp",
+      "sha256": "b89ac6a2ed66f9520e93cff12f724b6b905b02cde0dd6ec63ff4448760c08ace",
+      "bytes": 107158,
+      "width": 648,
+      "height": 1400,
+      "productId": "ACA-CAT-187-7419"
+    },
+    {
+      "source": "previous-additional-IMG_5964.jpg",
+      "sourceSha256": "86e91f1a746b7c009823293690ae1e0fa3068d111b87e9cd4f603503adb6922c",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-side.webp",
+      "sha256": "7d97cbfd130430a64991d1c3d6bffc0d8a4a12bdd996047938b699a5139b9bec",
+      "bytes": 24072,
+      "width": 648,
+      "height": 1400,
+      "productId": "ACA-CAT-187-7419"
+    },
+    {
+      "source": "previous-additional-IMG_5961.jpg",
+      "sourceSha256": "c18483e36677b9747797af852dd192c5202542e6ddba5c05728e016419c0400f",
+      "sourceWidth": 710,
+      "sourceHeight": 1536,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-packaging.webp",
+      "sha256": "5a4a5b2e1ab00db4ba07f931347a831beeb65f3f5ac1844405971e4e44e00958",
+      "bytes": 56754,
+      "width": 648,
+      "height": 1400,
+      "productId": "ACA-CAT-187-7419"
+    },
+    {
+      "source": "CAT-245-4630-196_1780881982.jpeg",
+      "sourceSha256": "a39b363246744aa20f04d5ff3933edee86d9a65c411b8b36a6cd87cb15eed8de",
+      "sourceWidth": 1276,
+      "sourceHeight": 1276,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-245-4630-packaging.webp",
+      "sha256": "85d04faae6132e6cae032baae84222319bb55188495fb2f4352988af663dda47",
+      "bytes": 102326,
+      "width": 1276,
+      "height": 1276,
+      "productId": "ACA-CAT-245-4630"
+    },
+    {
+      "source": "CAT-398-0940-193_1780881979.jpeg",
+      "sourceSha256": "8ff217968c7947d040ddf9d21775c21edf77559b02f638a587ee13977a961ba6",
+      "sourceWidth": 1276,
+      "sourceHeight": 1276,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/cat-398-0940-switch.webp",
+      "sha256": "6180fe7d205a52ba58a5661b9183de6f43086220aa2c099721d35c068f43c3bc",
+      "bytes": 95172,
+      "width": 1276,
+      "height": 1276,
+      "productId": "ACA-CAT-398-0940"
+    },
+    {
+      "source": "KYB-SG04E-304-170_1793891162.jpeg",
+      "sourceSha256": "2b064c2749b1e1f270d1ca9f829c1c0b16925fceb521df0c36977d21dfd4ad51",
+      "sourceWidth": 900,
+      "sourceHeight": 1600,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/sg04e-304-nameplate.webp",
+      "sha256": "648fa7cc4495b35ffad4553bdec697c47a5e30873d29ce3a223f4bd378e89dce",
+      "bytes": 84398,
+      "width": 788,
+      "height": 1400,
+      "productId": "ACA-SG04E-304"
+    },
+    {
+      "source": "Danfoss-11166743-IMG_4080.jpeg",
+      "sourceSha256": "7cdccc7d4bcd440a2ace1806a4943070a0f35e80cd44dc05c1419625bb534d1c",
+      "sourceWidth": 1284,
+      "sourceHeight": 1113,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-main.webp",
+      "sha256": "adaa61a1377be71ac8c3a741c92f8f0d2fdb62979aa78bd2f6182c9d28f99664",
+      "bytes": 63820,
+      "width": 1284,
+      "height": 1113,
+      "productId": "ACA-DANFOSS-11166743"
+    },
+    {
+      "source": "Danfoss-11166743-IMG_4047.jpeg",
+      "sourceSha256": "2d56fa7e149b198beef2db3fe8e1111891689a043fc4b26b0911cb2a298f4b25",
+      "sourceWidth": 958,
+      "sourceHeight": 875,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-connector.webp",
+      "sha256": "136db3a41ac9911e943a17d747b64ae464278b58ee8b3bb769f11be75be9037f",
+      "bytes": 39040,
+      "width": 958,
+      "height": 875,
+      "productId": "ACA-DANFOSS-11166743"
+    },
+    {
+      "source": "Danfoss-11166743-IMG_4046.jpeg",
+      "sourceSha256": "d255025b941972a62c4f8df6d4f7534f9238aa5a4ec45cd11e09be6e775bf0ad",
+      "sourceWidth": 1017,
+      "sourceHeight": 820,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/danfoss-11166743-mount.webp",
+      "sha256": "d6f2bc9e6a8f2661a85c210d34fde0b975086d9d94924d7d3c2e13b1f1c05a27",
+      "bytes": 32090,
+      "width": 1017,
+      "height": 820,
+      "productId": "ACA-DANFOSS-11166743"
+    },
+    {
+      "source": "Casappa-IMG_3108_Original.jpeg",
+      "sourceSha256": "6a4fbc124381502d5f2aae4cd3223747475276ff045043d47c4ce160ebe9e334",
+      "sourceWidth": 1284,
+      "sourceHeight": 1668,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/casappa-79930029-nameplate.webp",
+      "sha256": "296f1261204499bf074d8317d23bebe0c328f7cf16bb03138b29709aef6e26bc",
+      "bytes": 226142,
+      "width": 1078,
+      "height": 1400,
+      "productId": "ACA-CASAPPA-79930029"
+    },
+    {
+      "source": "Casappa-IMG_3110_Original.jpeg",
+      "sourceSha256": "7094d62e4fd01bc5210eceb4a3442135f6b169c190abd433e52b9cd9a510faca",
+      "sourceWidth": 1284,
+      "sourceHeight": 1273,
+      "publicPath": "/catalog-assets/owner-photo-batch-20261229/casappa-7993003h-nameplate.webp",
+      "sha256": "13b91690308742f5491f5e12bc17100c9ac23e36900fe7c39c8607d39e4a38f5",
+      "bytes": 92776,
+      "width": 1284,
+      "height": 1273,
+      "productId": "ACA-CASAPPA-7993003H"
+    }
+  ],
+  "excluded": [
+    {
+      "source": "Danfoss-11166743-IMG_4051.jpeg",
+      "reason": "Third-party company watermark; not published."
+    },
+    {
+      "source": "Casappa-IMG_3109_Original.jpeg",
+      "reason": "No nameplate; cannot assign to either distinct configuration."
+    },
+    {
+      "source": "KYB-SG04E-304-179_1793959706.jpeg",
+      "reason": "Assembly identity not established by matching nameplate; not published."
+    }
+  ],
+  "video": {
+    "productId": "ACA-CAT-187-7419",
+    "source": "ad7af12a-20d0-4db3-97a5-5b87d3c38a16.mov",
+    "sourceSha256": "778b87c68bcefe945efb754eb4e65624c6f73a9593a28678566518738cc09068",
+    "sourceBytes": 3243207,
+    "publicPath": "/catalog-media/cat-187-7419/inspection.mp4",
+    "sha256": "14db8de2a1349b8985dc747e4b70bd7e3f550dbc0ff29f584f36e9cc8c0167ab",
+    "bytes": 2677774,
+    "durationSeconds": 19.333333,
+    "width": 480,
+    "height": 848,
+    "audioTracks": 0,
+    "posterPath": "/catalog-assets/owner-photo-batch-20261229/cat-187-7419-video-poster.webp",
+    "posterSha256": "f24b187bb6c455a4386af32a1d4c93db5b54639f76746837e56e2173678fc95c",
+    "posterSeconds": 17,
+    "visualReview": "Frames sampled throughout 0–19 seconds; packaging, pump and product label; no customer data or unrelated contacts observed. Source audio could not be assessed by this model and is entirely removed.",
+    "schema": "No new VideoObject: no verified upload date."
+  }
+}

@@ -5,6 +5,7 @@ import { correctEngineTaxonomy } from '../shared/catalog-engine-taxonomy.mjs';
 import mapping from '../shared/catalog-engine-taxonomy.json' with { type: 'json' };
 import imported from '../shared/catalog-turbocharger-products.json' with { type: 'json' };
 import owners from '../shared/catalog-owner-products.json' with { type: 'json' };
+import ownerPhotoBatch from '../docs/catalog-owner-photo-batch-20261229/manifest.json' with { type: 'json' };
 const additionalEngineOwners = owners.filter(p => p.categories.includes('engine-fuel') && !mapping.some(r => r.id === p.id));
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const withoutTaxonomy = ({category, categories, ...rest}) => rest;
@@ -12,9 +13,13 @@ test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
  const products = fs.readdirSync('client/public/catalog-data').filter(f => /^products-\d+\.json$/.test(f)).flatMap(f => read(`client/public/catalog-data/${f}`));
  const ids = new Set(products.map(p => p.id));
  const prepared = read('client/public/catalog-data/manifest.json').dataVersion?.endsWith('-oms315-quote-only');
- // The committed snapshot remains unchanged; preparation adds 24 order-only
- // owner records outside the engine taxonomy, including two reviewed CAT sensors.
- assert.equal(ids.size, (prepared ? 12320 : 12296) + additionalEngineOwners.length);
+ // Preserve the current-main owner cohort, including both CAT sensors.
+ // Owner photography replaces existing engine identities and adds eight distinct items.
+ // Only one new item belongs to the engine hierarchy; the other seven retain their own categories.
+ const addedIds = new Set(ownerPhotoBatch.products.filter(p => p.action === 'add').map(p => p.id));
+ const addedOutsideEngine = owners.filter(p => addedIds.has(p.id) && !p.categories.includes('engine-fuel')).length;
+ const engineOwnersInSnapshot = prepared ? additionalEngineOwners : additionalEngineOwners.filter(p => !addedIds.has(p.id));
+ assert.equal(ids.size, (prepared ? 12320 + addedOutsideEngine : 12296) + engineOwnersInSnapshot.length);
  assert.equal(mapping.length, 4010);
  assert.equal(new Set(mapping.map(r => r.id)).size, mapping.length);
  const assigned = {};
