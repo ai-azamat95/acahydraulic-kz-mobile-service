@@ -9,6 +9,7 @@ import path from 'node:path';
 import { applyApprovedCatalogPrices } from './catalog-approved-prices.mjs';
 import { correctEngineTaxonomy } from '../shared/catalog-engine-taxonomy.mjs';
 import { applyCatalogCategoryCorrections, neutralizeUnverifiedTurbo } from './catalog-category-corrections.mjs';
+import { attachCatalogProductVideos } from '../shared/catalog-product-videos.mjs';
 
 const catalogDir = path.resolve(process.env.CATALOG_DIR || 'client/public/catalog-data');
 const manifestPath = path.join(catalogDir, 'manifest.json');
@@ -26,6 +27,7 @@ const supplierProducts = applySupplierCatalogProducts(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, neutralizeUnverifiedTurbo);
 const categoryCorrections = applyCatalogCategoryCorrections(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, correctEngineTaxonomy);
+const productVideos = applyCatalogCategoryCorrections(catalogDir, attachCatalogProductVideos);
 
 // Owner decision: quote only for the OMS 315 public card. Apply after all
 // catalogue overlays and before category indexes are generated from the index.
@@ -90,4 +92,4 @@ const publicManifest = {
 };
 
 fs.writeFileSync(manifestPath, JSON.stringify(publicManifest));
-console.log(JSON.stringify({ prepared: true, approvedPrices, ownerProducts, supplierProducts, categoryCorrections, catalogImages, categoryIndexes: { categories: Object.keys(categoryIndexes.files).length, totalBytes: categoryIndexes.totalBytes }, removedPrivateFiles: privateFiles, manifestFields: Object.keys(publicManifest) }, null, 2));
+console.log(JSON.stringify({ prepared: true, approvedPrices, ownerProducts, supplierProducts, categoryCorrections, productVideos, catalogImages, categoryIndexes: { categories: Object.keys(categoryIndexes.files).length, totalBytes: categoryIndexes.totalBytes }, removedPrivateFiles: privateFiles, manifestFields: Object.keys(publicManifest) }, null, 2));
