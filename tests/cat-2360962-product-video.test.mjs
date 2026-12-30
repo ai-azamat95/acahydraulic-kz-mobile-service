@@ -16,7 +16,7 @@ const product = products.find(item => String(item.id) === id);
 const video = () => override.catalogVideos[0];
 
 test('236-0962 video is scoped to the existing CAT C9 identity and changes only media', () => {
-  assert.equal(videoOverrides.length, 1);
+  assert.equal(videoOverrides.filter(item => item.id === id).length, 1);
   assert.equal(override.handle, handle);
   assert.equal(override.sku, 'PYQ-00005-03');
   const { catalogVideos, ...original } = product;

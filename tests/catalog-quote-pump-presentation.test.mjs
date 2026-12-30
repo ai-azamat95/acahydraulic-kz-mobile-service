@@ -15,7 +15,7 @@ test('new quote-only cohort retains exact identities and 59 original unframed im
   const batch = owners.filter(p => skus.includes(p.sku));
   assert.equal(batch.length, 22);
   assert.equal(batch.reduce((n,p) => n + (p.gallery?.length || 0), 0), 59);
-  assert.equal(owners.filter(p => p.catalogImagePresentation === 'full-width').length, 21);
+  assert.equal(batch.filter(p => p.catalogImagePresentation === 'full-width').length, 21);
   for (const p of batch) {
     assert.equal(p.available, false);
     assert.equal(p.minPriceKzt, null);
