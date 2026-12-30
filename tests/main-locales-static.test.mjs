@@ -61,7 +61,28 @@ test('the existing Russian bulldozer Ads landing retains a full static document 
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.deepEqual(canonical(html),['https://acahydraulic.kz/services/bulldozer-repair/']);
   assert.match(html,/бульдозеров/);
-  assert.match(html,/<button\b[^>]*>[\s\S]*?Заказать выезд инженера[\s\S]*?<\/button>/);
+  const expectedText = [
+    'Здравствуйте! Нужна диагностика гидравлики бульдозера.',
+    'Модель техники: ____',
+    'Город / объект: ____',
+    'Неисправность: ____',
+    'Фото шильдика приложу в чате.',
+  ].join('\n');
+  for (const label of ['Заказать диагностику', 'Заказать выезд инженера']) {
+    const links = [...html.matchAll(new RegExp(`<a\\b([^>]*)>\\s*${label}\\s*</a>`, 'g'))];
+    assert.equal(links.length, 1, `${label}: exactly one native link`);
+    const attrs = links[0][1];
+    const href = attrs.match(/\bhref="([^"]+)"/)?.[1];
+    assert(href, `${label}: native href required`);
+    const url = new URL(href);
+    assert.equal(url.origin, 'https://wa.me');
+    assert.equal(url.pathname, '/77714177925');
+    assert.deepEqual([...url.searchParams.keys()], ['text']);
+    assert.equal(url.searchParams.get('text'), expectedText);
+    assert.match(attrs, /\btarget="_blank"/);
+    assert.match(attrs, /\brel="[^"]*noopener/);
+    assert.match(attrs, /\brel="[^"]*\bnoreferrer\b/);
+  }
   assert(html.includes('href="tel:+77714177925"'));
 });
 test('main language sitemap has only the seven translated route families and uses real language links',()=>{
