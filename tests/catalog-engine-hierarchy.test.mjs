@@ -7,6 +7,9 @@ import imported from '../shared/catalog-turbocharger-products.json' with { type:
 import owners from '../shared/catalog-owner-products.json' with { type: 'json' };
 import ownerPhotoBatch from '../docs/catalog-owner-photo-batch-20261229/manifest.json' with { type: 'json' };
 const additionalEngineOwners = owners.filter(p => p.categories.includes('engine-fuel') && !mapping.some(r => r.id === p.id));
+const eveningPhotoOwners = owners.filter(p => p.catalogSupplement === '2026-12-evening-reviewed-photographs');
+const eveningAddedIds = new Set(eveningPhotoOwners.filter(p => p.id !== '8479998541986').map(p => p.id));
+const eveningAddedOutsideEngine = eveningPhotoOwners.filter(p => eveningAddedIds.has(p.id) && !p.categories.includes('engine-fuel')).length;
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const withoutTaxonomy = ({category, categories, ...rest}) => rest;
 test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
@@ -18,8 +21,8 @@ test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
  // Only one new item belongs to the engine hierarchy; the other seven retain their own categories.
  const addedIds = new Set(ownerPhotoBatch.products.filter(p => p.action === 'add').map(p => p.id));
  const addedOutsideEngine = owners.filter(p => addedIds.has(p.id) && !p.categories.includes('engine-fuel')).length;
- const engineOwnersInSnapshot = prepared ? additionalEngineOwners : additionalEngineOwners.filter(p => !addedIds.has(p.id));
- assert.equal(ids.size, (prepared ? 12320 + addedOutsideEngine : 12296) + engineOwnersInSnapshot.length);
+ const engineOwnersInSnapshot = prepared ? additionalEngineOwners : additionalEngineOwners.filter(p => !addedIds.has(p.id) && !eveningAddedIds.has(p.id));
+ assert.equal(ids.size, (prepared ? 12320 + addedOutsideEngine + eveningAddedOutsideEngine : 12296) + engineOwnersInSnapshot.length);
  assert.equal(mapping.length, 4010);
  assert.equal(new Set(mapping.map(r => r.id)).size, mapping.length);
  const assigned = {};
