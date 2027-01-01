@@ -209,7 +209,7 @@ export function CumminsEngineProductPage({ engine }: { engine: CumminsEngineFami
           <h2 className="text-3xl font-extrabold md:text-4xl">Другие двигатели Cummins</h2>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {relatedEngines(engine).map((item) => (
-              <Link key={item.id} href={cumminsEnginePath(item)} className="group rounded-xl border border-gray-200 bg-white p-4 hover:border-[#b97800]">
+              <Link key={item.id} href={`${cumminsEnginePath(item)}/`} className="group rounded-xl border border-gray-200 bg-white p-4 hover:border-[#b97800]">
                 <img src={item.image} alt={`Cummins ${item.name}`} width={480} height={480} loading="lazy" className="aspect-[4/3] w-full object-contain" />
                 <h3 className="mt-4 text-xl font-extrabold group-hover:text-[#7a5000]">{item.name}</h3>
                 <p className="mt-2 text-sm leading-6 text-gray-500">{item.application}</p>

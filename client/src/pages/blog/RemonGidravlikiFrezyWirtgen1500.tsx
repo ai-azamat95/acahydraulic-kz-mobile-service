@@ -51,10 +51,10 @@ export default function RemonGidravlikiFrezyWirtgen1500() {
         ]}
       />
 
-      <div className="container mx-auto px-4 py-4 text-sm text-gray-500"><Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">Wirtgen 1500</span></div>
+      <div className="container mx-auto px-4 py-4 text-sm text-gray-500"><Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog/" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">Wirtgen 1500</span></div>
 
       <article className="max-w-4xl mx-auto px-4 py-10">
-        <Link href="/blog" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад в блог</Link>
+        <Link href="/blog/" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад в блог</Link>
         <div className="flex flex-wrap gap-2 mb-6"><span className="bg-[#FFC000]/10 border border-[#FFC000]/20 text-[#FFC000] px-3 py-1 rounded text-xs font-bold uppercase">Реальный выезд</span><span className="bg-white/5 border border-white/10 text-white/60 px-3 py-1 rounded text-xs font-bold uppercase">Wirtgen 1500</span></div>
         <h1 className="font-bebas text-4xl md:text-6xl leading-tight mb-6">Wirtgen 1500: <span className="text-[#FFC000]">нет нормального хода</span> — что проверяли на объекте</h1>
         <p className="text-xl text-gray-300 leading-relaxed mb-8">Клиент обратился с неисправностью движения дорожной фрезы. На объекте команда ACA Hydraulic проверяла ходовую и гидросистему, рабочее давление, электроклапаны и датчики скорости. Этот выезд опубликован в нашем TikTok.</p>

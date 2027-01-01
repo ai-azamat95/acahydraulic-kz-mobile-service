@@ -39,7 +39,7 @@ test('traffic-led diagnostic articles expose query-aligned metadata and content'
   assert.match(diagnosis, /<title[^>]*>Не работает гидравлика спецтехники: 10 признаков \| ACA Hydraulic<\/title>/);
   assert.match(diagnosis, /Проблемы по гидравлике часто выглядят одинаково/);
   assert.match(diagnosis, /Если гидравлика не работает совсем/);
-  assert.match(diagnosis, /href="\/blog\/padaet-davlenie-gidravliki-ekskavatora"/);
+  assert.match(diagnosis, /href="\/blog\/padaet-davlenie-gidravliki-ekskavatora\/"/);
 
   assert.equal([...pressure.matchAll(/<h1\b/g)].length, 1);
   assert.equal([...diagnosis.matchAll(/<h1\b/g)].length, 1);

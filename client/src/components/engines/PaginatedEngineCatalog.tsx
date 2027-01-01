@@ -8,6 +8,7 @@ import { ShantuiEngineOfferCard } from "./ShantuiEngineOfferCard";
 
 export function PaginatedEngineCatalog({ source }: { source: "complete-engines" | "cummins-engine-catalog" }) {
   const [location, navigate] = useLocation();
+  const canonicalPath = location.endsWith("/") ? location : `${location}/`;
   const search = useSearch();
   const total = cumminsEngineFamilies.length + 1;
   const pages = Math.ceil(total / CATALOG_PAGE_SIZE);
@@ -19,20 +20,20 @@ export function PaginatedEngineCatalog({ source }: { source: "complete-engines" 
   const root = useRef<HTMLDivElement>(null);
   const previousPage = useRef(requested);
   useEffect(() => {
-    if (requested !== page) navigate(catalogPageHref(location, search, page), { replace: true });
+    if (requested !== page) navigate(catalogPageHref(canonicalPath, search, page), { replace: true });
     if (previousPage.current !== requested) {
       previousPage.current = requested;
       root.current?.scrollIntoView({ block: "start" });
       root.current?.focus({ preventScroll: true });
     }
-  }, [requested, page, location, search, navigate]);
+  }, [requested, page, canonicalPath, search, navigate]);
 
   return <div ref={root} tabIndex={-1} className="mt-8 scroll-mt-24" data-engine-page={page}>
     <p className="aca-page-summary" role="status">{start + 1}–{Math.min(start + CATALOG_PAGE_SIZE, total)} из {total} предложений · по 10 на странице</p>
     <details className="mt-4 rounded border border-gray-300 bg-white p-4">
       <summary className="min-h-11 cursor-pointer py-2 font-bold">Быстрый переход: все {cumminsEngineFamilies.length} серий Cummins</summary>
       <nav className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Все серии Cummins" data-engine-directory>
-        {cumminsEngineFamilies.map(engine => <Link key={engine.id} href={cumminsEnginePath(engine)} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4">{engine.name}</Link>)}
+        {cumminsEngineFamilies.map(engine => <Link key={engine.id} href={`${cumminsEnginePath(engine)}/`} className="inline-flex min-h-11 items-center text-sm text-[#795809] underline underline-offset-4">{engine.name}</Link>)}
       </nav>
     </details>
     {page === 1 && <section className="mt-6" aria-labelledby="exact-engine-offers-title">
@@ -46,6 +47,6 @@ export function PaginatedEngineCatalog({ source }: { source: "complete-engines" 
         {group.engines.map(engine => <CumminsEngineCard key={engine.id} engine={engine} source={source} />)}
       </div>
     </section>)}
-    <CatalogPagination page={page} pages={pages} href={next => catalogPageHref(location, search, next)} />
+    <CatalogPagination page={page} pages={pages} href={next => catalogPageHref(canonicalPath, search, next)} />
   </div>;
 }

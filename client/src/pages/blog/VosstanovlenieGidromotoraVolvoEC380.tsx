@@ -44,11 +44,11 @@ export default function VosstanovlenieGidromotoraVolvoEC380() {
       />
 
       <div className="container mx-auto px-4 py-4 text-sm text-gray-500">
-        <Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">Volvo EC380</span>
+        <Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog/" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">Volvo EC380</span>
       </div>
 
       <article className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link href="/blog" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад к блогу</Link>
+        <Link href="/blog/" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад к блогу</Link>
 
         <div className="flex flex-wrap gap-2 mb-6">{["Volvo CE","Экскаваторы","Гидромотор хода","Диагностика"].map(tag => <span key={tag} className="px-3 py-1 bg-[#FFC000]/10 border border-[#FFC000]/20 rounded text-[#FFC000] text-xs font-bold uppercase tracking-wider">{tag}</span>)}</div>
 
