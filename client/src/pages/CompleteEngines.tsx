@@ -47,7 +47,7 @@ export default function CompleteEngines() {
         canonical={pagePath}
         ogImage="/catalog-assets/cummins-engine-range.webp"
         pageType="service"
-        breadcrumbs={[{ name: "Запчасти", url: "/catalog/" }, { name: "Двигатели в сборе", url: pagePath }]}
+        breadcrumbs={[{ name: "Запчасти", url: "/catalog/" }, { name: "Двигатели в сборе", url: `${pagePath}/` }]}
         faq={faq}
         serviceSchema={{
           serviceName: "Поставка двигателей в сборе с установкой",
@@ -89,7 +89,7 @@ export default function CompleteEngines() {
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#8a5b00]">Каталог двигателей в сборе</p>
             <h2 id="engine-products-title" className="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl">Выберите серию Cummins</h2>
             <p className="mt-4 text-lg leading-relaxed text-gray-600">Каждая карточка ведёт на отдельную страницу с назначением, ориентиром мощности, условиями подбора и запросом расчёта. Реальный кейс показан только у серии N855 / NT855 / NTA855.</p>
-            <Link href={cumminsCatalogPath} className="mt-4 inline-flex font-bold text-[#7a5000] underline underline-offset-4">Открыть каталог бренда Cummins</Link>
+            <Link href={`${cumminsCatalogPath}/`} className="mt-4 inline-flex font-bold text-[#7a5000] underline underline-offset-4">Открыть каталог бренда Cummins</Link>
           </div>
 
           <PaginatedEngineCatalog source="complete-engines" />
@@ -123,7 +123,7 @@ export default function CompleteEngines() {
               <p className="mt-2 text-4xl font-bold text-[#8a5b00]">12 860 000 ₸</p>
               <p className="mt-3 text-sm leading-6 text-gray-600">Историческая стоимость выполненной поставки без монтажа. Текущая цена NTA855-C360S10 и состав предложения показаны в отдельной карточке товара.</p>
             </div>
-            <Link href={casePath} className="mt-6 inline-flex min-h-12 items-center rounded bg-[#111827] px-6 py-3 font-bold text-white hover:bg-black">Фото, видео и состав работ</Link>
+            <Link href={`${casePath}/`} className="mt-6 inline-flex min-h-12 items-center rounded bg-[#111827] px-6 py-3 font-bold text-white hover:bg-black">Фото, видео и состав работ</Link>
           </div>
         </div>
       </section>

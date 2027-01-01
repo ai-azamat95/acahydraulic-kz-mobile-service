@@ -57,7 +57,7 @@ export default function ShantuiSD32EngineSupply() {
 
       <section className="border-b border-white/10 bg-[#101010]">
         <div className="container mx-auto max-w-6xl px-4 py-10 md:py-16">
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm"><Link href="/cases/" className="font-bold text-[#FFC000] underline">Все кейсы</Link><Link href={engineProductPath} className="text-gray-200 underline">Карточка двигателя NTA855</Link></nav>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm"><Link href="/cases/" className="font-bold text-[#FFC000] underline">Все кейсы</Link><Link href={`${engineProductPath}/`} className="text-gray-200 underline">Карточка двигателя NTA855</Link></nav>
           <div className="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <div className="max-w-3xl">
               <p className="text-sm font-bold uppercase tracking-wider text-[#FFC000]">Выполненный заказ · поставка и установка</p>
@@ -101,7 +101,7 @@ export default function ShantuiSD32EngineSupply() {
           <h2 id="case-result-title" className="mt-3 text-2xl font-extrabold leading-tight md:text-3xl">Новый двигатель установлен — бульдозер Shantui SD32 запущен</h2>
           <p className="mt-4 max-w-4xl leading-relaxed text-gray-300">ACA Hydraulic выполнила продажу и поставку двигателя Cummins NTA855 в сборе, перенос гидротрансформатора, монтаж и запуск. Реальные материалы ниже показывают двигатель до установки, старый двигатель, переносимый узел и процесс монтажа. Это завершённый заказ, а не изображение из каталога поставщика.</p>
           <p className="mt-4 max-w-4xl leading-relaxed text-gray-300">Если вы подбираете двигатель для Shantui SD32, этот кейс показывает опыт поставки и установки. Для нового заказа отдельно проверяем точное исполнение, навесное оборудование и совместимость по шильдикам; базовое обозначение NTA855 не заменяет такую проверку.</p>
-          <Link href={engineProductPath} className="mt-5 inline-flex min-h-11 items-center font-bold text-[#FFC000] underline underline-offset-4">Cummins NTA855-C360S10 для Shantui SD32 — актуальная цена и условия заказа</Link>
+          <Link href={`${engineProductPath}/`} className="mt-5 inline-flex min-h-11 items-center font-bold text-[#FFC000] underline underline-offset-4">Cummins NTA855-C360S10 для Shantui SD32 — актуальная цена и условия заказа</Link>
         </section>
 
         <section className="mt-14 grid gap-5 md:grid-cols-3">
@@ -153,7 +153,7 @@ export default function ShantuiSD32EngineSupply() {
         </section>
 
         <section className="mt-12"><h2 className="font-bebas text-4xl md:text-5xl">Вопросы по кейсу</h2><div className="mt-5 divide-y divide-white/10">{faq.map(item => <details key={item.question} className="py-5"><summary className="cursor-pointer text-lg font-bold">{item.question}</summary><p className="mt-4 leading-relaxed text-gray-300">{item.answer}</p></details>)}</div></section>
-        <section className="mt-12 rounded-xl bg-[#151515] p-7 md:p-9"><h2 className="text-3xl font-bold">Поставка двигателя под договор</h2><p className="mt-4 max-w-3xl leading-relaxed text-gray-300">Согласуем точное исполнение, комплектацию, стоимость, логистику, монтаж и гарантийные условия. Историческая цена этого кейса используется только как подтверждение опыта поставки.</p><div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[#FFC000] underline"><Link href={engineProductPath}>Карточка двигателя NTA855-C360S10</Link><Link href={enginePath}>Новые двигатели в сборе</Link><Link href={enginePartsCatalogPath}>Запчасти двигателя</Link><Link href="/services/bulldozer-repair/">Сервис бульдозеров</Link></div></section>
+        <section className="mt-12 rounded-xl bg-[#151515] p-7 md:p-9"><h2 className="text-3xl font-bold">Поставка двигателя под договор</h2><p className="mt-4 max-w-3xl leading-relaxed text-gray-300">Согласуем точное исполнение, комплектацию, стоимость, логистику, монтаж и гарантийные условия. Историческая цена этого кейса используется только как подтверждение опыта поставки.</p><div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[#FFC000] underline"><Link href={`${engineProductPath}/`}>Карточка двигателя NTA855-C360S10</Link><Link href={`${enginePath}/`}>Новые двигатели в сборе</Link><Link href={enginePartsCatalogPath}>Запчасти двигателя</Link><Link href="/services/bulldozer-repair/">Сервис бульдозеров</Link></div></section>
       </div>
     </main>
   );

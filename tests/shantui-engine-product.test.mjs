@@ -13,7 +13,7 @@ const productHtml = fs.readFileSync(path.join(root, productRoute, "index.html"),
 test("complete-engine landing exposes the N855 family inside the 25-product catalogue", () => {
   assert.equal((landingHtml.match(/data-engine-product-card/g) || []).length, 9);
   assert.match(landingHtml, /N855 \/ NT855 \/ NTA855/);
-  assert.match(landingHtml, new RegExp(`href="/${familyRoute}"`));
+  assert.match(landingHtml, new RegExp(`href="/${familyRoute}/"`));
   assert.match(landingHtml, /Цена и срок:<\/strong> по запросу/);
   assert.doesNotMatch(landingHtml, /В наличии|есть на складе/i);
 });
@@ -54,7 +54,7 @@ test("both engine catalogues expose one exact engine with price", () => {
   const brandHtml = fs.readFileSync(path.join(root, "parts/engines-complete/cummins/index.html"), "utf8");
   for (const html of [landingHtml, brandHtml]) {
     assert.equal((html.match(/data-complete-engine-offer-card/g) || []).length, 1);
-    assert.match(html, new RegExp(`href="/${productRoute}"`));
+    assert.match(html, new RegExp(`href="/${productRoute}/"`));
     assert.match(html, /new-engine\.webp/);
     assert.match(html, /12 860 000 ₸/);
     assert.match(html, /Под заказ — на складе нет/);

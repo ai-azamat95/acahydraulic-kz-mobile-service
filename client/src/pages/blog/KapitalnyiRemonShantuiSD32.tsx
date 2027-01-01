@@ -52,10 +52,10 @@ export default function KapitalnyiRemonShantuiSD32() {
         ]}
       />
 
-      <div className="container mx-auto px-4 py-4 text-sm text-gray-500"><Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">SHANTUI SD32</span></div>
+      <div className="container mx-auto px-4 py-4 text-sm text-gray-500"><Link href="/" className="hover:text-[#FFC000]">Главная</Link><span className="mx-2">/</span><Link href="/blog/" className="hover:text-[#FFC000]">Блог</Link><span className="mx-2">/</span><span className="text-white">SHANTUI SD32</span></div>
 
       <article className="max-w-4xl mx-auto px-4 py-10">
-        <Link href="/blog" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад в блог</Link>
+        <Link href="/blog/" className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] mb-8"><ArrowLeft size={16}/>Назад в блог</Link>
         <div className="flex flex-wrap gap-2 mb-6"><span className="bg-[#FFC000]/10 border border-[#FFC000]/20 text-[#FFC000] px-3 py-1 rounded text-xs font-bold uppercase">SHANTUI SD32</span><span className="bg-white/5 border border-white/10 text-white/60 px-3 py-1 rounded text-xs font-bold uppercase">Технический разбор</span></div>
         <h1 className="font-bebas text-4xl md:text-6xl leading-tight mb-6">Ремонт SHANTUI SD32: <span className="text-[#FFC000]">как определить реальный объём работ</span></h1>
         <p className="text-xl text-gray-300 leading-relaxed mb-8">Капитальный ремонт тяжёлого бульдозера нельзя корректно оценить только по модели или жалобе оператора. До заказа деталей нужно понять состояние гидросистемы и разделить неисправности по узлам.</p>
@@ -87,11 +87,11 @@ export default function KapitalnyiRemonShantuiSD32() {
             Когда дефект относится не к гидросистеме, а к двигателю, решение выбирают после проверки шильдика, полного индекса и комплектации. Для серии Cummins NTA855 одного названия серии недостаточно, чтобы подтвердить совместимость.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link href={ENGINE_CASE_PATH} className="rounded-lg border border-white/10 bg-black/30 p-4 text-gray-200 transition-colors hover:border-[#FFC000]/60 hover:text-[#FFC000]">
+            <Link href={`${ENGINE_CASE_PATH}/`} className="rounded-lg border border-white/10 bg-black/30 p-4 text-gray-200 transition-colors hover:border-[#FFC000]/60 hover:text-[#FFC000]">
               <span className="block text-xs font-bold uppercase tracking-wider text-[#FFC000]">Выполненный заказ</span>
               <span className="mt-2 block font-bold">Поставка и установка Cummins NTA855 на SHANTUI SD32</span>
             </Link>
-            <Link href={ENGINE_PRODUCT_PATH} className="rounded-lg border border-white/10 bg-black/30 p-4 text-gray-200 transition-colors hover:border-[#FFC000]/60 hover:text-[#FFC000]">
+            <Link href={`${ENGINE_PRODUCT_PATH}/`} className="rounded-lg border border-white/10 bg-black/30 p-4 text-gray-200 transition-colors hover:border-[#FFC000]/60 hover:text-[#FFC000]">
               <span className="block text-xs font-bold uppercase tracking-wider text-[#FFC000]">Карточка двигателя</span>
               <span className="mt-2 block font-bold">Cummins NTA855-C360S10 в сборе</span>
             </Link>
@@ -115,7 +115,7 @@ export default function KapitalnyiRemonShantuiSD32() {
           <div className="flex flex-wrap gap-3"><a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Здравствуйте! SHANTUI SD32: нужна диагностика. Понимаю, что диагностика платная. Прошу согласовать стоимость до выезда. Могу отправить видео и шильдик.")}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-black text-white px-6 py-3 rounded-lg font-bold"><MessageCircle className="w-5 h-5"/>WhatsApp</a><a href="tel:+77714177925" className="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-lg font-bold"><Phone className="w-5 h-5"/>Позвонить</a></div>
         </section>
 
-        <div className="border-t border-white/10 pt-8 flex flex-wrap gap-4"><Link href="/brands/shantui" className="text-[#FFC000] hover:underline">Диагностика SHANTUI</Link><Link href="/services/bulldozer-repair" className="text-[#FFC000] hover:underline">Ремонт бульдозеров</Link><Link href="/parts/engines-complete" className="text-[#FFC000] hover:underline">Двигатели в сборе</Link><Link href="/projects" className="text-[#FFC000] hover:underline">Реальные видеокейсы</Link></div>
+        <div className="border-t border-white/10 pt-8 flex flex-wrap gap-4"><Link href="/brands/shantui" className="text-[#FFC000] hover:underline">Диагностика SHANTUI</Link><Link href="/services/bulldozer-repair" className="text-[#FFC000] hover:underline">Ремонт бульдозеров</Link><Link href="/parts/engines-complete/" className="text-[#FFC000] hover:underline">Двигатели в сборе</Link><Link href="/projects" className="text-[#FFC000] hover:underline">Реальные видеокейсы</Link></div>
       </article>
     </div>
   );

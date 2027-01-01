@@ -77,7 +77,7 @@ export default function StoimostRemonGidromotora() {
       </header>
 
       <article className="max-w-3xl mx-auto px-4 py-12">
-        <Link href="/blog">
+        <Link href="/blog/">
           <span className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] transition-colors mb-8 cursor-pointer text-sm">
             <ArrowLeft size={16} />
             Назад в блог

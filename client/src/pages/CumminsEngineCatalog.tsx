@@ -57,7 +57,7 @@ export default function CumminsEngineCatalog() {
         breadcrumbs={[
           { name: "Каталог", url: "/catalog/" },
           { name: "Двигатели в сборе", url: "/parts/engines-complete/" },
-          { name: "Двигатели Cummins", url: cumminsEngineCatalogPath },
+          { name: "Двигатели Cummins", url: `${cumminsEngineCatalogPath}/` },
         ]}
       />
 

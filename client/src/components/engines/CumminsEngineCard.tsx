@@ -27,7 +27,7 @@ export function CumminsEngineCard({ engine, source }: CumminsEngineCardProps) {
 
   return (
     <article id={engine.id} data-cummins-engine-card data-engine-product-card className="flex min-h-full scroll-mt-24 flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-[0_6px_20px_rgba(15,23,42,0.06)]">
-      <Link href={productPath} className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b97800] focus-visible:ring-offset-2">
+      <Link href={`${productPath}/`} className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b97800] focus-visible:ring-offset-2">
         <figure className="overflow-hidden rounded-lg border border-gray-100 bg-white">
           <img
             src={engine.image}
@@ -49,7 +49,7 @@ export function CumminsEngineCard({ engine, source }: CumminsEngineCardProps) {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#8a5b00]">Двигатель Cummins в сборе</p>
           <h3 className="mt-2 text-2xl font-extrabold leading-tight text-[#111827]">
-            <Link href={productPath} className="hover:text-[#7a5000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b97800]">
+            <Link href={`${productPath}/`} className="hover:text-[#7a5000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b97800]">
               {engine.name}
             </Link>
           </h3>
@@ -67,7 +67,7 @@ export function CumminsEngineCard({ engine, source }: CumminsEngineCardProps) {
 
       <div className="mt-5 grid gap-2">
         <Link
-          href={productPath}
+          href={`${productPath}/`}
           data-engine-product-link
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded border border-gray-300 px-4 font-bold text-gray-900 hover:border-[#b97800] hover:text-[#7a5000]"
         >

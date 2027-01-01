@@ -153,7 +153,7 @@ export default function CompleteEngineProduct() {
               <p className="text-sm font-bold uppercase tracking-wider text-[#FFC000]">Подтверждённый кейс</p>
               <h2 className="mt-3 text-2xl font-bold">Поставка и запуск двигателя на Shantui SD32</h2>
               <p className="mt-4 leading-relaxed text-gray-400">В выполненном заказе поставили новый комплектный двигатель, перенесли гидротрансформатор со старого двигателя, установили и запустили бульдозер.</p>
-              <Link href={casePath} className="mt-6 inline-flex min-h-11 items-center rounded border border-[#FFC000] px-5 py-2 font-bold text-[#FFC000] hover:bg-[#FFC000] hover:text-black">
+              <Link href={`${casePath}/`} className="mt-6 inline-flex min-h-11 items-center rounded border border-[#FFC000] px-5 py-2 font-bold text-[#FFC000] hover:bg-[#FFC000] hover:text-black">
                 Продали и установили на Shantui SD32 — фото и видео
               </Link>
             </aside>

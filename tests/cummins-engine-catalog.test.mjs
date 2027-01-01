@@ -34,7 +34,9 @@ test("Cummins brand catalogue publishes a paginated catalogue with all 25 family
   }
   const directory = catalogHtml.match(/<nav[^>]*data-engine-directory[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.equal((directory?.match(/<a /g) || []).length, 25);
-  assert.equal(new Set([...directory.matchAll(/href="([^"]+)"/g)].map(match => match[1])).size, 25);
+  const directoryLinks = [...directory.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(directoryLinks).size, 25);
+  assert(directoryLinks.every(href => /^\/parts\/engines-complete\/cummins\/[^/]+\/$/.test(href)));
   assert.match(catalogHtml, /Цена и срок:<\/strong> по запросу/);
   assert.match(catalogHtml, /Точный индекс, производителя, комплектацию и применяемость подтверждаем до оплаты/);
   assert.doesNotMatch(catalogHtml, /В наличии|есть на складе|оригинал Cummins/i);

@@ -86,7 +86,7 @@ export default function KakOpredelitNeispravnost() {
       </header>
 
       <article className="max-w-3xl mx-auto px-4 py-12">
-        <Link href="/blog">
+        <Link href="/blog/">
           <span className="inline-flex items-center gap-2 text-gray-400 hover:text-[#FFC000] transition-colors mb-8 cursor-pointer text-sm">
             <ArrowLeft size={16} />Назад в блог
           </span>
@@ -147,7 +147,7 @@ export default function KakOpredelitNeispravnost() {
 
         <p className="text-gray-300 mb-10 leading-relaxed">
           Если система работает, но давление падает под нагрузкой или после прогрева, используйте отдельный чек-лист: {" "}
-          <Link href="/blog/padaet-davlenie-gidravliki-ekskavatora">
+          <Link href="/blog/padaet-davlenie-gidravliki-ekskavatora/">
             <span className="text-[#FFC000] hover:underline cursor-pointer">почему падает давление в гидросистеме экскаватора</span>
           </Link>.
         </p>
@@ -181,7 +181,7 @@ export default function KakOpredelitNeispravnost() {
             <Link href="/services/hydraulic-motors">
               <span className="inline-block px-4 py-2 bg-[#1a1a1a] border border-white/10 rounded text-sm text-gray-300 hover:border-[#FFC000]/50 hover:text-[#FFC000] transition-colors cursor-pointer">Ремонт гидромоторов</span>
             </Link>
-            <Link href="/blog/padaet-davlenie-gidravliki-ekskavatora">
+            <Link href="/blog/padaet-davlenie-gidravliki-ekskavatora/">
               <span className="inline-block px-4 py-2 bg-[#1a1a1a] border border-white/10 rounded text-sm text-gray-300 hover:border-[#FFC000]/50 hover:text-[#FFC000] transition-colors cursor-pointer">Падает давление гидравлики</span>
             </Link>
           </div>

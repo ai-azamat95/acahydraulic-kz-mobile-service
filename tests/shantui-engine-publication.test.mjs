@@ -36,7 +36,7 @@ test("engine pages have canonical URLs, sitemap entries and real media", () => {
   assert.match(landingHtml, new RegExp(`https://acahydraulic\\.kz/${landingRoute}/`));
   assert.ok(fs.readFileSync(path.join(root, "sitemap-cases.xml"), "utf8").includes(`/${caseRoute}/`));
   assert.ok(fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes(`/${landingRoute}/`));
-  assert.match(caseHtml, new RegExp(`href="/${productRoute}/?"`));
+  assert.match(caseHtml, new RegExp(`href="/${productRoute}/"`));
 
   const media = path.join(root, "media/shantui-sd32-engine");
   for (const file of ["new-engine.webp", "old-engine.webp", "torque-converter.webp", "installation.webp", "og.webp", "shantui-sd32-hero.webp", "walkaround.mp4", "installation.mp4"]) {
@@ -74,7 +74,7 @@ test("priced engine cards link directly to the real sale and installation case",
   for (const route of [landingRoute, "parts/engines-complete/cummins"]) {
     const html = fs.readFileSync(path.join(root, route, "index.html"), "utf8");
     assert.equal((html.match(/data-engine-case-link/g) || []).length, 1);
-    assert.match(html, new RegExp(`href="/${caseRoute}"[^>]*data-engine-case-link|data-engine-case-link[^>]*href="/${caseRoute}"`));
+    assert.match(html, new RegExp(`href="/${caseRoute}/"[^>]*data-engine-case-link|data-engine-case-link[^>]*href="/${caseRoute}/"`));
     assert.match(html, /Продали и установили на Shantui SD32 — фото и видео/);
   }
 });
