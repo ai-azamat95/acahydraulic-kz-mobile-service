@@ -94,3 +94,17 @@ export function neutralizeUnverifiedTurbo(product) {
     'ownerCase', 'ownerInventory', 'approvedSale']) delete neutral[key];
   return neutral;
 }
+
+/** Correct an erroneous displacement in the legacy source title. Reference:
+ * https://www.isuzu-engine.co.th/en/engine/model-6hk1/ (7,790 cc).
+ * Keep the existing URL and all commercial fields. No specific output or fitment inferred.
+ */
+export function correctIsuzu6HK1Title(product) {
+  if (String(product.id) !== '8460900696226' ||
+      product.handle !== '6hk1-turbocharged-7-2l-inline-6-cylinder-diesel-engine-for-isuzu' ||
+      product.sku !== 'ACA-240813-01') return product;
+  const title = 'Двигатель Isuzu 6HK1';
+  const fitment = 'Isuzu 6HK1; точное исполнение сверяем по маркировке и серийному номеру двигателя.';
+  if (product.title === title && product.fitment === fitment && product.catalogModifiedOn === '2027-01-01') return product;
+  return { ...product, title, fitment, catalogModifiedOn: '2027-01-01' };
+}

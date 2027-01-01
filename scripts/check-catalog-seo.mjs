@@ -32,7 +32,7 @@ assert(fitmentCoverage >= 0.75, `explicit fitment coverage is too low: ${(fitmen
 const productsWithOffers = products.filter((product) => Number.isFinite(product.minPriceKzt));
 const productsWithProductSchema = productsWithOffers.filter(product => !catalogCanonicalAliases[product.handle]);
 const priceOnRequestProducts = products.filter((product) => !Number.isFinite(product.minPriceKzt));
-assert.equal(Object.keys(productCopy).length, 975, 'reviewed Russian catalogue coverage must include all three cohorts, 14 owner-photo records and 7 evening-photo records');
+assert.equal(Object.keys(productCopy).length, 976, 'reviewed Russian catalogue coverage must include all three cohorts, 14 owner-photo records, 7 evening-photo records and the Isuzu 6HK1 correction');
 
 for (const product of [
   productsWithOffers.find(item => item.fitment && !merchantHandles.has(item.handle)),
