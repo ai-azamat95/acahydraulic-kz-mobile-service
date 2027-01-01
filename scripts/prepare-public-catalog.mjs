@@ -8,7 +8,7 @@ import { reconcileCatalogImageManifest } from './lib/catalog-image-manifest.mjs'
 import path from 'node:path';
 import { applyApprovedCatalogPrices } from './catalog-approved-prices.mjs';
 import { correctEngineTaxonomy } from '../shared/catalog-engine-taxonomy.mjs';
-import { applyCatalogCategoryCorrections, neutralizeUnverifiedTurbo } from './catalog-category-corrections.mjs';
+import { applyCatalogCategoryCorrections, neutralizeUnverifiedTurbo, correctIsuzu6HK1Title } from './catalog-category-corrections.mjs';
 import { attachCatalogProductVideos } from '../shared/catalog-product-videos.mjs';
 
 const catalogDir = path.resolve(process.env.CATALOG_DIR || 'client/public/catalog-data');
@@ -27,6 +27,7 @@ const supplierProducts = applySupplierCatalogProducts(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, neutralizeUnverifiedTurbo);
 const categoryCorrections = applyCatalogCategoryCorrections(catalogDir);
 applyCatalogCategoryCorrections(catalogDir, correctEngineTaxonomy);
+applyCatalogCategoryCorrections(catalogDir, correctIsuzu6HK1Title);
 const productVideos = applyCatalogCategoryCorrections(catalogDir, attachCatalogProductVideos);
 
 // Owner-approved public quote-only cards. Preserve source/internal prices and

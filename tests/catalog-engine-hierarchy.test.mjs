@@ -33,7 +33,9 @@ test('reviewed taxonomy is ID-scoped, lossless and idempotent', () => {
   // publication correction replaces the unverified raw turbo title.
   const expectedTitle = prepared && row.id === '7101316694178'
     ? 'Турбокомпрессор по шильдику · TB-321020-01'
-    : row.title;
+    : prepared && row.id === '8460900696226'
+      ? 'Двигатель Isuzu 6HK1'
+      : row.title;
   assert.equal(p.title, expectedTitle);
   const result = correctEngineTaxonomy(p);
   assert.deepEqual(withoutTaxonomy(result), withoutTaxonomy(p));
