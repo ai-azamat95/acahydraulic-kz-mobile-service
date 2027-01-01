@@ -330,7 +330,7 @@ try {
           }
           assert.equal(
             await page.locator('#n855 [data-engine-product-link]').getAttribute('href'),
-            '/parts/engines-complete/cummins/n855-nt855-nta855',
+            '/parts/engines-complete/cummins/n855-nt855-nta855/',
             'N855 engine card must link to the dedicated family page'
           );
           await page.locator('#n855 [data-engine-product-link]').click();
